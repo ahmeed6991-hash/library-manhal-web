@@ -113,6 +113,8 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
   <div class="card"><h2>الكتب حسب تصنيف ديوي</h2><div id="deweyBars"></div></div>
   <div class="card"><h2>الكتب حسب التخصص</h2><div id="specBars"></div></div>
   <div class="card"><h2>المشاريع حسب العام</h2><div id="yearBars"></div></div>
+  <div class="card"><h2>المشاريع حسب التخصص</h2><div id="projSpecBars"></div></div>
+  <div class="card"><h2>المشاريع حسب الدرجة</h2><div id="projDegreeBars"></div></div>
 </section>
 
 <!-- الكتب -->
@@ -127,6 +129,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 <section class="view" id="v-projects">
   <input id="projSearch" type="search" placeholder="🔍 ابحث باسم المشروع أو الطلاب أو المشرف…">
   <div class="chips" id="projSpecChips"></div>
+  <div class="chips" id="projDegreeChips"></div>
   <select id="projYearFilter"><option value="">كل الأعوام</option></select>
   <div id="projList"></div>
 </section>
@@ -317,6 +320,23 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
   <div class="row">
     <div style="flex:1"><label>العام</label><input id="pYear" type="number" inputmode="numeric" placeholder="2026"></div>
     <div style="flex:1"><label>التخصص</label><input id="pSpec" list="specList"></div>
+    <div style="flex:1"><label>الدرجة</label><select id="pDegree"><option>بكالوريوس</option><option>دبلوم</option><option>غيره</option></select></div>
+  </div>
+  <label>📷 صور المشروع — صوّر الغلاف وصفحات إضافية وسيحاول التطبيق استخراج البيانات</label>
+  <div class="photos" id="projPhotos"></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn gold" onclick="analyzeProjectPhotos()">🔍 تحليل الصور واستخراج البيانات</button>
+    <button class="btn ghost" onclick="document.getElementById('projPhotoFiles').click()">🖼 إضافة صور متعددة</button>
+  </div>
+  <input type="file" id="projPhotoFiles" accept="image/*" multiple hidden>
+  <div class="hint">الاستخراج على الجهاز دون نت: يقرأ الأرقام والنص اللاتيني المطبوع الواضح، فيستخرج العام والدرجة (دبلوم/بكالوريوس/غيره) ويقترح اسم المشروع والطلاب والمشرف والتخصص عند وجود عناوين واضحة مثل Prepared by وSupervised by. أسماء المشروع والطلاب والمشرف بالعربية المطبوعة أو الخط اليدوي لا تُقرأ بثقة دون خدمة سحابية، فاكتبها أو صحّحها يدوياً. كل حقل مستخرج يظهر للتأكيد قبل اعتماده، ولا يُحفظ شيء تلقائياً. تُحفظ صورة الغلاف مصغرة مع المشروع.</div>
+  <div class="extracted" id="projExtractedBox">
+    <h3 style="margin:0">✅ بيانات مستخرجة — راجعها وعدّلها ثم اعتمدها</h3>
+    <div id="projExtractedFields"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="applyProjectExtracted()">اعتماد الحقول المحددة</button>
+      <button class="btn ghost" onclick="document.getElementById('projExtractedBox').classList.remove('on')">تجاهل</button>
+    </div>
   </div>
   <label>ملاحظات</label><textarea id="pNotes" rows="2"></textarea>
   <div class="row" style="margin-top:16px">
@@ -360,8 +380,9 @@ function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace
 function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل الكتب"],["رقم الكتاب","العنوان","المؤلف","التخصص","تصنيف ديوي","القسم الرئيسي","ISBN","الناشر","سنة النشر","النسخ","مكان الرف","الحالة","ملاحظات"]];
   books.forEach(b=>{const d=deweyClass(b.dewey);rows.push([b.bookNo,b.title,b.author,b.spec,b.dewey,d?(d.code+" - "+d.name):"",b.isbn||"",b.publisher||"",b.year||"",b.copies,b.shelf,b.status,b.notes]);});
   return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
-function projectsCSV(projects,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل مشاريع التخرج"],["اسم المشروع","إعداد الطلاب","المشرف","العام","التخصص","ملاحظات"]];
-  projects.forEach(p=>rows.push([p.name,p.students,p.supervisor,p.year,p.spec,p.notes]));
+function projectsCSV(projects,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل مشاريع التخرج"],["اسم المشروع","إعداد الطلاب","المشرف","العام","التخصص","الدرجة","ملاحظات"]];
+  [...projects].sort((a,b)=>String(a.spec||"").localeCompare(String(b.spec||""),"ar")||String(b.year||"").localeCompare(String(a.year||""))||String(a.degree||"غيره").localeCompare(String(b.degree||"غيره"),"ar"))
+  .forEach(p=>rows.push([p.name,p.students,p.supervisor,p.year,p.spec,p.degree||"غيره",p.notes]));
   return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
 function makeBackup(data){return JSON.stringify({app:"library-inventory",version:1,exportedAt:new Date().toISOString(),library:data.library,books:data.books,projects:data.projects},null,2);}
 function parseBackup(text){const o=JSON.parse(text);if(!o||o.app!=="library-inventory"||!Array.isArray(o.books)||!Array.isArray(o.projects))throw new Error("ملف غير صالح");
@@ -397,6 +418,45 @@ function extractFromTexts(texts){
   if(coverLines.length)out.titleCandidate=coverLines[0].slice(0,100);
   if(coverLines.length>1)out.authorCandidate=coverLines[1].slice(0,100);
   return out;}
+const PROJECT_SPEC_KEYWORDS=[[/computer science|علوم الحاسوب|علوم حاسوب/i,"علوم حاسوب"],[/information technology|تقنية المعلومات|تقنية معلومات/i,"تقنية معلومات"],[/accounting|محاسب/i,"محاسبة"],[/business administration|إدارة الأعمال|ادارة اعمال|إدارة أعمال/i,"إدارة أعمال"],[/economics|اقتصاد/i,"اقتصاد"],[/engineering|هندس/i,"هندسة"],[/medicine|medical|طب/i,"طب"],[/nursing|تمريض/i,"تمريض"],[/pharmacy|صيدل/i,"صيدلة"],[/law|قانون/i,"قانون"],[/education|تربية|تعليم/i,"تربية"],[/islamic studies|الدراسات الإسلامية|علوم إسلامية/i,"علوم إسلامية"],[/arabic language|اللغة العربية|لغة عربية/i,"لغة عربية"],[/english language|اللغة الإنجليزية|لغة إنجليزية/i,"لغة إنجليزية"],[/mathematics|رياضيات/i,"رياضيات"],[/physics|فيزياء/i,"فيزياء"],[/chemistry|كيمياء/i,"كيمياء"],[/biology|أحياء|احياء/i,"أحياء"],[/agriculture|زراع/i,"زراعة"],[/media|إعلام|اعلام/i,"إعلام"],[/psychology|علم النفس/i,"علم نفس"],[/sociology|اجتماع/i,"اجتماع"],[/history|تاريخ/i,"تاريخ"],[/geography|جغراف/i,"جغرافيا"]];
+function extractProjectFromTexts(texts){
+  const ordered=[texts.cover||"",texts.page1||"",texts.page2||"",texts.extra||""];
+  const all=ordered.join("\n"),clean=all.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+  const lines=clean.split(/\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  const out={};
+  const years=[...clean.matchAll(/\b((?:19|20)\d{2})\b/g)].map(x=>x[1]);
+  if(years.length)out.year=years[years.length-1];
+  const specHit=PROJECT_SPEC_KEYWORDS.find(([re])=>re.test(clean));
+  if(specHit)out.spec=specHit[1];
+  if(/higher\s+diploma|postgraduate\s+diploma|master|ph\.?d|doctorate|دبلوم\s+عالي|ماجستير|دكتوراه/i.test(clean))out.degree="غيره";
+  else if(/bachelor|b\.?sc\b|b\.?a\b|بكالوريوس/i.test(clean))out.degree="بكالوريوس";
+  else if(/diploma|دبلوم/i.test(clean))out.degree="دبلوم";
+  const labelRe={
+    students:/^(?:prepared\s+by|students?|by|إعداد\s*(?:الطلاب|الطالب|الطالبة)?|اعداد\s*(?:الطلاب|الطالب|الطالبة)?|الطلاب)\s*[:：-]?\s*(.*)$/i,
+    supervisor:/^(?:supervised\s+by|supervisor|إشراف|اشراف|المشرف(?:ة)?)\s*[:：-]?\s*(.*)$/i,
+    name:/^(?:project\s+title|title|اسم\s+المشروع|عنوان\s+المشروع)\s*[:：-]?\s*(.*)$/i};
+  const stop=/^(?:supervised\s+by|supervisor|إشراف|اشراف|المشرف|department|faculty|university|college|graduation\s+project|مشروع\s+تخرج|قسم|كلية|جامعة|أكاديمية|اكاديمية|العام|year|academic\s+year)(?:\s|:|$)/i;
+  function afterLabel(re,maxLines){
+    for(let i=0;i<lines.length;i++){const m=lines[i].match(re);if(!m)continue;
+      const vals=[];if(m[1]&&m[1].trim())vals.push(m[1].trim());
+      for(let j=i+1;j<lines.length&&vals.length<maxLines;j++){
+        if(stop.test(lines[j])||labelRe.students.test(lines[j])||labelRe.supervisor.test(lines[j])||labelRe.name.test(lines[j]))break;
+        if(/^(?:19|20)\d{2}$/.test(lines[j]))break;
+        vals.push(lines[j]);}
+      if(vals.length)return vals;}
+    return [];}
+  const students=afterLabel(labelRe.students,8);
+  if(students.length)out.students=students.join("، ").slice(0,300);
+  const supervisor=afterLabel(labelRe.supervisor,1);
+  if(supervisor.length)out.supervisor=supervisor.join(" ").slice(0,160);
+  const titled=afterLabel(labelRe.name,3);
+  if(titled.length)out.name=titled.join(" ").slice(0,200);
+  if(!out.name){
+    const skip=/university|faculty|college|department|academy|^(?:graduation|research)\s+project$|prepared\s+by|supervised\s+by|supervisor|student|academic\s+year|bachelor|diploma|master|doctorate|بكالوريوس|دبلوم|ماجستير|دكتوراه|جامعة|كلية|قسم|أكاديمية|اكاديمية|مشروع\s+تخرج|بحث\s+تخرج|إعداد|اعداد|إشراف|اشراف|المشرف|الطلاب/i;
+    const cand=lines.find(l=>l.length>=8&&/[A-Za-z\u0600-\u06FF]{4}/.test(l)&&!skip.test(l)&&!/^(?:19|20)\d{2}$/.test(l)&&
+      !(out.students&&out.students.includes(l))&&!(out.supervisor&&out.supervisor.includes(l)));
+    if(cand)out.name=cand.slice(0,200);}
+  return out;}
 const SPEC_DEWEY={"محاسبة":"657","إدارة أعمال":"658","اقتصاد":"330","علوم حاسوب":"004","تقنية معلومات":"004","هندسة":"620","طب":"610","تمريض":"610.73","صيدلة":"615","قانون":"340","تربية":"370","علوم إسلامية":"297","لغة عربية":"410","لغة إنجليزية":"420","رياضيات":"510","فيزياء":"530","كيمياء":"540","أحياء":"570","زراعة":"630","إعلام":"070","علم نفس":"150","اجتماع":"300","تاريخ":"900","جغرافيا":"910","آداب":"800"};
 const TITLE_DEWEY=[[/محاسب|accounting/i,"657"],[/حاسوب|برمج|computer|programming/i,"004"],[/قران|تفسير|حديث|فقه|اسلام/i,"297"],[/قانون|law/i,"340"],[/طب|تشريح|medicine/i,"610"],[/هندس|engineering/i,"620"],[/اقتصاد|economics/i,"330"],[/اداره|إدارة|management/i,"658"],[/تربيه|تعليم|education/i,"370"],[/تاريخ|history/i,"900"],[/جغراف|geography/i,"910"],[/رياضيات|math/i,"510"],[/فيزياء|physics/i,"530"],[/كيمياء|chemistry/i,"540"],[/احياء|أحياء|biology/i,"570"],[/زراع|agriculture/i,"630"],[/نفس|psychology/i,"150"],[/اجتماع|sociology/i,"300"],[/شعر|ادب|أدب|literature/i,"800"]];
 function suggestDewey(book){
@@ -408,7 +468,7 @@ function suggestDewey(book){
   const cur=deweyClass(book.dewey),sug=deweyClass(code);
   if(cur&&cur.code===sug.code)return null;
   return{code,name:sug.name,reason,current:book.dewey||"",wrong:!!cur};}
-const LIB_UI_VERSION=4;
+const LIB_UI_VERSION=6;
 const RESET_REDIRECT="https://ahmeed6991-hash.github.io/library-manhal-web/";
 const ADMIN_EMAIL="almnhlmktbtakadymyt@gmail.com";
 function canPerform(profile,action){
@@ -422,17 +482,17 @@ function mergeServer(local,server,pendingIds){const pend=new Set(pendingIds||[])
   return Object.values(byId);}
 function bookToRow(b){return{id:b.id,title:b.title||"",author:b.author||"",spec:b.spec||"",dewey:b.dewey||"",book_no:b.bookNo||"",isbn:b.isbn||"",publisher:b.publisher||"",pub_year:String(b.year||""),photos:Array.isArray(b.photos)?b.photos:[],copies:+b.copies||1,shelf:b.shelf||"",status:b.status||"متاح",notes:b.notes||""};}
 function rowToBook(r){return{id:r.id,title:r.title||"",author:r.author||"",spec:r.spec||"",dewey:r.dewey||"",bookNo:r.book_no||"",isbn:r.isbn||"",publisher:r.publisher||"",year:r.pub_year||"",photos:Array.isArray(r.photos)?r.photos:[],copies:r.copies||1,shelf:r.shelf||"",status:r.status||"متاح",notes:r.notes||""};}
-function projToRow(p){return{id:p.id,name:p.name||"",students:p.students||"",supervisor:p.supervisor||"",year:String(p.year||""),spec:p.spec||"",notes:p.notes||""};}
-function rowToProj(r){return{id:r.id,name:r.name||"",students:r.students||"",supervisor:r.supervisor||"",year:String(r.year||""),spec:r.spec||"",notes:r.notes||""};}
+function projToRow(p){return{id:p.id,name:p.name||"",students:p.students||"",supervisor:p.supervisor||"",year:String(p.year||""),spec:p.spec||"",degree:p.degree||"غيره",photos:Array.isArray(p.photos)?p.photos:[],notes:p.notes||""};}
+function rowToProj(r){return{id:r.id,name:r.name||"",students:r.students||"",supervisor:r.supervisor||"",year:String(r.year||""),spec:r.spec||"",degree:r.degree||"غيره",photos:Array.isArray(r.photos)?r.photos:[],notes:r.notes||""};}
 function uiUpdateAvailable(current,latest){return (+latest||0)>(+current||0);}
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,isbnValid,extractFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,isbnValid,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
 const DEMO_MODE=(location.search.match(/demo=([a-z]+)/)||[])[1]||(DEMO?"admin":"");
 const KEY=DEMO?"libinv_demo":"libinv_v1";
 let DB={library:{name:"مكتبة أكاديمية المنهل",logo:""},books:[],projects:[]};
-let curView="home",bookSpec="",projSpec="",recKind="books",editBookId=null,editProjId=null,bookPhotos=[],camKind=null;
+let curView="home",bookSpec="",projSpec="",projDegree="",recKind="books",editBookId=null,editProjId=null,bookPhotos=[],projPhotos=[],camKind=null,camTarget="book";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("⚠ تعذر الحفظ — مساحة الهاتف ممتلئة؟");}}
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&Array.isArray(o.books))DB=o;}}catch(e){}
   if(DEMO&&!DB.books.length)seedDemo();}
@@ -468,18 +528,22 @@ function render(){applyLibrary();renderAccount();
   bars("deweyBars",Object.keys(DEWEY).map(c=>[c+" - "+DEWEY[c],DB.books.filter(b=>{const d=deweyClass(b.dewey);return d&&d.code==c;}).length]).filter(p=>p[1]>0));
   bars("specBars",countBy(DB.books,b=>b.spec).slice(0,8));
   bars("yearBars",countBy(DB.projects,p=>p.year).sort((a,b)=>String(b[0]).localeCompare(String(a[0]))));
+  bars("projSpecBars",countBy(DB.projects,p=>p.spec).slice(0,8));
+  bars("projDegreeBars",["بكالوريوس","دبلوم","غيره"].map(d=>[d,DB.projects.filter(p=>(p.degree||"غيره")===d).length]).filter(x=>x[1]>0));
   renderBooks();renderProjects();renderRecord();
   $("specList").innerHTML=[...new Set([...PRESET_SPECS,...DB.books.map(b=>b.spec),...DB.projects.map(p=>p.spec)].filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join("");}
 function chips(el,specs,cur,fn){$(el).innerHTML='<button class="chip'+(cur===""?" on":"")+'" onclick="'+fn+'(\'\')">الكل</button>'+
   specs.map(s=>'<button class="chip'+(cur===s?" on":"")+'" onclick="'+fn+'(this.dataset.s)" data-s="'+esc(s)+'">'+esc(s)+"</button>").join("");}
-function setBookSpec(s){bookSpec=s;renderBooks();}function setProjSpec(s){projSpec=s;renderProjects();}
+function setBookSpec(s){bookSpec=s;renderBooks();}function setProjSpec(s){projSpec=s;renderProjects();}function setProjDegree(s){projDegree=s;renderProjects();}
 function renderBooks(){
   chips("bookSpecChips",[...new Set(DB.books.map(b=>b.spec).filter(Boolean))].sort(),bookSpec,"setBookSpec");
   const df=$("bookDeweyFilter");if(df.options.length<2)Object.keys(DEWEY).forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c+" - "+DEWEY[c];df.appendChild(o);});
   const q=$("bookSearch").value,dv=df.value;
   const list=DB.books.filter(b=>(!bookSpec||b.spec===bookSpec)&&(!dv||(deweyClass(b.dewey)||{}).code==dv)&&matches(q,[b.title,b.author,b.bookNo,b.dewey,b.spec,b.shelf]))
     .sort((a,b)=>(parseFloat(a.dewey)||0)-(parseFloat(b.dewey)||0)||String(a.title).localeCompare(String(b.title),"ar"));
-  $("bookList").innerHTML=list.length?list.map(b=>{const d=deweyClass(b.dewey),fx=suggestDewey(b);return '<div class="item"><h3>'+esc(b.title)+'</h3>'+
+  const bySpec={};list.forEach(b=>{(bySpec[b.spec||"بدون تخصص"]=bySpec[b.spec||"بدون تخصص"]||[]).push(b);});
+  $("bookList").innerHTML=list.length?Object.keys(bySpec).sort((a,b)=>a.localeCompare(b,"ar")).map(spec=>'<h3 class="grp">📚 تخصص '+esc(spec)+" ("+bySpec[spec].length+')</h3>'+
+    bySpec[spec].map(b=>{const d=deweyClass(b.dewey),fx=suggestDewey(b);return '<div class="item"><h3>'+esc(b.title)+'</h3>'+
     ((b.photos&&b.photos.length)?'<div class="thumbs">'+b.photos.map(ph=>'<img src="'+ph.img+'" alt="'+esc(ph.kind||"")+'">').join("")+'</div>':"")+'<div class="meta">'+
     (b.author?"✍ "+esc(b.author)+"<br>":"")+
     '<span class="tag">'+esc(b.spec||"بدون تخصص")+'</span>'+(d?'<span class="tag gold">ديوي '+esc(b.dewey)+" — "+esc(d.name)+"</span>":"")+
@@ -489,21 +553,26 @@ function renderBooks(){
     (b.notes?"<br>"+esc(b.notes):"")+'</div>'+
     (fx?'<div class="fixbox">⚠ '+(fx.wrong?"يبدو أن تصنيف ديوي الحالي ("+esc(fx.current)+") غير مناسب":"لا يوجد تصنيف ديوي")+' — المقترح <b>'+fx.code+" — "+esc(fx.name)+"</b> ("+esc(fx.reason)+'). لن يتغير شيء دون موافقتك.<div class="row" style="margin-top:7px"><button class="btn gold sm" onclick="applyDeweyFix(\''+b.id+'\',\''+fx.code+'\')">✔ تطبيق التصحيح</button></div></div>':"")+
     '<div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openBook(\''+b.id+'\')">✏ تعديل</button>'+
-    (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delBook(\''+b.id+'\')">🗑 حذف</button>':"")+'</div></div>';}).join("")
+    (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delBook(\''+b.id+'\')">🗑 حذف</button>':"")+'</div></div>';}).join("")).join("")
     :'<div class="empty">📖 لا توجد كتب مطابقة.<br>اضغط + لإضافة كتاب.</div>';}
 function renderProjects(){
   chips("projSpecChips",[...new Set(DB.projects.map(p=>p.spec).filter(Boolean))].sort(),projSpec,"setProjSpec");
+  chips("projDegreeChips",["بكالوريوس","دبلوم","غيره"].filter(d=>DB.projects.some(p=>(p.degree||"غيره")===d)),projDegree,"setProjDegree");
   const yf=$("projYearFilter"),cur=yf.value;
   yf.innerHTML='<option value="">كل الأعوام</option>'+[...new Set(DB.projects.map(p=>p.year).filter(Boolean))].sort().reverse().map(y=>'<option'+(y===cur?" selected":"")+">"+esc(y)+"</option>").join("");
   const q=$("projSearch").value,yv=yf.value;
-  const list=DB.projects.filter(p=>(!projSpec||p.spec===projSpec)&&(!yv||p.year===yv)&&matches(q,[p.name,p.students,p.supervisor,p.spec,p.year]));
-  const byYear={};list.forEach(p=>{(byYear[p.year||"بدون عام"]=byYear[p.year||"بدون عام"]||[]).push(p);});
-  $("projList").innerHTML=list.length?Object.keys(byYear).sort().reverse().map(y=>'<h3 class="grp">🎓 مشاريع عام '+esc(y)+" ("+byYear[y].length+")</h3>"+
-    byYear[y].map(p=>'<div class="item"><h3>'+esc(p.name)+'</h3><div class="meta">'+
+  const list=DB.projects.filter(p=>(!projSpec||p.spec===projSpec)&&(!projDegree||(p.degree||"غيره")===projDegree)&&(!yv||p.year===yv)&&matches(q,[p.name,p.students,p.supervisor,p.spec,p.year,p.degree||"غيره"]))
+    .sort((a,b)=>String(a.spec||"").localeCompare(String(b.spec||""),"ar")||String(b.year||"").localeCompare(String(a.year||""))||String(a.degree||"غيره").localeCompare(String(b.degree||"غيره"),"ar")||String(a.name).localeCompare(String(b.name),"ar"));
+  const bySpecYear={};list.forEach(p=>{const sp=p.spec||"بدون تخصص",y=p.year||"بدون عام";((bySpecYear[sp]=bySpecYear[sp]||{})[y]=bySpecYear[sp][y]||[]).push(p);});
+  $("projList").innerHTML=list.length?Object.keys(bySpecYear).sort((a,b)=>a.localeCompare(b,"ar")).map(sp=>{
+    const specCount=Object.values(bySpecYear[sp]).reduce((n,a)=>n+a.length,0);
+    return '<h3 class="grp">📚 تخصص '+esc(sp)+" ("+specCount+")</h3>"+
+    Object.keys(bySpecYear[sp]).sort().reverse().map(y=>'<h3 class="grp">🎓 مشاريع عام '+esc(y)+" ("+bySpecYear[sp][y].length+")</h3>"+
+    bySpecYear[sp][y].map(p=>'<div class="item"><h3>'+esc(p.name)+'</h3>'+((p.photos&&p.photos.length)?'<div class="thumbs">'+p.photos.map(ph=>'<img src="'+ph.img+'" alt="'+esc(ph.kind||"")+'">').join("")+'</div>':"")+'<div class="meta">'+
       (p.students?"👥 إعداد: "+esc(p.students)+"<br>":"")+(p.supervisor?"👨‍🏫 المشرف: "+esc(p.supervisor)+"<br>":"")+
-      '<span class="tag">'+esc(p.spec||"بدون تخصص")+'</span><span class="tag gold">عام '+esc(p.year||"—")+"</span>"+
+      '<span class="tag">'+esc(p.spec||"بدون تخصص")+'</span><span class="tag">'+esc(p.degree||"غيره")+'</span><span class="tag gold">عام '+esc(p.year||"—")+"</span>"+
       (p.notes?"<br>"+esc(p.notes):"")+'</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openProject(\''+p.id+'\')">✏ تعديل</button>'+
-      (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delProject(\''+p.id+'\')">🗑 حذف</button>':"")+'</div></div>').join("")).join("")
+      (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delProject(\''+p.id+'\')">🗑 حذف</button>':"")+'</div></div>').join("")).join("");}).join("")
     :'<div class="empty">🎓 لا توجد مشاريع مطابقة.<br>اضغط + لإضافة مشروع.</div>';}
 function showRecord(k){recKind=k;renderRecord();}
 function renderRecord(){$("recDate").textContent="تاريخ السجل: "+new Date().toLocaleDateString("ar-EG");
@@ -512,8 +581,8 @@ function renderRecord(){$("recDate").textContent="تاريخ السجل: "+new D
   if(recKind==="books"){$("recTable").innerHTML=DB.books.length?'<table><tr><th>رقم الكتاب</th><th>العنوان</th><th>المؤلف</th><th>التخصص</th><th>ديوي</th><th>النسخ</th><th>الرف</th><th>الحالة</th></tr>'+
     DB.books.map(b=>"<tr><td>"+esc(b.bookNo)+"</td><td>"+esc(b.title)+"</td><td>"+esc(b.author)+"</td><td>"+esc(b.spec)+"</td><td>"+esc(b.dewey)+"</td><td>"+(+b.copies||0)+"</td><td>"+esc(b.shelf)+"</td><td>"+esc(b.status)+"</td></tr>").join("")+"</table>"
     :'<div class="empty">لا توجد كتب في السجل بعد.</div>';}
-  else{$("recTable").innerHTML=DB.projects.length?'<table><tr><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>العام</th><th>التخصص</th></tr>'+
-    [...DB.projects].sort((a,b)=>String(b.year).localeCompare(String(a.year))).map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+esc(p.students)+"</td><td>"+esc(p.supervisor)+"</td><td>"+esc(p.year)+"</td><td>"+esc(p.spec)+"</td></tr>").join("")+"</table>"
+  else{$("recTable").innerHTML=DB.projects.length?'<table><tr><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>العام</th><th>التخصص</th><th>الدرجة</th></tr>'+
+    [...DB.projects].sort((a,b)=>String(a.spec||"").localeCompare(String(b.spec||""),"ar")||String(b.year||"").localeCompare(String(a.year||""))||String(a.degree||"غيره").localeCompare(String(b.degree||"غيره"),"ar")).map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+esc(p.students)+"</td><td>"+esc(p.supervisor)+"</td><td>"+esc(p.year)+"</td><td>"+esc(p.spec)+"</td><td>"+esc(p.degree||"غيره")+"</td></tr>").join("")+"</table>"
     :'<div class="empty">لا توجد مشاريع في السجل بعد.</div>';}}
 function closeSheet(id){$(id).classList.remove("on");}
 function deweyHint(){const d=deweyClass($("bDewey").value);$("bDeweyHint").textContent=d?("القسم الرئيسي: "+d.code+" — "+d.name):($("bDewey").value?"رقم ديوي غير مكتمل (من 000 إلى 999)":"");}
@@ -538,10 +607,12 @@ function delBook(id){const b=DB.books.find(x=>x.id===id);if(!canPerform(PROFILE,
 function openProject(id){editProjId=id||null;const p=DB.projects.find(x=>x.id===id);
   $("projFormTitle").textContent=p?"تعديل مشروع تخرج":"إضافة مشروع تخرج";
   $("pName").value=p?p.name:"";$("pStudents").value=p?p.students:"";$("pSupervisor").value=p?p.supervisor:"";
-  $("pYear").value=p?p.year:new Date().getFullYear();$("pSpec").value=p?p.spec:"";$("pNotes").value=p?p.notes:"";
+  $("pYear").value=p?p.year:new Date().getFullYear();$("pSpec").value=p?p.spec:"";$("pDegree").value=p?(p.degree||"غيره"):"بكالوريوس";$("pNotes").value=p?p.notes:"";
+  projPhotos=p&&Array.isArray(p.photos)?JSON.parse(JSON.stringify(p.photos)):[];
+  $("projExtractedBox").classList.remove("on");renderProjectPhotos();
   $("projSheet").classList.add("on");}
 function saveProject(){const name=$("pName").value.trim();if(!name){toast("⚠ اكتب اسم المشروع أولاً");return;}
-  const data={name,students:$("pStudents").value.trim(),supervisor:$("pSupervisor").value.trim(),year:$("pYear").value.trim(),spec:$("pSpec").value.trim(),notes:$("pNotes").value.trim()};
+  const data={name,students:$("pStudents").value.trim(),supervisor:$("pSupervisor").value.trim(),year:$("pYear").value.trim(),spec:$("pSpec").value.trim(),degree:$("pDegree").value,photos:projPhotos,notes:$("pNotes").value.trim()};
   if(editProjId){Object.assign(DB.projects.find(x=>x.id===editProjId),data);toast("✔ تم تعديل المشروع");}
   else{DB.projects.push(Object.assign({id:uid()},data));toast("✔ تمت إضافة المشروع");}
   save();queueUpsert("library_projects",projToRow(DB.projects.find(x=>x.id===(editProjId||DB.projects[DB.projects.length-1].id))));closeSheet("projSheet");render();syncSoon();}
@@ -573,7 +644,8 @@ window.__libBack=function(){const open=[...document.querySelectorAll(".sheet.on"
 /* ===== صور الكتاب والاستخراج وتصحيح ديوي ===== */
 const PHOTO_KINDS=[["cover","غلاف الكتاب","📕"],["publishing","صفحة النشر","🏛"],["numbering","صفحة الترقيم / التصنيف","🔢"]];
 const photoCanvasCache={};
-function kindLabel(k){const f=PHOTO_KINDS.find(x=>x[0]===k);return f?f[1]:"صورة إضافية";}
+const PROJ_PHOTO_KINDS=[["projCover","غلاف المشروع","🎓"],["projPage1","صفحة إضافية 1","📄"],["projPage2","صفحة إضافية 2","📄"]];
+function kindLabel(k){const f=PHOTO_KINDS.concat(PROJ_PHOTO_KINDS).find(x=>x[0]===k);return f?f[1]:"صورة إضافية";}
 function renderBookPhotos(){
   $("bookPhotos").innerHTML=PHOTO_KINDS.map(([k,label,ic])=>{
     const ph=bookPhotos.find(x=>x.kind===k);
@@ -583,7 +655,21 @@ function renderBookPhotos(){
     (ph?'<button class="btn red sm" onclick="removeBookPhoto(\''+k+'\')">حذف الصورة</button>':"")+'</div>';}).join("")+
     bookPhotos.filter(x=>!PHOTO_KINDS.some(k=>k[0]===x.kind)).map((ph,i)=>
     '<div class="photo"><img src="'+ph.img+'">صورة إضافية<button class="btn red sm" onclick="removeExtraPhoto('+i+')">حذف الصورة</button></div>').join("");}
-function pickBookPhoto(kind){camKind=kind;$("camFile").click();}
+function pickBookPhoto(kind){camTarget="book";camKind=kind;$("camFile").click();}
+function renderProjectPhotos(){
+  $("projPhotos").innerHTML=PROJ_PHOTO_KINDS.map(([k,label,ic])=>{
+    const ph=projPhotos.find(x=>x.kind===k);
+    return '<div class="photo">'+(ph?'<img src="'+ph.img+'">':'<div class="ph">'+ic+'</div>')+label+
+    '<button class="btn gold sm" onclick="openProjectCamera(\''+k+'\')">📷 تصوير</button>'+
+    '<button class="btn ghost sm" onclick="pickProjectPhoto(\''+k+'\')">🖼 من الصور</button>'+
+    (ph?'<button class="btn red sm" onclick="removeProjectPhoto(\''+k+'\')">حذف الصورة</button>':"")+'</div>';}).join("")+
+    projPhotos.filter(x=>!PROJ_PHOTO_KINDS.some(k=>k[0]===x.kind)).map((ph,i)=>
+    '<div class="photo"><img src="'+ph.img+'">صورة إضافية<button class="btn red sm" onclick="removeProjectExtraPhoto('+i+')">حذف الصورة</button></div>').join("");}
+function openProjectCamera(kind){camTarget="project";openCamera(kind);}
+function pickProjectPhoto(kind){camTarget="project";camKind=kind;$("camFile").click();}
+function removeProjectPhoto(kind){projPhotos=projPhotos.filter(x=>x.kind!==kind);delete photoCanvasCache[kind];renderProjectPhotos();}
+function removeProjectExtraPhoto(i){const extras=projPhotos.filter(x=>!PROJ_PHOTO_KINDS.some(k=>k[0]===x.kind));
+  const target=extras[i];projPhotos=projPhotos.filter(x=>x!==target);renderProjectPhotos();}
 function removeBookPhoto(kind){bookPhotos=bookPhotos.filter(x=>x.kind!==kind);delete photoCanvasCache[kind];renderBookPhotos();}
 function removeExtraPhoto(i){const extras=bookPhotos.filter(x=>!PHOTO_KINDS.some(k=>k[0]===x.kind));
   const target=extras[i];bookPhotos=bookPhotos.filter(x=>x!==target);renderBookPhotos();}
@@ -595,6 +681,12 @@ function storeBookPhoto(kind,canvas){
   const img=thumbDataURL(canvas),ex=bookPhotos.find(x=>x.kind===kind);
   if(ex)ex.img=img;else bookPhotos.push({kind,img});
   renderBookPhotos();}
+function storeProjectPhoto(kind,canvas){
+  photoCanvasCache[kind]=canvas;
+  const img=thumbDataURL(canvas),ex=projPhotos.find(x=>x.kind===kind);
+  if(ex)ex.img=img;else projPhotos.push({kind,img});
+  renderProjectPhotos();}
+function storePhoto(kind,canvas){camTarget==="project"?storeProjectPhoto(kind,canvas):storeBookPhoto(kind,canvas);}
 $("bookPhotoFiles").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";if(!files.length)return;
   for(const f of files){
@@ -602,12 +694,19 @@ $("bookPhotoFiles").addEventListener("change",async e=>{
     const kind=empty||("extra"+Date.now()+Math.floor(Math.random()*999));
     await loadPhotoFile(f,kind);}
   renderBookPhotos();toast("✔ أُضيفت الصور — اضغط «تحليل الصور» لاستخراج البيانات");});
+$("projPhotoFiles").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;camTarget="project";
+  for(const f of files){
+    const empty=PROJ_PHOTO_KINDS.map(k=>k[0]).find(k=>!projPhotos.some(x=>x.kind===k));
+    const kind=empty||("projExtra"+Date.now()+Math.floor(Math.random()*999));
+    await loadPhotoFile(f,kind);}
+  renderProjectPhotos();toast("✔ أُضيفت الصور — اضغط «تحليل الصور» لاستخراج البيانات");});
 function loadPhotoFile(file,kind){return new Promise(res=>{
   const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),
     s=Math.min(1,1600/Math.max(img.width,img.height));
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(img.src);storeBookPhoto(kind,c);res();};
+    URL.revokeObjectURL(img.src);storePhoto(kind,c);res();};
   img.onerror=()=>res();img.src=URL.createObjectURL(file);});}
 function canvasFromDataURL(src){return new Promise(res=>{const img=new Image();
   img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
@@ -643,6 +742,33 @@ function applyExtracted(){
     if(chk&&chk.checked&&inp&&inp.value.trim()){$(target).value=inp.value.trim();n++;}});
   deweyHint();renderDeweyFix();$("extractedBox").classList.remove("on");
   toast(n?"✔ اعتُمدت "+n+" خانة في النموذج — راجعها ثم احفظ الكتاب":"لم تُحدد خانات للاعتماد");}
+async function analyzeProjectPhotos(){
+  if(!projPhotos.length){toast("⚠ صوّر غلاف المشروع أولاً");return;}
+  toast("🔍 جارٍ تحليل الصور على الجهاز…");
+  const texts={cover:"",page1:"",page2:"",extra:""};
+  for(const ph of projPhotos){
+    const canvas=photoCanvasCache[ph.kind]||await canvasFromDataURL(ph.img);
+    if(!canvas)continue;
+    let t="";try{t=readPrintedText(canvas);}catch(e){}
+    const key=ph.kind==="projCover"?"cover":ph.kind==="projPage1"?"page1":ph.kind==="projPage2"?"page2":"extra";
+    texts[key]+=(texts[key]?"\n":"")+t;}
+  showProjectExtracted(extractProjectFromTexts(texts),texts);}
+const PROJ_EXTRACT_FIELDS=[["name","اسم المشروع","pName"],["students","إعداد الطلاب","pStudents"],
+["supervisor","المشرف","pSupervisor"],["year","العام","pYear"],["spec","التخصص","pSpec"],["degree","الدرجة","pDegree"]];
+function showProjectExtracted(ex,texts){
+  const found=PROJ_EXTRACT_FIELDS.filter(([k])=>ex[k]);
+  $("projExtractedFields").innerHTML=(found.length?found.map(([k,label])=>
+    '<label><input type="checkbox" id="pexChk_'+k+'" checked style="width:auto"> '+label+'</label>'+
+    (k==="students"?'<textarea id="pex_'+k+'" rows="2">'+esc(ex[k])+'</textarea>':'<input id="pex_'+k+'" value="'+esc(ex[k])+'">')).join("")
+    :'<div class="warn">لم تُستخرج بيانات واضحة من الصور. قرّب الصورة وحسّن الإضاءة واجعل النص كبيراً مستقيماً، أو اكتب البيانات يدوياً. النص العربي والخط اليدوي لا يُقرآن بثقة على الجهاز.</div>')+
+    '<details style="margin-top:10px"><summary class="hint">النص المقروء من الصور (للمراجعة)</summary><pre dir="ltr" style="white-space:pre-wrap;font-size:12px">'+esc([texts.cover,texts.page1,texts.page2,texts.extra].filter(Boolean).join("\n---\n")||"—")+'</pre></details>';
+  $("projExtractedBox").classList.add("on");
+  $("projExtractedBox").scrollIntoView({behavior:"smooth",block:"center"});}
+function applyProjectExtracted(){
+  let n=0;PROJ_EXTRACT_FIELDS.forEach(([k,,target])=>{const chk=$("pexChk_"+k),inp=$("pex_"+k);
+    if(chk&&chk.checked&&inp&&inp.value.trim()){$(target).value=inp.value.trim();n++;}});
+  $("projExtractedBox").classList.remove("on");
+  toast(n?"✔ اعتُمدت "+n+" خانة في النموذج — راجعها ثم احفظ المشروع":"لم تُحدد خانات للاعتماد");}
 function renderDeweyFix(){const el=$("deweyFix");if(!el)return;
   const fx=suggestDewey({title:$("bTitle").value,spec:$("bSpec").value,dewey:$("bDewey").value});
   el.innerHTML=fx?'<div class="fixbox">⚠ '+(fx.wrong?"يبدو أن تصنيف ديوي الحالي ("+esc(fx.current)+") غير مناسب":"لا يوجد تصنيف ديوي بعد")+
@@ -657,9 +783,9 @@ function applyDeweyFix(id,code){const b=DB.books.find(x=>x.id===id);if(!b)return
    قراءة أرقام مطبوعة بمطابقة قوالب الأرقام 0-9 بعد تحويل الصورة لأبيض وأسود
    وتقطيع الخانات. النتيجة دائماً للتأكيد والتعديل اليدوي قبل الحفظ. */
 let camStream=null;
-async function openCamera(kind){camKind=kind||null;$("camSheet").classList.add("on");
+async function openCamera(kind){if(!kind)camTarget="book";camKind=kind||null;$("camSheet").classList.add("on");
   $("camTitle").textContent=camKind?"📷 تصوير "+kindLabel(camKind):"📷 تصوير رقم الكتاب";
-  $("camHint").textContent=camKind?"صوّر "+kindLabel(camKind)+" بوضوح وإضاءة جيدة ونص كبير مستقيم. ستُحفظ الصورة مصغرة مع الكتاب، وبعدها اضغط «تحليل الصور» لاستخراج البيانات وتأكيدها.":"وجّه الكاميرا إلى رقم الكتاب، واجعله واضحاً وكبيراً، ثم التقط الصورة وتأكد من الرقم قبل الحفظ.";
+  $("camHint").textContent=camKind?"صوّر "+kindLabel(camKind)+" بوضوح وإضاءة جيدة ونص كبير مستقيم. ستُحفظ الصورة مصغرة مع "+(camTarget==="project"?"المشروع":"الكتاب")+"، وبعدها اضغط «تحليل الصور» لاستخراج البيانات وتأكيدها.":"وجّه الكاميرا إلى رقم الكتاب، واجعله واضحاً وكبيراً، ثم التقط الصورة وتأكد من الرقم قبل الحفظ.";
   $("camResult").value=camKind?"":$("bNo").value;$("camResult").style.display=camKind?"none":"block";
   $("camUseBtn").style.display=camKind?"none":"block";
   $("camMsg").textContent="";$("camShot").style.display="none";$("camVideo").style.display="block";
@@ -668,7 +794,7 @@ async function openCamera(kind){camKind=kind||null;$("camSheet").classList.add("
 function closeCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("camSheet").classList.remove("on");}
 function capturePhoto(){const v=$("camVideo");if(!v.videoWidth){toast("الكاميرا غير جاهزة بعد");return;}
   const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
-  if(camKind){storeBookPhoto(camKind,c);closeCamera();toast("✔ حُفظت صورة "+kindLabel(camKind)+" — صوّر الباقي ثم اضغط «تحليل الصور»");return;}
+  if(camKind){storePhoto(camKind,c);closeCamera();toast("✔ حُفظت صورة "+kindLabel(camKind)+" — صوّر الباقي ثم اضغط «تحليل الصور»");return;}
   const cc=$("camCanvas");cc.width=c.width;cc.height=c.height;cc.getContext("2d").drawImage(c,0,0);
   showShotAndRead(cc);}
 $("camFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
