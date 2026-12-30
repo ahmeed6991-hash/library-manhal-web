@@ -68,6 +68,15 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 .frame{border:3px dashed var(--gold);border-radius:12px;padding:8px;margin-top:10px}
 #toast{position:fixed;top:14px;right:14px;left:14px;background:var(--teal2);color:#fff;border-radius:15px;padding:13px 16px;font-weight:700;z-index:60;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);text-align:center}
 .grp{margin:18px 4px 2px;font-size:15px;color:var(--teal2)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.photo{border:1.5px dashed var(--line);border-radius:14px;padding:8px;text-align:center;font-size:12px;font-weight:700}
+.photo img{width:100%;height:86px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}
+.photo .ph{height:86px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#f7f3e8;border-radius:10px;margin-bottom:6px}
+.photo button{width:100%;margin-top:5px}
+.thumbs{display:flex;gap:6px;margin:6px 0}.thumbs img{width:52px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.extracted{background:#f4faf7;border:1.5px solid #bfe0d4;border-radius:14px;padding:12px;margin-top:12px;display:none}
+.extracted.on{display:block}.extracted label{margin-top:8px}
+.fixbox{background:#fdf3e0;border:1px solid #ecd9a8;border-radius:12px;padding:9px 11px;font-size:13px;margin-top:8px;line-height:1.6}
 
 #authScreen{position:fixed;inset:0;background:linear-gradient(160deg,var(--teal2),var(--teal) 65%,#128a72);z-index:80;display:none;overflow:auto;padding:26px 16px}
 #authScreen.on{display:block}
@@ -248,11 +257,33 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 <!-- نموذج كتاب -->
 <div class="sheet" id="bookSheet"><div class="box">
   <h2 id="bookFormTitle">إضافة كتاب</h2>
-  <label>عنوان الكتاب *</label><input id="bTitle" placeholder="مثال: أساسيات المحاسبة المالية">
+  <label>عنوان الكتاب *</label><input id="bTitle" placeholder="مثال: أساسيات المحاسبة المالية" oninput="renderDeweyFix()">
   <label>المؤلف</label><input id="bAuthor">
-  <label>التخصص</label><input id="bSpec" list="specList" placeholder="اختر أو اكتب تخصصاً جديداً">
-  <label>رقم تصنيف ديوي العشري</label><input id="bDewey" inputmode="decimal" placeholder="مثال: 657 أو 297.1" oninput="deweyHint()">
+  <label>التخصص</label><input id="bSpec" list="specList" placeholder="اختر أو اكتب تخصصاً جديداً" oninput="renderDeweyFix()">
+  <label>رقم تصنيف ديوي العشري</label><input id="bDewey" inputmode="decimal" placeholder="مثال: 657 أو 297.1" oninput="deweyHint();renderDeweyFix()">
   <div class="hint" id="bDeweyHint"></div>
+  <div id="deweyFix"></div>
+  <div class="row">
+    <div style="flex:1"><label>ISBN (الترقيم الدولي)</label><input id="bIsbn" dir="ltr" placeholder="978…"></div>
+    <div style="flex:1"><label>سنة النشر</label><input id="bYear" type="number" inputmode="numeric" placeholder="2024"></div>
+  </div>
+  <label>الناشر / دار النشر</label><input id="bPublisher">
+  <label>📷 صور الكتاب — صوّرها وسيحاول التطبيق استخراج البيانات دون كتابة</label>
+  <div class="photos" id="bookPhotos"></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn gold" onclick="analyzeBookPhotos()">🔍 تحليل الصور واستخراج البيانات</button>
+    <button class="btn ghost" onclick="document.getElementById('bookPhotoFiles').click()">🖼 إضافة صور متعددة</button>
+  </div>
+  <input type="file" id="bookPhotoFiles" accept="image/*" multiple hidden>
+  <div class="hint">الاستخراج على الجهاز دون نت: يقرأ الأرقام والنص اللاتيني المطبوع الواضح (رقم الكتاب، ديوي، ISBN، سنة النشر، الناشر اللاتيني). العنوان والمؤلف ودار النشر بالعربية المطبوعة أو الخط اليدوي لا تُقرأ بثقة دون خدمة سحابية، فاكتبها أو صحّحها يدوياً. كل حقل مستخرج يظهر للتأكيد قبل اعتماده، ولا يُحفظ شيء تلقائياً.</div>
+  <div class="extracted" id="extractedBox">
+    <h3 style="margin:0">✅ بيانات مستخرجة — راجعها وعدّلها ثم اعتمدها</h3>
+    <div id="extractedFields"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="applyExtracted()">اعتماد الحقول المحددة</button>
+      <button class="btn ghost" onclick="document.getElementById('extractedBox').classList.remove('on')">تجاهل</button>
+    </div>
+  </div>
   <label>رقم الكتاب / رقم الطلب</label>
   <div class="row"><input id="bNo" style="flex:2" placeholder="الرقم المكتوب داخل الكتاب">
   <button class="btn gold" style="flex:1" onclick="openCamera()">📷 تصوير الرقم</button></div>
@@ -288,8 +319,8 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 
 <!-- الكاميرا -->
 <div class="sheet" id="camSheet"><div class="box">
-  <h2>📷 تصوير رقم الكتاب</h2>
-  <p class="hint">وجّه الكاميرا إلى رقم الكتاب المكتوب داخل الكتاب، واجعله واضحاً وكبيراً داخل الإطار، ثم التقط الصورة. سيحاول التطبيق قراءة الأرقام المطبوعة، وتأكد من الرقم وعدّله قبل الحفظ.</p>
+  <h2 id="camTitle">📷 تصوير رقم الكتاب</h2>
+  <p class="hint" id="camHint">وجّه الكاميرا إلى رقم الكتاب المكتوب داخل الكتاب، واجعله واضحاً وكبيراً داخل الإطار، ثم التقط الصورة. سيحاول التطبيق قراءة الأرقام المطبوعة، وتأكد من الرقم وعدّله قبل الحفظ.</p>
   <div class="frame"><video id="camVideo" autoplay playsinline muted></video></div>
   <canvas id="camCanvas" hidden></canvas>
   <img id="camShot" style="width:100%;border-radius:16px;display:none;margin-top:10px">
@@ -298,7 +329,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
   <div class="hint" id="camMsg"></div>
   <div class="row" style="margin-top:14px">
     <button class="btn gold" onclick="capturePhoto()">📸 التقاط وقراءة</button>
-    <button class="btn" onclick="useCamResult()">✔ استخدام الرقم</button>
+    <button class="btn" id="camUseBtn" onclick="useCamResult()">✔ استخدام الرقم</button>
   </div>
   <div class="row" style="margin-top:10px">
     <button class="btn ghost" onclick="document.getElementById('camFile').click()">🖼 اختيار صورة من الهاتف</button>
@@ -318,8 +349,8 @@ function norm(s){return String(s||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").rep
 function matches(q,fields){q=norm(q);if(!q)return true;return fields.some(f=>norm(f).includes(q));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل الكتب"],["رقم الكتاب","العنوان","المؤلف","التخصص","تصنيف ديوي","القسم الرئيسي","النسخ","مكان الرف","الحالة","ملاحظات"]];
-  books.forEach(b=>{const d=deweyClass(b.dewey);rows.push([b.bookNo,b.title,b.author,b.spec,b.dewey,d?(d.code+" - "+d.name):"",b.copies,b.shelf,b.status,b.notes]);});
+function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل الكتب"],["رقم الكتاب","العنوان","المؤلف","التخصص","تصنيف ديوي","القسم الرئيسي","ISBN","الناشر","سنة النشر","النسخ","مكان الرف","الحالة","ملاحظات"]];
+  books.forEach(b=>{const d=deweyClass(b.dewey);rows.push([b.bookNo,b.title,b.author,b.spec,b.dewey,d?(d.code+" - "+d.name):"",b.isbn||"",b.publisher||"",b.year||"",b.copies,b.shelf,b.status,b.notes]);});
   return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
 function projectsCSV(projects,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل مشاريع التخرج"],["اسم المشروع","إعداد الطلاب","المشرف","العام","التخصص","ملاحظات"]];
   projects.forEach(p=>rows.push([p.name,p.students,p.supervisor,p.year,p.spec,p.notes]));
@@ -328,7 +359,48 @@ function makeBackup(data){return JSON.stringify({app:"library-inventory",version
 function parseBackup(text){const o=JSON.parse(text);if(!o||o.app!=="library-inventory"||!Array.isArray(o.books)||!Array.isArray(o.projects))throw new Error("ملف غير صالح");
   return{library:o.library||{name:"مكتبة أكاديمية المنهل",logo:""},books:o.books,projects:o.projects};}
 function findDupBook(books,bookNo,exceptId){const n=norm(bookNo);if(!n)return null;return books.find(b=>b.id!==exceptId&&norm(b.bookNo)===n)||null;}
-const LIB_UI_VERSION=2;
+
+/* ===== استخراج البيانات من نص الصور واقتراح تصحيح ديوي ===== */
+function isbnValid(v){const d=String(v||"").replace(/[^0-9Xx]/g,"").toUpperCase();
+  if(d.length===13&&/^97[89]/.test(d)){let s=0;for(let i=0;i<12;i++)s+=(+d[i])*(i%2?3:1);return (10-s%10)%10===+d[12];}
+  if(d.length===10){let s=0;for(let i=0;i<10;i++){const c=d[i]==="X"?10:+d[i];if(isNaN(c))return false;s+=c*(10-i);}return s%11===0;}
+  return false;}
+function extractFromTexts(texts){
+  const out={},all=[texts.numbering||"",texts.publishing||"",texts.cover||""].join("\n");
+  const clean=all.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+  let m=clean.match(/97[89][-\s]?(?:\d[-\s]?){9}\d/)||clean.match(/ISBN[:\s]*([0-9][0-9\-\s]{8,16}[0-9Xx])/i);
+  if(m){const cand=m[1]||m[0];if(isbnValid(cand))out.isbn=cand.replace(/[\s]/g,"");}
+  const years=[...clean.matchAll(/(?:©|copyright|published|edition)?[^\d]((?:19|20)\d{2})\b/gi)].map(x=>x[1]);
+  if(years.length)out.year=years[years.length-1];
+  m=clean.match(/(?:dewey|ddc|classification|call\s*no\.?|class)[:\s]*([0-9]{3}(?:\.[0-9]+)?)/i);
+  if(m&&deweyClass(m[1]))out.dewey=m[1];
+  else{const num=(texts.numbering||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+    const dm=num.match(/\b([0-9]{3}\.[0-9]+)\b/);if(dm&&deweyClass(dm[1]))out.dewey=dm[1];}
+  m=clean.match(/(?:book\s*no\.?|accession(?:\s*no\.?)?|copy\s*no\.?|no\.?|رقم)[:\s#]*([0-9]{2,8})\b/i);
+  if(m&&m[1]!==out.year)out.bookNo=m[1];
+  else{const num=(texts.numbering||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+    const seqs=[...num.matchAll(/\b([0-9]{3,8})\b/g)].map(x=>x[1])
+      .filter(v=>v!==out.year&&!(out.dewey&&out.dewey.startsWith(v))&&!(out.isbn&&out.isbn.replace(/-/g,"").includes(v)));
+    if(seqs.length)out.bookNo=seqs[0];}
+  const lines=all.split(/\n/).map(l=>l.trim()).filter(l=>/[A-Za-z]{3}/.test(l));
+  const pub=lines.find(l=>/(press|publish|books|dar\b|al[- ])/i.test(l)&&!/isbn|copyright|edition|printed/i.test(l));
+  if(pub)out.publisher=pub.replace(/\s+/g," ").slice(0,80);
+  const coverLines=(texts.cover||"").split(/\n/).map(l=>l.trim()).filter(l=>/[A-Za-z]{3}/.test(l)&&!/isbn|press|publish/i.test(l));
+  if(coverLines.length)out.titleCandidate=coverLines[0].slice(0,100);
+  if(coverLines.length>1)out.authorCandidate=coverLines[1].slice(0,100);
+  return out;}
+const SPEC_DEWEY={"محاسبة":"657","إدارة أعمال":"658","اقتصاد":"330","علوم حاسوب":"004","تقنية معلومات":"004","هندسة":"620","طب":"610","تمريض":"610.73","صيدلة":"615","قانون":"340","تربية":"370","علوم إسلامية":"297","لغة عربية":"410","لغة إنجليزية":"420","رياضيات":"510","فيزياء":"530","كيمياء":"540","أحياء":"570","زراعة":"630","إعلام":"070","علم نفس":"150","اجتماع":"300","تاريخ":"900","جغرافيا":"910","آداب":"800"};
+const TITLE_DEWEY=[[/محاسب|accounting/i,"657"],[/حاسوب|برمج|computer|programming/i,"004"],[/قران|تفسير|حديث|فقه|اسلام/i,"297"],[/قانون|law/i,"340"],[/طب|تشريح|medicine/i,"610"],[/هندس|engineering/i,"620"],[/اقتصاد|economics/i,"330"],[/اداره|إدارة|management/i,"658"],[/تربيه|تعليم|education/i,"370"],[/تاريخ|history/i,"900"],[/جغراف|geography/i,"910"],[/رياضيات|math/i,"510"],[/فيزياء|physics/i,"530"],[/كيمياء|chemistry/i,"540"],[/احياء|أحياء|biology/i,"570"],[/زراع|agriculture/i,"630"],[/نفس|psychology/i,"150"],[/اجتماع|sociology/i,"300"],[/شعر|ادب|أدب|literature/i,"800"]];
+function suggestDewey(book){
+  book=book||{};let code=null,reason="";
+  if(book.spec&&SPEC_DEWEY[book.spec]){code=SPEC_DEWEY[book.spec];reason="حسب تخصص «"+book.spec+"»";}
+  const t=TITLE_DEWEY.find(([re])=>re.test(norm(book.title||"")+" "+(book.title||"")));
+  if(t&&(!code||deweyClass(t[1]).code!==deweyClass(code).code)){code=t[1];reason="حسب عنوان الكتاب";}
+  if(!code)return null;
+  const cur=deweyClass(book.dewey),sug=deweyClass(code);
+  if(cur&&cur.code===sug.code)return null;
+  return{code,name:sug.name,reason,current:book.dewey||"",wrong:!!cur};}
+const LIB_UI_VERSION=3;
 const ADMIN_EMAIL="almnhlmktbtakadymyt@gmail.com";
 function canPerform(profile,action){
   if(!profile||profile.status!=="approved")return false;
@@ -339,19 +411,19 @@ function mergeServer(local,server,pendingIds){const pend=new Set(pendingIds||[])
   const byId={};(server||[]).forEach(r=>byId[r.id]=r);
   (local||[]).forEach(r=>{if(pend.has(r.id))byId[r.id]=r;});
   return Object.values(byId);}
-function bookToRow(b){return{id:b.id,title:b.title||"",author:b.author||"",spec:b.spec||"",dewey:b.dewey||"",book_no:b.bookNo||"",copies:+b.copies||1,shelf:b.shelf||"",status:b.status||"متاح",notes:b.notes||""};}
-function rowToBook(r){return{id:r.id,title:r.title||"",author:r.author||"",spec:r.spec||"",dewey:r.dewey||"",bookNo:r.book_no||"",copies:r.copies||1,shelf:r.shelf||"",status:r.status||"متاح",notes:r.notes||""};}
+function bookToRow(b){return{id:b.id,title:b.title||"",author:b.author||"",spec:b.spec||"",dewey:b.dewey||"",book_no:b.bookNo||"",isbn:b.isbn||"",publisher:b.publisher||"",pub_year:String(b.year||""),photos:Array.isArray(b.photos)?b.photos:[],copies:+b.copies||1,shelf:b.shelf||"",status:b.status||"متاح",notes:b.notes||""};}
+function rowToBook(r){return{id:r.id,title:r.title||"",author:r.author||"",spec:r.spec||"",dewey:r.dewey||"",bookNo:r.book_no||"",isbn:r.isbn||"",publisher:r.publisher||"",year:r.pub_year||"",photos:Array.isArray(r.photos)?r.photos:[],copies:r.copies||1,shelf:r.shelf||"",status:r.status||"متاح",notes:r.notes||""};}
 function projToRow(p){return{id:p.id,name:p.name||"",students:p.students||"",supervisor:p.supervisor||"",year:String(p.year||""),spec:p.spec||"",notes:p.notes||""};}
 function rowToProj(r){return{id:r.id,name:r.name||"",students:r.students||"",supervisor:r.supervisor||"",year:String(r.year||""),spec:r.spec||"",notes:r.notes||""};}
 function uiUpdateAvailable(current,latest){return (+latest||0)>(+current||0);}
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,isbnValid,extractFromTexts,suggestDewey,SPEC_DEWEY};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
 const DEMO_MODE=(location.search.match(/demo=([a-z]+)/)||[])[1]||(DEMO?"admin":"");
 const KEY=DEMO?"libinv_demo":"libinv_v1";
 let DB={library:{name:"مكتبة أكاديمية المنهل",logo:""},books:[],projects:[]};
-let curView="home",bookSpec="",projSpec="",recKind="books",editBookId=null,editProjId=null;
+let curView="home",bookSpec="",projSpec="",recKind="books",editBookId=null,editProjId=null,bookPhotos=[],camKind=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("⚠ تعذر الحفظ — مساحة الهاتف ممتلئة؟");}}
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&Array.isArray(o.books))DB=o;}}catch(e){}
   if(DEMO&&!DB.books.length)seedDemo();}
@@ -360,7 +432,8 @@ function seedDemo(){
    {id:uid(),title:"أساسيات المحاسبة المالية",author:"د. محمد الأمين",spec:"محاسبة",dewey:"657",bookNo:"1042",copies:3,shelf:"رف 2 - ب",status:"متاح",notes:""},
    {id:uid(),title:"مدخل إلى علوم الحاسوب",author:"سارة خالد",spec:"علوم حاسوب",dewey:"004",bookNo:"2210",copies:5,shelf:"رف 1 - أ",status:"متاح",notes:""},
    {id:uid(),title:"تفسير القرآن الكريم",author:"ابن كثير",spec:"علوم إسلامية",dewey:"297.1",bookNo:"310",copies:2,shelf:"رف 4 - أ",status:"مُعار",notes:""},
-   {id:uid(),title:"تاريخ السودان الحديث",author:"أحمد إبراهيم",spec:"تاريخ",dewey:"962.4",bookNo:"778",copies:1,shelf:"رف 5 - ج",status:"متاح",notes:""}];
+   {id:uid(),title:"تاريخ السودان الحديث",author:"أحمد إبراهيم",spec:"تاريخ",dewey:"962.4",bookNo:"778",isbn:"9789994201234",publisher:"دار جامعة الخرطوم",year:"2019",photos:[],copies:1,shelf:"رف 5 - ج",status:"متاح",notes:""},
+   {id:uid(),title:"مبادئ المحاسبة",author:"ليلى عمر",spec:"محاسبة",dewey:"330",bookNo:"915",isbn:"",publisher:"",year:"2021",photos:[],copies:2,shelf:"رف 2 - أ",status:"متاح",notes:"مثال تصنيف يحتاج تصحيحاً"}];
   DB.projects=[
    {id:uid(),name:"نظام إدارة مكتبة إلكتروني",students:"علي حسن، منى عمر",supervisor:"د. خالد النور",year:"2026",spec:"علوم حاسوب",notes:""},
    {id:uid(),name:"أثر التسويق الرقمي على المبيعات",students:"فاطمة الزهراء",supervisor:"د. سعاد علي",year:"2025",spec:"إدارة أعمال",notes:""},
@@ -397,12 +470,16 @@ function renderBooks(){
   const q=$("bookSearch").value,dv=df.value;
   const list=DB.books.filter(b=>(!bookSpec||b.spec===bookSpec)&&(!dv||(deweyClass(b.dewey)||{}).code==dv)&&matches(q,[b.title,b.author,b.bookNo,b.dewey,b.spec,b.shelf]))
     .sort((a,b)=>(parseFloat(a.dewey)||0)-(parseFloat(b.dewey)||0)||String(a.title).localeCompare(String(b.title),"ar"));
-  $("bookList").innerHTML=list.length?list.map(b=>{const d=deweyClass(b.dewey);return '<div class="item"><h3>'+esc(b.title)+'</h3><div class="meta">'+
+  $("bookList").innerHTML=list.length?list.map(b=>{const d=deweyClass(b.dewey),fx=suggestDewey(b);return '<div class="item"><h3>'+esc(b.title)+'</h3>'+
+    ((b.photos&&b.photos.length)?'<div class="thumbs">'+b.photos.map(ph=>'<img src="'+ph.img+'" alt="'+esc(ph.kind||"")+'">').join("")+'</div>':"")+'<div class="meta">'+
     (b.author?"✍ "+esc(b.author)+"<br>":"")+
     '<span class="tag">'+esc(b.spec||"بدون تخصص")+'</span>'+(d?'<span class="tag gold">ديوي '+esc(b.dewey)+" — "+esc(d.name)+"</span>":"")+
     '<span class="tag">رقم الكتاب: '+esc(b.bookNo||"—")+'</span><span class="tag">النسخ: '+(+b.copies||0)+'</span>'+
     (b.shelf?'<span class="tag">📍 '+esc(b.shelf)+"</span>":"")+'<span class="tag">'+esc(b.status||"متاح")+"</span>"+
-    (b.notes?"<br>"+esc(b.notes):"")+'</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openBook(\''+b.id+'\')">✏ تعديل</button>'+
+    (b.isbn?'<span class="tag" dir="ltr">ISBN '+esc(b.isbn)+"</span>":"")+(b.publisher?'<span class="tag">🏛 '+esc(b.publisher)+"</span>":"")+(b.year?'<span class="tag">📅 '+esc(b.year)+"</span>":"")+
+    (b.notes?"<br>"+esc(b.notes):"")+'</div>'+
+    (fx?'<div class="fixbox">⚠ '+(fx.wrong?"يبدو أن تصنيف ديوي الحالي ("+esc(fx.current)+") غير مناسب":"لا يوجد تصنيف ديوي")+' — المقترح <b>'+fx.code+" — "+esc(fx.name)+"</b> ("+esc(fx.reason)+'). لن يتغير شيء دون موافقتك.<div class="row" style="margin-top:7px"><button class="btn gold sm" onclick="applyDeweyFix(\''+b.id+'\',\''+fx.code+'\')">✔ تطبيق التصحيح</button></div></div>':"")+
+    '<div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openBook(\''+b.id+'\')">✏ تعديل</button>'+
     (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delBook(\''+b.id+'\')">🗑 حذف</button>':"")+'</div></div>';}).join("")
     :'<div class="empty">📖 لا توجد كتب مطابقة.<br>اضغط + لإضافة كتاب.</div>';}
 function renderProjects(){
@@ -435,11 +512,15 @@ function openBook(id){editBookId=id||null;const b=DB.books.find(x=>x.id===id);
   $("bookFormTitle").textContent=b?"تعديل كتاب":"إضافة كتاب";
   $("bTitle").value=b?b.title:"";$("bAuthor").value=b?b.author:"";$("bSpec").value=b?b.spec:"";$("bDewey").value=b?b.dewey:"";
   $("bNo").value=b?b.bookNo:"";$("bCopies").value=b?b.copies:1;$("bShelf").value=b?b.shelf:"";$("bStatus").value=b?b.status:"متاح";$("bNotes").value=b?b.notes:"";
-  deweyHint();$("bookSheet").classList.add("on");}
+  $("bIsbn").value=b?(b.isbn||""):"";$("bPublisher").value=b?(b.publisher||""):"";$("bYear").value=b?(b.year||""):"";
+  bookPhotos=b&&Array.isArray(b.photos)?JSON.parse(JSON.stringify(b.photos)):[];
+  $("extractedBox").classList.remove("on");renderBookPhotos();deweyHint();renderDeweyFix();
+  $("bookSheet").classList.add("on");}
 function saveBook(){const title=$("bTitle").value.trim();if(!title){toast("⚠ اكتب عنوان الكتاب أولاً");return;}
   const bookNo=$("bNo").value.trim(),dup=findDupBook(DB.books,bookNo,editBookId);
   if(dup&&!confirm("⚠ رقم الكتاب «"+bookNo+"» موجود أصلاً لكتاب «"+dup.title+"».\nهل تريد الحفظ رغم التكرار؟"))return;
   const data={title,author:$("bAuthor").value.trim(),spec:$("bSpec").value.trim(),dewey:$("bDewey").value.trim(),bookNo,
+    isbn:$("bIsbn").value.trim(),publisher:$("bPublisher").value.trim(),year:$("bYear").value.trim(),photos:bookPhotos,
     copies:Math.max(1,parseInt($("bCopies").value)||1),shelf:$("bShelf").value.trim(),status:$("bStatus").value,notes:$("bNotes").value.trim()};
   if(editBookId){Object.assign(DB.books.find(x=>x.id===editBookId),data);toast("✔ تم تعديل الكتاب");}
   else{DB.books.push(Object.assign({id:uid()},data));toast("✔ تمت إضافة الكتاب");}
@@ -479,18 +560,110 @@ $("bookDeweyFilter").addEventListener("change",renderBooks);$("projYearFilter").
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet("bookSheet");closeSheet("projSheet");closeCamera();}});
 window.__libBack=function(){const open=[...document.querySelectorAll(".sheet.on")];if(open.length){closeCamera();open.forEach(s=>s.classList.remove("on"));return true;}
   if(curView!=="home"){go("home");return true;}return false;};
+
+/* ===== صور الكتاب والاستخراج وتصحيح ديوي ===== */
+const PHOTO_KINDS=[["cover","غلاف الكتاب","📕"],["publishing","صفحة النشر","🏛"],["numbering","صفحة الترقيم / التصنيف","🔢"]];
+const photoCanvasCache={};
+function kindLabel(k){const f=PHOTO_KINDS.find(x=>x[0]===k);return f?f[1]:"صورة إضافية";}
+function renderBookPhotos(){
+  $("bookPhotos").innerHTML=PHOTO_KINDS.map(([k,label,ic])=>{
+    const ph=bookPhotos.find(x=>x.kind===k);
+    return '<div class="photo">'+(ph?'<img src="'+ph.img+'">':'<div class="ph">'+ic+'</div>')+label+
+    '<button class="btn gold sm" onclick="openCamera(\''+k+'\')">📷 تصوير</button>'+
+    '<button class="btn ghost sm" onclick="pickBookPhoto(\''+k+'\')">🖼 من الصور</button>'+
+    (ph?'<button class="btn red sm" onclick="removeBookPhoto(\''+k+'\')">حذف الصورة</button>':"")+'</div>';}).join("")+
+    bookPhotos.filter(x=>!PHOTO_KINDS.some(k=>k[0]===x.kind)).map((ph,i)=>
+    '<div class="photo"><img src="'+ph.img+'">صورة إضافية<button class="btn red sm" onclick="removeExtraPhoto('+i+')">حذف الصورة</button></div>').join("");}
+function pickBookPhoto(kind){camKind=kind;$("camFile").click();}
+function removeBookPhoto(kind){bookPhotos=bookPhotos.filter(x=>x.kind!==kind);delete photoCanvasCache[kind];renderBookPhotos();}
+function removeExtraPhoto(i){const extras=bookPhotos.filter(x=>!PHOTO_KINDS.some(k=>k[0]===x.kind));
+  const target=extras[i];bookPhotos=bookPhotos.filter(x=>x!==target);renderBookPhotos();}
+function thumbDataURL(canvas){const s=Math.min(1,420/Math.max(canvas.width,canvas.height));
+  const c=document.createElement("canvas");c.width=Math.round(canvas.width*s);c.height=Math.round(canvas.height*s);
+  c.getContext("2d").drawImage(canvas,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.68);}
+function storeBookPhoto(kind,canvas){
+  photoCanvasCache[kind]=canvas;
+  const img=thumbDataURL(canvas),ex=bookPhotos.find(x=>x.kind===kind);
+  if(ex)ex.img=img;else bookPhotos.push({kind,img});
+  renderBookPhotos();}
+$("bookPhotoFiles").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;
+  for(const f of files){
+    const empty=PHOTO_KINDS.map(k=>k[0]).find(k=>!bookPhotos.some(x=>x.kind===k));
+    const kind=empty||("extra"+Date.now()+Math.floor(Math.random()*999));
+    await loadPhotoFile(f,kind);}
+  renderBookPhotos();toast("✔ أُضيفت الصور — اضغط «تحليل الصور» لاستخراج البيانات");});
+function loadPhotoFile(file,kind){return new Promise(res=>{
+  const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),
+    s=Math.min(1,1600/Math.max(img.width,img.height));
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(img.src);storeBookPhoto(kind,c);res();};
+  img.onerror=()=>res();img.src=URL.createObjectURL(file);});}
+function canvasFromDataURL(src){return new Promise(res=>{const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+    c.getContext("2d").drawImage(img,0,0);res(c);};img.onerror=()=>res(null);img.src=src;});}
+async function analyzeBookPhotos(){
+  if(!bookPhotos.length){toast("⚠ صوّر الغلاف أو صفحة النشر أو صفحة الترقيم أولاً");return;}
+  toast("🔍 جارٍ تحليل الصور على الجهاز…");
+  const texts={cover:"",publishing:"",numbering:""};
+  for(const ph of bookPhotos){
+    const canvas=photoCanvasCache[ph.kind]||await canvasFromDataURL(ph.img);
+    if(!canvas)continue;
+    let t="";try{t=readPrintedText(canvas);}catch(e){}
+    if(ph.kind==="numbering"){try{const d=readDigits(canvas);if(d)t+="\n"+d;}catch(e){}}
+    if(texts[ph.kind]!==undefined)texts[ph.kind]+=(texts[ph.kind]?"\n":"")+t;
+    else texts.publishing+="\n"+t;}
+  const ex=extractFromTexts(texts);
+  showExtracted(ex,texts);}
+const EXTRACT_FIELDS=[["titleCandidate","العنوان (مرشح من الغلاف اللاتيني)","bTitle"],
+["authorCandidate","المؤلف (مرشح من الغلاف اللاتيني)","bAuthor"],
+["bookNo","رقم الكتاب","bNo"],["dewey","تصنيف ديوي","bDewey"],
+["isbn","ISBN","bIsbn"],["publisher","الناشر","bPublisher"],["year","سنة النشر","bYear"]];
+function showExtracted(ex,texts){
+  const found=EXTRACT_FIELDS.filter(([k])=>ex[k]);
+  $("extractedFields").innerHTML=(found.length?found.map(([k,label])=>
+    '<label><input type="checkbox" id="exChk_'+k+'" checked style="width:auto"> '+label+'</label>'+
+    '<input id="ex_'+k+'" value="'+esc(ex[k])+'">').join("")
+    :'<div class="warn">لم تُستخرج بيانات واضحة من الصور. قرّب الصورة وحسّن الإضاءة واجعل النص كبيراً مستقيماً، أو اكتب البيانات يدوياً. النص العربي والخط اليدوي لا يُقرآن بثقة على الجهاز.</div>')+
+    '<details style="margin-top:10px"><summary class="hint">النص المقروء من الصور (للمراجعة)</summary><pre dir="ltr" style="white-space:pre-wrap;font-size:12px">'+esc([texts.cover,texts.publishing,texts.numbering].filter(Boolean).join("\n---\n")||"—")+'</pre></details>';
+  $("extractedBox").classList.add("on");
+  $("extractedBox").scrollIntoView({behavior:"smooth",block:"center"});}
+function applyExtracted(){
+  let n=0;EXTRACT_FIELDS.forEach(([k,,target])=>{const chk=$("exChk_"+k),inp=$("ex_"+k);
+    if(chk&&chk.checked&&inp&&inp.value.trim()){$(target).value=inp.value.trim();n++;}});
+  deweyHint();renderDeweyFix();$("extractedBox").classList.remove("on");
+  toast(n?"✔ اعتُمدت "+n+" خانة في النموذج — راجعها ثم احفظ الكتاب":"لم تُحدد خانات للاعتماد");}
+function renderDeweyFix(){const el=$("deweyFix");if(!el)return;
+  const fx=suggestDewey({title:$("bTitle").value,spec:$("bSpec").value,dewey:$("bDewey").value});
+  el.innerHTML=fx?'<div class="fixbox">⚠ '+(fx.wrong?"يبدو أن تصنيف ديوي الحالي ("+esc(fx.current)+") غير مناسب":"لا يوجد تصنيف ديوي بعد")+
+   ' — المقترح <b>'+fx.code+" — "+esc(fx.name)+"</b> ("+esc(fx.reason)+'). لن يتغير دون موافقتك.'+
+   '<div class="row" style="margin-top:7px"><button class="btn gold sm" onclick="document.getElementById(\'bDewey\').value=\''+fx.code+'\';deweyHint();renderDeweyFix();toast(\'✔ طُبّق التصحيح في النموذج — احفظ الكتاب لتثبيته\')">✔ تطبيق التصحيح</button></div></div>':"";}
+function applyDeweyFix(id,code){const b=DB.books.find(x=>x.id===id);if(!b)return;
+  if(!confirm("تطبيق تصحيح ديوي لكتاب «"+b.title+"»؟\nمن "+(b.dewey||"بدون تصنيف")+" إلى "+code))return;
+  b.dewey=code;save();queueUpsert("library_books",bookToRow(b));render();syncSoon();
+  toast("✔ صُحّح تصنيف ديوي إلى "+code);}
+
 /* ===== الكاميرا وقراءة الأرقام المطبوعة (OCR على الجهاز) =====
    قراءة أرقام مطبوعة بمطابقة قوالب الأرقام 0-9 بعد تحويل الصورة لأبيض وأسود
    وتقطيع الخانات. النتيجة دائماً للتأكيد والتعديل اليدوي قبل الحفظ. */
 let camStream=null;
-async function openCamera(){$("camSheet").classList.add("on");$("camResult").value=$("bNo").value;$("camMsg").textContent="";$("camShot").style.display="none";$("camVideo").style.display="block";
+async function openCamera(kind){camKind=kind||null;$("camSheet").classList.add("on");
+  $("camTitle").textContent=camKind?"📷 تصوير "+kindLabel(camKind):"📷 تصوير رقم الكتاب";
+  $("camHint").textContent=camKind?"صوّر "+kindLabel(camKind)+" بوضوح وإضاءة جيدة ونص كبير مستقيم. ستُحفظ الصورة مصغرة مع الكتاب، وبعدها اضغط «تحليل الصور» لاستخراج البيانات وتأكيدها.":"وجّه الكاميرا إلى رقم الكتاب، واجعله واضحاً وكبيراً، ثم التقط الصورة وتأكد من الرقم قبل الحفظ.";
+  $("camResult").value=camKind?"":$("bNo").value;$("camResult").style.display=camKind?"none":"block";
+  $("camUseBtn").style.display=camKind?"none":"block";
+  $("camMsg").textContent="";$("camShot").style.display="none";$("camVideo").style.display="block";
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});$("camVideo").srcObject=camStream;}
   catch(e){$("camMsg").textContent="تعذر فتح الكاميرا مباشرة — اختر صورة من الهاتف أو اكتب الرقم يدوياً.";}}
 function closeCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("camSheet").classList.remove("on");}
 function capturePhoto(){const v=$("camVideo");if(!v.videoWidth){toast("الكاميرا غير جاهزة بعد");return;}
-  const c=$("camCanvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
-  showShotAndRead(c);}
-$("camFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  if(camKind){storeBookPhoto(camKind,c);closeCamera();toast("✔ حُفظت صورة "+kindLabel(camKind)+" — صوّر الباقي ثم اضغط «تحليل الصور»");return;}
+  const cc=$("camCanvas");cc.width=c.width;cc.height=c.height;cc.getContext("2d").drawImage(c,0,0);
+  showShotAndRead(cc);}
+$("camFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(camKind){await loadPhotoFile(f,camKind);closeCamera();toast("✔ أُضيفت صورة "+kindLabel(camKind)+" — اضغط «تحليل الصور» لاستخراج البيانات");return;}
   const img=new Image();img.onload=()=>{const c=$("camCanvas"),s=Math.min(1,1600/Math.max(img.width,img.height));
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     URL.revokeObjectURL(img.src);showShotAndRead(c);};img.src=URL.createObjectURL(f);});
@@ -515,7 +688,7 @@ function binGrid(canvas){const x=canvas.getContext("2d"),w=canvas.width,h=canvas
   if(maxX<0)return null;
   const gw=14,gh=20,grid=new Float32Array(gw*gh),bw=(maxX-minX+1)/gw,bh=(maxY-minY+1)/gh;
   for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){let s=0,n=0;
-    for(let j=Math.floor(minY+gy*bh);j<minY+(gy+1)*bh;j++)for(let i=Math.floor(minX+gx*bw);i<minX+(gx+1)*bw;i++){s+=dark[j*w+i];n++;}
+    for(let j=Math.floor(minY+gy*bh);j<Math.ceil(minY+(gy+1)*bh);j++)for(let i=Math.floor(minX+gx*bw);i<Math.ceil(minX+(gx+1)*bw);i++){if(j>=0&&j<h&&i>=0&&i<w){s+=dark[j*w+i];n++;}}
     grid[gy*gw+gx]=n?s/n:0;}
   return grid;}
 function readDigits(canvas){
@@ -548,6 +721,71 @@ function readDigits(canvas){
     if(best!==null&&bestScore<26)out.push(best);}
   /* أرقام عربية مشرقية في الصورة لا تُقرأ بهذه القوالب؛ الإدخال اليدوي متاح */
   return out.join("");}
+
+
+/* قراءة نص لاتيني/أرقام مطبوعة بمطابقة قوالب الحروف — على الجهاز دون نت.
+   لا تقرأ العربية ولا الخط اليدوي بثقة؛ النتيجة دائماً للتأكيد اليدوي. */
+let charTemplates=null;
+function makeCharTemplates(){if(charTemplates)return charTemplates;charTemplates=[];
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,-/()";
+  ["bold 80px Arial","80px Arial","bold 80px Georgia","80px 'Courier New'"].forEach(font=>{
+    for(const ch of chars){const c=document.createElement("canvas");c.width=64;c.height=100;const x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,64,100);x.fillStyle="#000";x.font=font;x.textAlign="center";x.textBaseline="middle";
+      x.fillText(ch,32,54);const g=binGrid(c);if(!g)continue;
+      const im=x.getImageData(0,0,64,100).data;let mnx=64,mxx=-1,mny=100,mxy=-1;
+      for(let j=0;j<100;j++)for(let i=0;i<64;i++)if(im[(j*64+i)*4]<140){mnx=Math.min(mnx,i);mxx=Math.max(mxx,i);mny=Math.min(mny,j);mxy=Math.max(mxy,j);}
+      charTemplates.push({ch,grid:g,aspect:(mxx-mnx+1)/(mxy-mny+1),relH:(mxy-mny+1)/80});}});
+  return charTemplates;}
+function otsuDark(canvas){
+  const scale=Math.min(1,1200/canvas.width),w=Math.max(1,Math.round(canvas.width*scale)),h=Math.max(1,Math.round(canvas.height*scale));
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  x.drawImage(canvas,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+  const gray=new Uint8Array(w*h),hist=new Array(256).fill(0);
+  for(let i=0;i<w*h;i++){gray[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;hist[gray[i]]++;}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sumB=0,wB=0,maxVar=0,thr=140;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=w*h-wB;if(!wF)break;
+    sumB+=i*hist[i];const mB=sumB/wB,mF=(sum-sumB)/wF,v=wB*wF*(mB-mF)*(mB-mF);
+    if(v>maxVar){maxVar=v;thr=i;}}
+  const dark=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)dark[i]=gray[i]<=thr?1:0;
+  return{dark,w,h};}
+function readPrintedText(canvas){
+  const{dark,w,h}=otsuDark(canvas);
+  const row=new Int32Array(h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)row[j]+=dark[j*w+i];
+  const bands=[];let start=-1,gap=0;
+  for(let j=0;j<=h;j++){const on=j<h&&row[j]>1;
+    if(on){if(start<0)start=j;gap=0;}
+    else if(start>=0){gap++;if(gap>5||j===h){bands.push([start,j-gap]);start=-1;gap=0;}}}
+  const tpls=makeCharTemplates(),lines=[];
+  for(const[y0,y1]of bands){const bh=y1-y0+1;
+    if(bh<9||bh>h*0.35)continue;
+    const col=new Int32Array(w);
+    for(let j=y0;j<=y1;j++)for(let i=0;i<w;i++)col[i]+=dark[j*w+i];
+    const segs=[];let st=-1;
+    for(let i=0;i<=w;i++){const on=i<w&&col[i]>0;
+      if(on&&st<0)st=i;if(!on&&st>=0){segs.push([st,i-1]);st=-1;}}
+    let line="",prevEnd=null;
+    for(const[a,b]of segs){const ww=b-a+1;
+      if(ww<2||ww>bh*1.6)continue;
+      let minY=y1,maxY=y0;
+      for(let j=y0;j<=y1;j++)for(let i=a;i<=b;i++)if(dark[j*w+i]){if(j<minY)minY=j;if(j>maxY)maxY=j;}
+      const hh=maxY-minY+1;if(hh<6)continue;
+      const cell=document.createElement("canvas");cell.width=ww;cell.height=hh;const cx=cell.getContext("2d");
+      cx.fillStyle="#fff";cx.fillRect(0,0,ww,hh);cx.fillStyle="#000";
+      for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)if(dark[(minY+j)*w+a+i])cx.fillRect(i,j,1,1);
+      const g=binGrid(cell);if(!g)continue;
+      let best=null,bestScore=1e9;
+      for(const t of tpls){let sc=0;for(let k=0;k<g.length;k++){const df=g[k]-t.grid[k];sc+=df*df;}
+        sc+=16*Math.abs(Math.log((ww/hh)/t.aspect))+14*Math.abs(hh/bh-t.relH);
+        if(sc<bestScore){bestScore=sc;best=t.ch;}}
+      if(best===null||bestScore>34)continue;
+      if(prevEnd!==null&&a-prevEnd>bh*0.28)line+=" ";
+      line+=best;prevEnd=b;}
+    line=line.replace(/\s+/g," ").trim();
+    if(line.length>=2)lines.push(line);}
+  return lines.join("\n");}
 
 /* ===== الحسابات والمزامنة والتحديث (v2) ===== */
 const EMBEDDED_CONFIG=(typeof window!=="undefined"&&window.LIB_CONFIG)||{url:"",key:""};
