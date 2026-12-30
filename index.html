@@ -88,6 +88,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 .syncbar{font-size:12px;opacity:.92;margin-top:4px}
 .userrow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 @media print{nav,.fab,header .noprint{display:none}body{padding:0;background:#fff}}
+.passWrap{position:relative}.passWrap input{padding-inline-end:52px}.eyeBtn{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
@@ -234,14 +235,21 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
   </div>
   <div id="authForm">
     <div class="warn">إيميل الأدمن: <b dir="ltr">almnhlmktbtakadymyt@gmail.com</b><br>أول تسجيل بهذا الإيميل هو الأدمن. من يسجّل بإيميل آخر يبقى في الانتظار حتى يوافق الأدمن، إلا إذا أضافه الأدمن مساعداً مسبقاً.</div>
-    <label>الإيميل</label><input id="authEmail" type="email" dir="ltr" autocomplete="email">
-    <label>كلمة السر</label><input id="authPass" type="password" dir="ltr" autocomplete="current-password">
+    <label>الإيميل</label><input id="authEmail" type="email" dir="ltr" autocomplete="username" oninput="rememberEmail()">
+    <label>كلمة السر</label><div class="passWrap"><input id="authPass" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="eyeBtn" id="eyeBtn" onclick="togglePass('authPass','eyeBtn')" aria-label="عرض كلمة السر">👁</button></div>
     <div class="hint" id="authMsg" style="margin-top:8px"></div>
     <div class="row" style="margin-top:14px">
       <button class="btn" onclick="doLogin()">تسجيل الدخول</button>
       <button class="btn gold" onclick="doRegister()">إنشاء حساب</button>
     </div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="doForgot()">🔑 نسيت كلمة السر — أرسل رابط إعادة التعيين إلى إيميلي</button></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="showSetup()">⚙ إعداد الاتصال بالخادم</button></div>
+  </div>
+  <div id="authReset" style="display:none">
+    <div class="warn">اكتب كلمة سر جديدة لحسابك (6 أحرف فأكثر)، ثم سجّل الدخول بها.</div>
+    <label>كلمة السر الجديدة</label><div class="passWrap"><input id="resetPass" type="password" dir="ltr" autocomplete="new-password"><button type="button" class="eyeBtn" id="eyeBtn2" onclick="togglePass('resetPass','eyeBtn2')" aria-label="عرض كلمة السر">👁</button></div>
+    <div class="hint" id="resetMsg" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="doResetPassword()">حفظ كلمة السر الجديدة</button></div>
   </div>
   <div id="authPending" style="display:none;text-align:center">
     <div style="font-size:52px">⏳</div>
@@ -400,7 +408,8 @@ function suggestDewey(book){
   const cur=deweyClass(book.dewey),sug=deweyClass(code);
   if(cur&&cur.code===sug.code)return null;
   return{code,name:sug.name,reason,current:book.dewey||"",wrong:!!cur};}
-const LIB_UI_VERSION=3;
+const LIB_UI_VERSION=4;
+const RESET_REDIRECT="https://ahmeed6991-hash.github.io/library-manhal-web/";
 const ADMIN_EMAIL="almnhlmktbtakadymyt@gmail.com";
 function canPerform(profile,action){
   if(!profile||profile.status!=="approved")return false;
@@ -416,7 +425,7 @@ function rowToBook(r){return{id:r.id,title:r.title||"",author:r.author||"",spec:
 function projToRow(p){return{id:p.id,name:p.name||"",students:p.students||"",supervisor:p.supervisor||"",year:String(p.year||""),spec:p.spec||"",notes:p.notes||""};}
 function rowToProj(r){return{id:r.id,name:r.name||"",students:r.students||"",supervisor:r.supervisor||"",year:String(r.year||""),spec:r.spec||"",notes:r.notes||""};}
 function uiUpdateAvailable(current,latest){return (+latest||0)>(+current||0);}
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,isbnValid,extractFromTexts,suggestDewey,SPEC_DEWEY};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,isbnValid,extractFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -817,20 +826,50 @@ async function api(path,opts){opts=opts||{};
 function showAuth(which){$("authScreen").classList.add("on");
   $("authSetup").style.display=which==="setup"?"block":"none";
   $("authForm").style.display=which==="form"?"block":"none";
-  $("authPending").style.display=which==="pending"?"block":"none";}
+  $("authPending").style.display=which==="pending"?"block":"none";
+  $("authReset").style.display=which==="reset"?"block":"none";}
 function hideAuth(){$("authScreen").classList.remove("on");}
 function showSetup(){$("cfgUrl").value=CONFIG.url||"";$("cfgKey").value=CONFIG.key||"";showAuth("setup");}
 function saveConfig(){const url=$("cfgUrl").value.trim().replace(/\/$/,""),key=$("cfgKey").value.trim();
   if(!/^https:\/\/.+\.supabase\.co$/.test(url)||key.length<20){toast("⚠ تأكد من رابط المشروع والمفتاح العام");return;}
   CONFIG={url,key};localStorage.setItem("libinv_config",JSON.stringify(CONFIG));showAuth("form");toast("✔ حُفظ الإعداد");}
-async function doRegister(){const email=$("authEmail").value.trim().toLowerCase(),password=$("authPass").value;
+function rememberEmail(){const v=$("authEmail").value.trim().toLowerCase();if(v)localStorage.setItem("libinv_email",v);}
+function prefillEmail(){const v=localStorage.getItem("libinv_email");if(v&&$("authEmail"))$("authEmail").value=v;}
+function togglePass(id,btn){const i=$(id);const show=i.type==="password";i.type=show?"text":"password";$(btn).textContent=show?"🙈":"👁";$(btn).setAttribute("aria-label",show?"إخفاء كلمة السر":"عرض كلمة السر");i.focus();}
+async function doForgot(){const email=$("authEmail").value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("authMsg").textContent="اكتب إيميلك الصحيح أولاً، ثم اضغط «نسيت كلمة السر».";return;}
+  rememberEmail();$("authMsg").textContent="جارٍ إرسال رابط إعادة التعيين…";
+  try{await api("/auth/v1/recover?redirect_to="+encodeURIComponent(RESET_REDIRECT),{method:"POST",body:JSON.stringify({email})});
+    $("authMsg").textContent="✔ إذا كان هذا الإيميل مسجلاً، ستصلك رسالة فيها رابط إعادة تعيين كلمة السر. افتح الرابط واكتب كلمة سر جديدة. راجع البريد المزعج أيضاً.";}
+  catch(e){$("authMsg").textContent="تعذر إرسال الرابط: "+e.message+" — تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";}}
+let RECOVERY_TOKEN=null;
+function handleRecoveryHash(){if(!location.hash||location.hash.length<2)return false;
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("error_description")||h.get("error")){showAuth("form");prefillEmail();
+    $("authMsg").textContent="⚠ رابط إعادة التعيين منتهٍ أو غير صالح. اضغط «نسيت كلمة السر» ليصلك رابط جديد.";
+    history.replaceState(null,"",location.pathname+location.search);return true;}
+  if(h.get("type")==="recovery"&&h.get("access_token")){RECOVERY_TOKEN=h.get("access_token");
+    history.replaceState(null,"",location.pathname+location.search);showAuth("reset");return true;}
+  return false;}
+async function doResetPassword(){const password=$("resetPass").value;
+  if(password.length<6){$("resetMsg").textContent="كلمة السر يجب أن تكون 6 أحرف فأكثر.";return;}
+  if(!RECOVERY_TOKEN){$("resetMsg").textContent="انتهت صلاحية الرابط. اطلب رابطاً جديداً من «نسيت كلمة السر».";return;}
+  $("resetMsg").textContent="جارٍ حفظ كلمة السر الجديدة…";
+  try{const r=await fetch(CONFIG.url.replace(/\/$/,"")+"/auth/v1/user",{method:"PUT",
+      headers:{"apikey":CONFIG.key,"Authorization":"Bearer "+RECOVERY_TOKEN,"Content-Type":"application/json"},
+      body:JSON.stringify({password})});
+    if(!r.ok){const d=await r.json().catch(()=>null);throw new Error((d&&(d.msg||d.message))||("خطأ "+r.status));}
+    RECOVERY_TOKEN=null;$("resetPass").value="";showAuth("form");prefillEmail();
+    $("authMsg").textContent="✔ تم تعيين كلمة السر الجديدة. سجّل الدخول بها الآن.";}
+  catch(e){$("resetMsg").textContent="تعذر الحفظ: "+e.message+" — قد يكون الرابط منتهياً، اطلب رابطاً جديداً.";}}
+async function doRegister(){rememberEmail();const email=$("authEmail").value.trim().toLowerCase(),password=$("authPass").value;
   if(!email||password.length<6){$("authMsg").textContent="اكتب الإيميل وكلمة سر من 6 أحرف فأكثر.";return;}
   $("authMsg").textContent="جارٍ إنشاء الحساب…";
   try{const d=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password})});
     if(d&&d.access_token){setSession(d);await refreshProfile(true);}
     else $("authMsg").textContent="تم إنشاء الحساب. إذا وصلتك رسالة تأكيد في الإيميل فأكّدها، ثم سجّل الدخول.";}
   catch(e){$("authMsg").textContent="تعذر إنشاء الحساب: "+e.message;}}
-async function doLogin(){const email=$("authEmail").value.trim().toLowerCase(),password=$("authPass").value;
+async function doLogin(){rememberEmail();const email=$("authEmail").value.trim().toLowerCase(),password=$("authPass").value;
   if(!email||!password){$("authMsg").textContent="اكتب الإيميل وكلمة السر.";return;}
   $("authMsg").textContent="جارٍ تسجيل الدخول…";
   try{const d=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
@@ -951,7 +990,8 @@ function resetUi(){if(window.AndroidBridge&&AndroidBridge.clearUiUpdate){toast(A
   try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));
     if(o&&o.html&&uiUpdateAvailable(LIB_UI_VERSION,o.version)&&!sessionStorage.getItem("libinv_ui_booted")){
       sessionStorage.setItem("libinv_ui_booted","1");document.open();document.write(o.html);document.close();return;}}catch(e){}
-  load();render();
+  load();render();prefillEmail();
+  if(!DEMO&&handleRecoveryHash())return;
   if(DEMO){
     if(DEMO_MODE==="login"){PROFILE=null;showAuth("form");}
     else if(DEMO_MODE==="pending"){PROFILE={email:"assistant@example.com",role:"assistant",status:"pending"};showAuth("pending");}
