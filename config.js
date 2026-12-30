@@ -1,1 +1,1 @@
-window.LIB_CONFIG={url:"",key:""}; // يُملأ بعد تفعيل Supabase: رابط المشروع والمفتاح العام فقط
+window.LIB_CONFIG={url:"https://opditqwnyrbyhkxhvzff.supabase.co",key:"sb_publishable_aDSOv887BXwvQXk_yvEPAQ_IA1KmJeX"};
