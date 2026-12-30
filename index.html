@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a4f43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
+<title>مكتبة أكاديمية المنهل — جرد الكتب والمشاريع</title>
+<style>
+:root{--bg:#f4f1e8;--card:#fff;--ink:#17352e;--mut:#6b7a74;--teal:#0b6e5d;--teal2:#0a4f43;--gold:#c79a3b;--line:#e3ddcd;--red:#b3261e;--rad:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+header{background:linear-gradient(135deg,var(--teal2),var(--teal) 60%,#128a72);color:#fff;padding:18px 16px 20px;border-radius:0 0 26px 26px;box-shadow:0 6px 20px rgba(10,79,67,.25)}
+.hrow{display:flex;align-items:center;gap:12px}
+.logo{width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;flex:0 0 auto}
+.logo img{width:100%;height:100%;object-fit:cover}
+header h1{font-size:21px;margin:0;line-height:1.3}
+header p{margin:3px 0 0;opacity:.88;font-size:13px}
+main{padding:14px 14px 4px;max-width:760px;margin:auto}
+.view{display:none}.view.on{display:block;animation:fade .18s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px}
+.stat b{font-size:28px;color:var(--teal2);display:block}
+.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-top:12px}
+.card h2{margin:0 0 10px;font-size:16px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.bar .lb{flex:0 0 42%}
+.bar .tr{flex:1;background:#eee7d6;border-radius:99px;height:10px;overflow:hidden}
+.bar .fl{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px}
+.bar .n{flex:0 0 28px;text-align:left;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:13px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+label{font-size:13px;font-weight:700;display:block;margin:12px 0 5px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font:inherit;font-weight:800;font-size:15px;background:var(--teal);color:#fff;cursor:pointer;flex:1}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:var(--gold);color:#2c2105}.btn.ghost{background:#e9f2ef;color:var(--teal2)}
+.btn.red{background:#fbeae9;color:var(--red)}.btn.sm{padding:9px 12px;font-size:13px;flex:0 0 auto}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:13px 14px;margin-top:10px}
+.item h3{margin:0 0 4px;font-size:16px}
+.meta{color:var(--mut);font-size:13px;line-height:1.7}
+.tag{display:inline-block;background:#e9f2ef;color:var(--teal2);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 0 2px 4px}
+.tag.gold{background:#f7ecd2;color:#7a5a12}
+.empty{text-align:center;color:var(--mut);padding:34px 12px;font-size:15px}
+nav{position:fixed;bottom:0;right:0;left:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--mut);padding:6px 2px;border-radius:13px;cursor:pointer}
+nav button .ic{display:block;font-size:21px;margin-bottom:2px}
+nav button.on{color:var(--teal2);background:#e9f2ef}
+.fab{position:fixed;bottom:96px;left:16px;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#2c2105;font-size:30px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:29;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(10,30,25,.55);z-index:40;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{background:#fff;width:100%;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:18px}
+.hint{color:var(--mut);font-size:13px;line-height:1.6}
+.warn{background:#fdf3e0;border:1px solid #ecd9a8;color:#6d5310;border-radius:13px;padding:10px 12px;font-size:13px;margin-top:10px;line-height:1.6}
+table{width:100%;min-width:640px;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;vertical-align:top}
+th{color:var(--teal2)}
+.tblwrap{overflow-x:auto}
+video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.frame{border:3px dashed var(--gold);border-radius:12px;padding:8px;margin-top:10px}
+#toast{position:fixed;top:14px;right:14px;left:14px;background:var(--teal2);color:#fff;border-radius:15px;padding:13px 16px;font-weight:700;z-index:60;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);text-align:center}
+.grp{margin:18px 4px 2px;font-size:15px;color:var(--teal2)}
+
+#authScreen{position:fixed;inset:0;background:linear-gradient(160deg,var(--teal2),var(--teal) 65%,#128a72);z-index:80;display:none;overflow:auto;padding:26px 16px}
+#authScreen.on{display:block}
+.authCard{background:#fff;border-radius:24px;padding:22px 18px;max-width:440px;margin:24px auto;box-shadow:0 18px 44px rgba(0,0,0,.3)}
+.authCard h2{margin:6px 0 4px;font-size:20px;text-align:center}
+.authCard .logo{margin:auto;background:#e9f2ef;border-color:var(--line)}
+.progress{height:14px;background:#eee7d6;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress .fl{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));width:0;transition:width .2s}
+.syncbar{font-size:12px;opacity:.92;margin-top:4px}
+.userrow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+@media print{nav,.fab,header .noprint{display:none}body{padding:0;background:#fff}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header>
+  <div class="hrow">
+    <div class="logo" id="logoBox">📚</div>
+    <div>
+      <h1 id="libName">مكتبة أكاديمية المنهل</h1>
+      <p>جرد الكتب ومشاريع التخرج</p><div class="syncbar" id="syncBar"></div>
+    </div>
+  </div>
+</header>
+<main>
+<!-- الرئيسية -->
+<section class="view on" id="v-home">
+  <div class="stats" id="stats"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" onclick="openBook()">➕ إضافة كتاب</button>
+    <button class="btn gold" onclick="openProject()">➕ إضافة مشروع</button>
+  </div>
+  <div class="card"><h2>الكتب حسب تصنيف ديوي</h2><div id="deweyBars"></div></div>
+  <div class="card"><h2>الكتب حسب التخصص</h2><div id="specBars"></div></div>
+  <div class="card"><h2>المشاريع حسب العام</h2><div id="yearBars"></div></div>
+</section>
+
+<!-- الكتب -->
+<section class="view" id="v-books">
+  <input id="bookSearch" type="search" placeholder="🔍 ابحث بعنوان الكتاب أو المؤلف أو رقم الكتاب…">
+  <div class="chips" id="bookSpecChips"></div>
+  <select id="bookDeweyFilter"><option value="">كل تصنيفات ديوي</option></select>
+  <div id="bookList"></div>
+</section>
+
+<!-- المشاريع -->
+<section class="view" id="v-projects">
+  <input id="projSearch" type="search" placeholder="🔍 ابحث باسم المشروع أو الطلاب أو المشرف…">
+  <div class="chips" id="projSpecChips"></div>
+  <select id="projYearFilter"><option value="">كل الأعوام</option></select>
+  <div id="projList"></div>
+</section>
+
+<!-- السجلات -->
+<section class="view" id="v-records">
+  <div class="card">
+    <div class="hrow"><div class="logo" id="logoBox2" style="width:46px;height:46px;font-size:24px">📚</div>
+    <div><h2 id="recTitle" style="margin:0">سجلات مكتبة أكاديمية المنهل</h2><div class="hint" id="recDate"></div></div></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" id="recBooksBtn" onclick="showRecord('books')">📖 سجل الكتب</button>
+      <button class="btn ghost" id="recProjBtn" onclick="showRecord('projects')">🎓 سجل المشاريع</button>
+    </div>
+    <div class="tblwrap" id="recTable" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="exportCSV(recKind)">⬇ تصدير CSV</button>
+      <button class="btn gold" onclick="window.print()">🖨 طباعة / PDF</button>
+    </div>
+  </div>
+</section>
+
+<!-- الإعدادات والنسخ -->
+<section class="view" id="v-settings">
+  <div class="card">
+    <h2>👤 حسابي</h2>
+    <div class="hint" id="accountInfo"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="syncNow(true)">🔄 مزامنة الآن</button>
+      <button class="btn red" onclick="logout()">تسجيل الخروج</button>
+    </div>
+  </div>
+  <div class="card" id="usersCard" style="display:none">
+    <h2>🛡 إدارة المستخدمين (الأدمن)</h2>
+    <p class="hint">من يسجّل جديداً يبقى في الانتظار ولا يستطيع استخدام التطبيق حتى توافق عليه هنا. ويمكنك إضافة مساعد بإيميله مسبقاً، فإذا سجّل به أصبح مساعداً معتمداً مباشرة بصلاحيات أقل: إضافة وتعديل وبحث وسجلات، دون حذف ودون إدارة مستخدمين ودون استعادة نسخة.</p>
+    <label>إيميل المساعد الجديد</label>
+    <div class="row"><input id="inviteEmail" type="email" dir="ltr" placeholder="assistant@example.com" style="flex:2">
+    <button class="btn gold" style="flex:1" onclick="inviteAssistant()">➕ إضافة مساعد</button></div>
+    <div id="usersList" style="margin-top:8px"></div>
+    <div id="invitesList"></div>
+  </div>
+  <div class="card">
+    <h2>⬆ تحديث التطبيق</h2>
+    <p class="hint" id="updateInfo">زر التحديث يفحص نسخة واجهة جديدة وينزّلها داخل التطبيق دون تحميل APK مرة أخرى. التغييرات الأصلية في أندرويد (مثل إذن جديد) تحتاج ملف APK جديداً.</p>
+    <div class="progress" id="updateProgress" style="display:none"><div class="fl" id="updateBar"></div></div>
+    <div class="hint" id="updateMsg"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="checkUpdate()">🔍 فحص التحديث وتثبيته</button>
+      <button class="btn ghost" onclick="resetUi()">العودة للواجهة الأصلية</button>
+    </div>
+  </div>
+  <div class="card" id="installCard">
+    <h2>💻 التثبيت على الكمبيوتر</h2>
+    <p class="hint">على Windows 11 افتح رابط التطبيق في Edge أو Chrome ثم اضغط زر التثبيت، أو من قائمة المتصفح اختر «تثبيت التطبيق». يعمل بعدها كبرنامج مستقل ويزامن بالحساب نفسه مع الهاتف.</p>
+    <div class="row" style="margin-top:10px"><button class="btn gold" id="installBtn" style="display:none" onclick="if(window.__installPrompt){__installPrompt.prompt();}">⬇ تثبيت على هذا الكمبيوتر</button></div>
+  </div>
+  <div class="card" id="libraryCard">
+    <h2>🏫 بيانات المكتبة</h2>
+    <label>اسم المكتبة</label>
+    <input id="setLibName" value="مكتبة أكاديمية المنهل">
+    <label>شعار المكتبة</label>
+    <div class="hrow"><div class="logo" id="logoBox3" style="background:#e9f2ef">📚</div>
+      <div class="row" style="flex:1">
+        <button class="btn ghost" onclick="document.getElementById('logoFile').click()">🖼 اختيار شعار من الصور</button>
+        <button class="btn red" onclick="removeLogo()">إزالة الشعار</button>
+      </div>
+    </div>
+    <input type="file" id="logoFile" accept="image/*" hidden>
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="saveSettings()">حفظ بيانات المكتبة</button></div>
+  </div>
+  <div class="card" id="backupCard">
+    <h2>💾 النسخة الاحتياطية</h2>
+    <p class="hint">احفظ نسخة من كل البيانات (الكتب والمشاريع والشعار) في ملف على الهاتف، واستعدها في أي وقت أو على هاتف آخر.</p>
+    <div class="row">
+      <button class="btn" onclick="exportBackup()">⬇ حفظ نسخة احتياطية</button>
+      <button class="btn gold" onclick="document.getElementById('importFile').click()">⬆ استعادة نسخة</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="exportCSV('books')">تصدير سجل الكتب CSV</button>
+      <button class="btn ghost" onclick="exportCSV('projects')">تصدير سجل المشاريع CSV</button>
+    </div>
+    <div class="warn">البيانات مشتركة ومتزامنة بين الأدمن والمساعد المعتمد، وتعمل دون نت مع طابور مزامنة يُرسل عند عودة الاتصال. استعادة النسخة الاحتياطية للأدمن فقط.</div>
+  </div>
+</section>
+</main>
+
+<button class="fab" id="fab" onclick="fabAdd()">+</button>
+<nav>
+  <button data-v="home" class="on" onclick="go('home')"><span class="ic">🏠</span>الرئيسية</button>
+  <button data-v="books" onclick="go('books')"><span class="ic">📖</span>الكتب</button>
+  <button data-v="projects" onclick="go('projects')"><span class="ic">🎓</span>المشاريع</button>
+  <button data-v="records" onclick="go('records')"><span class="ic">🗂</span>السجلات</button>
+  <button data-v="settings" onclick="go('settings')"><span class="ic">⚙️</span>الإعدادات</button>
+</nav>
+
+<!-- شاشة الدخول -->
+<div id="authScreen"><div class="authCard">
+  <div class="logo">📚</div>
+  <h2>مكتبة أكاديمية المنهل</h2>
+  <p class="hint" style="text-align:center">جرد الكتب ومشاريع التخرج</p>
+  <div id="authSetup" style="display:none">
+    <div class="warn">إعداد أول مرة: الصق رابط مشروع Supabase الخاص بالمكتبة ومفتاحه العام (Publishable / anon) بعد تشغيل ملف الإعداد SQL. لا تلصق مفتاح service_role أبداً.</div>
+    <label>رابط المشروع</label><input id="cfgUrl" dir="ltr" placeholder="https://xxxx.supabase.co">
+    <label>المفتاح العام</label><input id="cfgKey" dir="ltr" placeholder="sb_publishable_…">
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="saveConfig()">حفظ الإعداد والمتابعة</button></div>
+  </div>
+  <div id="authForm">
+    <div class="warn">إيميل الأدمن: <b dir="ltr">almnhlmktbtakadymyt@gmail.com</b><br>أول تسجيل بهذا الإيميل هو الأدمن. من يسجّل بإيميل آخر يبقى في الانتظار حتى يوافق الأدمن، إلا إذا أضافه الأدمن مساعداً مسبقاً.</div>
+    <label>الإيميل</label><input id="authEmail" type="email" dir="ltr" autocomplete="email">
+    <label>كلمة السر</label><input id="authPass" type="password" dir="ltr" autocomplete="current-password">
+    <div class="hint" id="authMsg" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="doLogin()">تسجيل الدخول</button>
+      <button class="btn gold" onclick="doRegister()">إنشاء حساب</button>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="showSetup()">⚙ إعداد الاتصال بالخادم</button></div>
+  </div>
+  <div id="authPending" style="display:none;text-align:center">
+    <div style="font-size:52px">⏳</div>
+    <h2>حسابك في الانتظار</h2>
+    <p class="hint" id="pendingMsg">تم إنشاء حسابك، ولا يمكنك استخدام التطبيق إلا بعد موافقة الأدمن. اطلب من الأدمن الموافقة من قسم «إدارة المستخدمين»، ثم اضغط فحص الموافقة.</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="refreshProfile(true)">🔍 فحص الموافقة</button>
+      <button class="btn ghost" onclick="logout()">تسجيل الخروج</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- نموذج كتاب -->
+<div class="sheet" id="bookSheet"><div class="box">
+  <h2 id="bookFormTitle">إضافة كتاب</h2>
+  <label>عنوان الكتاب *</label><input id="bTitle" placeholder="مثال: أساسيات المحاسبة المالية">
+  <label>المؤلف</label><input id="bAuthor">
+  <label>التخصص</label><input id="bSpec" list="specList" placeholder="اختر أو اكتب تخصصاً جديداً">
+  <label>رقم تصنيف ديوي العشري</label><input id="bDewey" inputmode="decimal" placeholder="مثال: 657 أو 297.1" oninput="deweyHint()">
+  <div class="hint" id="bDeweyHint"></div>
+  <label>رقم الكتاب / رقم الطلب</label>
+  <div class="row"><input id="bNo" style="flex:2" placeholder="الرقم المكتوب داخل الكتاب">
+  <button class="btn gold" style="flex:1" onclick="openCamera()">📷 تصوير الرقم</button></div>
+  <div class="row">
+    <div style="flex:1"><label>عدد النسخ</label><input id="bCopies" type="number" min="1" value="1"></div>
+    <div style="flex:1"><label>مكان الرف</label><input id="bShelf" placeholder="مثال: رف 3 - قسم ب"></div>
+  </div>
+  <label>الحالة</label>
+  <select id="bStatus"><option>متاح</option><option>مُعار</option><option>في التجليد</option><option>تالف</option><option>مفقود</option></select>
+  <label>ملاحظات</label><textarea id="bNotes" rows="2"></textarea>
+  <div class="row" style="margin-top:16px">
+    <button class="btn" onclick="saveBook()">💾 حفظ الكتاب</button>
+    <button class="btn ghost" onclick="closeSheet('bookSheet')">إلغاء</button>
+  </div>
+</div></div>
+
+<!-- نموذج مشروع -->
+<div class="sheet" id="projSheet"><div class="box">
+  <h2 id="projFormTitle">إضافة مشروع تخرج</h2>
+  <label>اسم المشروع *</label><input id="pName">
+  <label>إعداد الطلاب</label><textarea id="pStudents" rows="2" placeholder="اسم طالب في كل سطر أو مفصولة بفواصل"></textarea>
+  <label>المشرف</label><input id="pSupervisor">
+  <div class="row">
+    <div style="flex:1"><label>العام</label><input id="pYear" type="number" inputmode="numeric" placeholder="2026"></div>
+    <div style="flex:1"><label>التخصص</label><input id="pSpec" list="specList"></div>
+  </div>
+  <label>ملاحظات</label><textarea id="pNotes" rows="2"></textarea>
+  <div class="row" style="margin-top:16px">
+    <button class="btn" onclick="saveProject()">💾 حفظ المشروع</button>
+    <button class="btn ghost" onclick="closeSheet('projSheet')">إلغاء</button>
+  </div>
+</div></div>
+
+<!-- الكاميرا -->
+<div class="sheet" id="camSheet"><div class="box">
+  <h2>📷 تصوير رقم الكتاب</h2>
+  <p class="hint">وجّه الكاميرا إلى رقم الكتاب المكتوب داخل الكتاب، واجعله واضحاً وكبيراً داخل الإطار، ثم التقط الصورة. سيحاول التطبيق قراءة الأرقام المطبوعة، وتأكد من الرقم وعدّله قبل الحفظ.</p>
+  <div class="frame"><video id="camVideo" autoplay playsinline muted></video></div>
+  <canvas id="camCanvas" hidden></canvas>
+  <img id="camShot" style="width:100%;border-radius:16px;display:none;margin-top:10px">
+  <label>الرقم المقروء — تأكد منه وعدّله إن لزم</label>
+  <input id="camResult" placeholder="سيظهر الرقم هنا بعد التصوير، أو اكتبه يدوياً">
+  <div class="hint" id="camMsg"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn gold" onclick="capturePhoto()">📸 التقاط وقراءة</button>
+    <button class="btn" onclick="useCamResult()">✔ استخدام الرقم</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost" onclick="document.getElementById('camFile').click()">🖼 اختيار صورة من الهاتف</button>
+    <button class="btn ghost" onclick="closeCamera()">إلغاء</button>
+  </div>
+  <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+</div></div>
+
+<datalist id="specList"></datalist>
+<script>
+"use strict";
+/* ===== منطق نقي قابل للاختبار ===== */
+const DEWEY={0:"المعارف العامة والحاسوب",100:"الفلسفة وعلم النفس",200:"الدين",300:"العلوم الاجتماعية",400:"اللغات",500:"العلوم الطبيعية والرياضيات",600:"العلوم التطبيقية والتقنية",700:"الفنون والترفيه",800:"الأدب",900:"التاريخ والجغرافيا"};
+const PRESET_SPECS=["إدارة أعمال","محاسبة","اقتصاد","علوم حاسوب","تقنية معلومات","هندسة","طب","تمريض","صيدلة","قانون","تربية","آداب","علوم إسلامية","لغة عربية","لغة إنجليزية","رياضيات","فيزياء","كيمياء","أحياء","زراعة","إعلام","علم نفس","اجتماع","تاريخ","جغرافيا","أخرى"];
+function deweyClass(d){const n=parseFloat(String(d||"").replace(/[^\d.]/g,""));if(isNaN(n)||n<0||n>=1000)return null;const c=Math.floor(n/100)*100;return{code:c,name:DEWEY[c]};}
+function norm(s){return String(s||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();}
+function matches(q,fields){q=norm(q);if(!q)return true;return fields.some(f=>norm(f).includes(q));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل الكتب"],["رقم الكتاب","العنوان","المؤلف","التخصص","تصنيف ديوي","القسم الرئيسي","النسخ","مكان الرف","الحالة","ملاحظات"]];
+  books.forEach(b=>{const d=deweyClass(b.dewey);rows.push([b.bookNo,b.title,b.author,b.spec,b.dewey,d?(d.code+" - "+d.name):"",b.copies,b.shelf,b.status,b.notes]);});
+  return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
+function projectsCSV(projects,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل مشاريع التخرج"],["اسم المشروع","إعداد الطلاب","المشرف","العام","التخصص","ملاحظات"]];
+  projects.forEach(p=>rows.push([p.name,p.students,p.supervisor,p.year,p.spec,p.notes]));
+  return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
+function makeBackup(data){return JSON.stringify({app:"library-inventory",version:1,exportedAt:new Date().toISOString(),library:data.library,books:data.books,projects:data.projects},null,2);}
+function parseBackup(text){const o=JSON.parse(text);if(!o||o.app!=="library-inventory"||!Array.isArray(o.books)||!Array.isArray(o.projects))throw new Error("ملف غير صالح");
+  return{library:o.library||{name:"مكتبة أكاديمية المنهل",logo:""},books:o.books,projects:o.projects};}
+function findDupBook(books,bookNo,exceptId){const n=norm(bookNo);if(!n)return null;return books.find(b=>b.id!==exceptId&&norm(b.bookNo)===n)||null;}
+const LIB_UI_VERSION=2;
+const ADMIN_EMAIL="almnhlmktbtakadymyt@gmail.com";
+function canPerform(profile,action){
+  if(!profile||profile.status!=="approved")return false;
+  if(profile.role==="admin")return true;
+  return ["read","add","edit","search","records","export","backup"].includes(action);}
+function enqueueOp(queue,op){const q=queue.filter(o=>!(o.table===op.table&&o.id===op.id));q.push(op);return q;}
+function mergeServer(local,server,pendingIds){const pend=new Set(pendingIds||[]);
+  const byId={};(server||[]).forEach(r=>byId[r.id]=r);
+  (local||[]).forEach(r=>{if(pend.has(r.id))byId[r.id]=r;});
+  return Object.values(byId);}
+function bookToRow(b){return{id:b.id,title:b.title||"",author:b.author||"",spec:b.spec||"",dewey:b.dewey||"",book_no:b.bookNo||"",copies:+b.copies||1,shelf:b.shelf||"",status:b.status||"متاح",notes:b.notes||""};}
+function rowToBook(r){return{id:r.id,title:r.title||"",author:r.author||"",spec:r.spec||"",dewey:r.dewey||"",bookNo:r.book_no||"",copies:r.copies||1,shelf:r.shelf||"",status:r.status||"متاح",notes:r.notes||""};}
+function projToRow(p){return{id:p.id,name:p.name||"",students:p.students||"",supervisor:p.supervisor||"",year:String(p.year||""),spec:p.spec||"",notes:p.notes||""};}
+function rowToProj(r){return{id:r.id,name:r.name||"",students:r.students||"",supervisor:r.supervisor||"",year:String(r.year||""),spec:r.spec||"",notes:r.notes||""};}
+function uiUpdateAvailable(current,latest){return (+latest||0)>(+current||0);}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable};}
+
+/* ===== التطبيق ===== */
+const DEMO=location.search.includes("demo");
+const DEMO_MODE=(location.search.match(/demo=([a-z]+)/)||[])[1]||(DEMO?"admin":"");
+const KEY=DEMO?"libinv_demo":"libinv_v1";
+let DB={library:{name:"مكتبة أكاديمية المنهل",logo:""},books:[],projects:[]};
+let curView="home",bookSpec="",projSpec="",recKind="books",editBookId=null,editProjId=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("⚠ تعذر الحفظ — مساحة الهاتف ممتلئة؟");}}
+function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&Array.isArray(o.books))DB=o;}}catch(e){}
+  if(DEMO&&!DB.books.length)seedDemo();}
+function seedDemo(){
+  DB.books=[
+   {id:uid(),title:"أساسيات المحاسبة المالية",author:"د. محمد الأمين",spec:"محاسبة",dewey:"657",bookNo:"1042",copies:3,shelf:"رف 2 - ب",status:"متاح",notes:""},
+   {id:uid(),title:"مدخل إلى علوم الحاسوب",author:"سارة خالد",spec:"علوم حاسوب",dewey:"004",bookNo:"2210",copies:5,shelf:"رف 1 - أ",status:"متاح",notes:""},
+   {id:uid(),title:"تفسير القرآن الكريم",author:"ابن كثير",spec:"علوم إسلامية",dewey:"297.1",bookNo:"310",copies:2,shelf:"رف 4 - أ",status:"مُعار",notes:""},
+   {id:uid(),title:"تاريخ السودان الحديث",author:"أحمد إبراهيم",spec:"تاريخ",dewey:"962.4",bookNo:"778",copies:1,shelf:"رف 5 - ج",status:"متاح",notes:""}];
+  DB.projects=[
+   {id:uid(),name:"نظام إدارة مكتبة إلكتروني",students:"علي حسن، منى عمر",supervisor:"د. خالد النور",year:"2026",spec:"علوم حاسوب",notes:""},
+   {id:uid(),name:"أثر التسويق الرقمي على المبيعات",students:"فاطمة الزهراء",supervisor:"د. سعاد علي",year:"2025",spec:"إدارة أعمال",notes:""},
+   {id:uid(),name:"دراسة جدوى مشروع زراعي",students:"يوسف آدم، هبة طارق",supervisor:"د. عمر فاروق",year:"2026",spec:"اقتصاد",notes:""}];
+  save();}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",3200);}
+function go(v){curView=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $("fab").style.display=(v==="books"||v==="projects")?"block":"none";render();}
+function fabAdd(){curView==="projects"?openProject():openBook();}
+function applyLibrary(){const n=DB.library.name||"مكتبة أكاديمية المنهل";$("libName").textContent=n;$("recTitle").textContent="سجلات "+n;$("setLibName").value=n;
+  ["logoBox","logoBox2","logoBox3"].forEach(id=>{$(id).innerHTML=DB.library.logo?'<img src="'+DB.library.logo+'" alt="شعار المكتبة">':"📚";});}
+function bars(el,pairs){const max=Math.max(1,...pairs.map(p=>p[1]));
+  $(el).innerHTML=pairs.length?pairs.map(p=>'<div class="bar"><div class="lb">'+esc(p[0])+'</div><div class="tr"><div class="fl" style="width:'+Math.round(p[1]/max*100)+'%"></div></div><div class="n">'+p[1]+'</div></div>').join(""):'<div class="hint">لا توجد بيانات بعد.</div>';}
+function countBy(arr,key){const m={};arr.forEach(x=>{const k=key(x)||"غير مصنف";m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+function render(){applyLibrary();renderAccount();
+  const copies=DB.books.reduce((s,b)=>s+(+b.copies||0),0);
+  const years=new Set(DB.projects.map(p=>p.year).filter(Boolean)).size;
+  $("stats").innerHTML=[["📖",DB.books.length,"عنوان كتاب"],["📚",copies,"نسخة في المكتبة"],["🎓",DB.projects.length,"مشروع تخرج"],["🗓",years,"عاماً للمشاريع"]]
+    .map(s=>'<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+" "+s[2]+"</span></div>").join("");
+  bars("deweyBars",Object.keys(DEWEY).map(c=>[c+" - "+DEWEY[c],DB.books.filter(b=>{const d=deweyClass(b.dewey);return d&&d.code==c;}).length]).filter(p=>p[1]>0));
+  bars("specBars",countBy(DB.books,b=>b.spec).slice(0,8));
+  bars("yearBars",countBy(DB.projects,p=>p.year).sort((a,b)=>String(b[0]).localeCompare(String(a[0]))));
+  renderBooks();renderProjects();renderRecord();
+  $("specList").innerHTML=[...new Set([...PRESET_SPECS,...DB.books.map(b=>b.spec),...DB.projects.map(p=>p.spec)].filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join("");}
+function chips(el,specs,cur,fn){$(el).innerHTML='<button class="chip'+(cur===""?" on":"")+'" onclick="'+fn+'(\'\')">الكل</button>'+
+  specs.map(s=>'<button class="chip'+(cur===s?" on":"")+'" onclick="'+fn+'(this.dataset.s)" data-s="'+esc(s)+'">'+esc(s)+"</button>").join("");}
+function setBookSpec(s){bookSpec=s;renderBooks();}function setProjSpec(s){projSpec=s;renderProjects();}
+function renderBooks(){
+  chips("bookSpecChips",[...new Set(DB.books.map(b=>b.spec).filter(Boolean))].sort(),bookSpec,"setBookSpec");
+  const df=$("bookDeweyFilter");if(df.options.length<2)Object.keys(DEWEY).forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c+" - "+DEWEY[c];df.appendChild(o);});
+  const q=$("bookSearch").value,dv=df.value;
+  const list=DB.books.filter(b=>(!bookSpec||b.spec===bookSpec)&&(!dv||(deweyClass(b.dewey)||{}).code==dv)&&matches(q,[b.title,b.author,b.bookNo,b.dewey,b.spec,b.shelf]))
+    .sort((a,b)=>(parseFloat(a.dewey)||0)-(parseFloat(b.dewey)||0)||String(a.title).localeCompare(String(b.title),"ar"));
+  $("bookList").innerHTML=list.length?list.map(b=>{const d=deweyClass(b.dewey);return '<div class="item"><h3>'+esc(b.title)+'</h3><div class="meta">'+
+    (b.author?"✍ "+esc(b.author)+"<br>":"")+
+    '<span class="tag">'+esc(b.spec||"بدون تخصص")+'</span>'+(d?'<span class="tag gold">ديوي '+esc(b.dewey)+" — "+esc(d.name)+"</span>":"")+
+    '<span class="tag">رقم الكتاب: '+esc(b.bookNo||"—")+'</span><span class="tag">النسخ: '+(+b.copies||0)+'</span>'+
+    (b.shelf?'<span class="tag">📍 '+esc(b.shelf)+"</span>":"")+'<span class="tag">'+esc(b.status||"متاح")+"</span>"+
+    (b.notes?"<br>"+esc(b.notes):"")+'</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openBook(\''+b.id+'\')">✏ تعديل</button>'+
+    (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delBook(\''+b.id+'\')">🗑 حذف</button>':"")+'</div></div>';}).join("")
+    :'<div class="empty">📖 لا توجد كتب مطابقة.<br>اضغط + لإضافة كتاب.</div>';}
+function renderProjects(){
+  chips("projSpecChips",[...new Set(DB.projects.map(p=>p.spec).filter(Boolean))].sort(),projSpec,"setProjSpec");
+  const yf=$("projYearFilter"),cur=yf.value;
+  yf.innerHTML='<option value="">كل الأعوام</option>'+[...new Set(DB.projects.map(p=>p.year).filter(Boolean))].sort().reverse().map(y=>'<option'+(y===cur?" selected":"")+">"+esc(y)+"</option>").join("");
+  const q=$("projSearch").value,yv=yf.value;
+  const list=DB.projects.filter(p=>(!projSpec||p.spec===projSpec)&&(!yv||p.year===yv)&&matches(q,[p.name,p.students,p.supervisor,p.spec,p.year]));
+  const byYear={};list.forEach(p=>{(byYear[p.year||"بدون عام"]=byYear[p.year||"بدون عام"]||[]).push(p);});
+  $("projList").innerHTML=list.length?Object.keys(byYear).sort().reverse().map(y=>'<h3 class="grp">🎓 مشاريع عام '+esc(y)+" ("+byYear[y].length+")</h3>"+
+    byYear[y].map(p=>'<div class="item"><h3>'+esc(p.name)+'</h3><div class="meta">'+
+      (p.students?"👥 إعداد: "+esc(p.students)+"<br>":"")+(p.supervisor?"👨‍🏫 المشرف: "+esc(p.supervisor)+"<br>":"")+
+      '<span class="tag">'+esc(p.spec||"بدون تخصص")+'</span><span class="tag gold">عام '+esc(p.year||"—")+"</span>"+
+      (p.notes?"<br>"+esc(p.notes):"")+'</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openProject(\''+p.id+'\')">✏ تعديل</button>'+
+      (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delProject(\''+p.id+'\')">🗑 حذف</button>':"")+'</div></div>').join("")).join("")
+    :'<div class="empty">🎓 لا توجد مشاريع مطابقة.<br>اضغط + لإضافة مشروع.</div>';}
+function showRecord(k){recKind=k;renderRecord();}
+function renderRecord(){$("recDate").textContent="تاريخ السجل: "+new Date().toLocaleDateString("ar-EG");
+  $("recBooksBtn").style.outline=recKind==="books"?"2px solid var(--teal)":"none";
+  $("recProjBtn").style.outline=recKind==="projects"?"2px solid var(--teal)":"none";
+  if(recKind==="books"){$("recTable").innerHTML=DB.books.length?'<table><tr><th>رقم الكتاب</th><th>العنوان</th><th>المؤلف</th><th>التخصص</th><th>ديوي</th><th>النسخ</th><th>الرف</th><th>الحالة</th></tr>'+
+    DB.books.map(b=>"<tr><td>"+esc(b.bookNo)+"</td><td>"+esc(b.title)+"</td><td>"+esc(b.author)+"</td><td>"+esc(b.spec)+"</td><td>"+esc(b.dewey)+"</td><td>"+(+b.copies||0)+"</td><td>"+esc(b.shelf)+"</td><td>"+esc(b.status)+"</td></tr>").join("")+"</table>"
+    :'<div class="empty">لا توجد كتب في السجل بعد.</div>';}
+  else{$("recTable").innerHTML=DB.projects.length?'<table><tr><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>العام</th><th>التخصص</th></tr>'+
+    [...DB.projects].sort((a,b)=>String(b.year).localeCompare(String(a.year))).map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+esc(p.students)+"</td><td>"+esc(p.supervisor)+"</td><td>"+esc(p.year)+"</td><td>"+esc(p.spec)+"</td></tr>").join("")+"</table>"
+    :'<div class="empty">لا توجد مشاريع في السجل بعد.</div>';}}
+function closeSheet(id){$(id).classList.remove("on");}
+function deweyHint(){const d=deweyClass($("bDewey").value);$("bDeweyHint").textContent=d?("القسم الرئيسي: "+d.code+" — "+d.name):($("bDewey").value?"رقم ديوي غير مكتمل (من 000 إلى 999)":"");}
+function openBook(id){editBookId=id||null;const b=DB.books.find(x=>x.id===id);
+  $("bookFormTitle").textContent=b?"تعديل كتاب":"إضافة كتاب";
+  $("bTitle").value=b?b.title:"";$("bAuthor").value=b?b.author:"";$("bSpec").value=b?b.spec:"";$("bDewey").value=b?b.dewey:"";
+  $("bNo").value=b?b.bookNo:"";$("bCopies").value=b?b.copies:1;$("bShelf").value=b?b.shelf:"";$("bStatus").value=b?b.status:"متاح";$("bNotes").value=b?b.notes:"";
+  deweyHint();$("bookSheet").classList.add("on");}
+function saveBook(){const title=$("bTitle").value.trim();if(!title){toast("⚠ اكتب عنوان الكتاب أولاً");return;}
+  const bookNo=$("bNo").value.trim(),dup=findDupBook(DB.books,bookNo,editBookId);
+  if(dup&&!confirm("⚠ رقم الكتاب «"+bookNo+"» موجود أصلاً لكتاب «"+dup.title+"».\nهل تريد الحفظ رغم التكرار؟"))return;
+  const data={title,author:$("bAuthor").value.trim(),spec:$("bSpec").value.trim(),dewey:$("bDewey").value.trim(),bookNo,
+    copies:Math.max(1,parseInt($("bCopies").value)||1),shelf:$("bShelf").value.trim(),status:$("bStatus").value,notes:$("bNotes").value.trim()};
+  if(editBookId){Object.assign(DB.books.find(x=>x.id===editBookId),data);toast("✔ تم تعديل الكتاب");}
+  else{DB.books.push(Object.assign({id:uid()},data));toast("✔ تمت إضافة الكتاب");}
+  save();queueUpsert("library_books",bookToRow(DB.books.find(x=>x.id===(editBookId||DB.books[DB.books.length-1].id))));closeSheet("bookSheet");render();syncSoon();}
+function delBook(id){const b=DB.books.find(x=>x.id===id);if(!canPerform(PROFILE,"delete")){toast("⚠ الحذف للأدمن فقط");return;}if(confirm("حذف كتاب «"+b.title+"» نهائياً؟")){DB.books=DB.books.filter(x=>x.id!==id);save();queueDelete("library_books",id);render();toast("تم حذف الكتاب");syncSoon();}}
+function openProject(id){editProjId=id||null;const p=DB.projects.find(x=>x.id===id);
+  $("projFormTitle").textContent=p?"تعديل مشروع تخرج":"إضافة مشروع تخرج";
+  $("pName").value=p?p.name:"";$("pStudents").value=p?p.students:"";$("pSupervisor").value=p?p.supervisor:"";
+  $("pYear").value=p?p.year:new Date().getFullYear();$("pSpec").value=p?p.spec:"";$("pNotes").value=p?p.notes:"";
+  $("projSheet").classList.add("on");}
+function saveProject(){const name=$("pName").value.trim();if(!name){toast("⚠ اكتب اسم المشروع أولاً");return;}
+  const data={name,students:$("pStudents").value.trim(),supervisor:$("pSupervisor").value.trim(),year:$("pYear").value.trim(),spec:$("pSpec").value.trim(),notes:$("pNotes").value.trim()};
+  if(editProjId){Object.assign(DB.projects.find(x=>x.id===editProjId),data);toast("✔ تم تعديل المشروع");}
+  else{DB.projects.push(Object.assign({id:uid()},data));toast("✔ تمت إضافة المشروع");}
+  save();queueUpsert("library_projects",projToRow(DB.projects.find(x=>x.id===(editProjId||DB.projects[DB.projects.length-1].id))));closeSheet("projSheet");render();syncSoon();}
+function delProject(id){const p=DB.projects.find(x=>x.id===id);if(!canPerform(PROFILE,"delete")){toast("⚠ الحذف للأدمن فقط");return;}if(confirm("حذف مشروع «"+p.name+"» نهائياً؟")){DB.projects=DB.projects.filter(x=>x.id!==id);save();queueDelete("library_projects",id);render();toast("تم حذف المشروع");syncSoon();}}
+/* حفظ ملف على الهاتف عبر جسر أندرويد أو تنزيل المتصفح */
+function saveFile(name,content,type){
+  if(window.AndroidBridge&&AndroidBridge.saveTextFile){const r=AndroidBridge.saveTextFile(name,content);toast(r||"✔ تم حفظ الملف في التنزيلات");return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("✔ تم تنزيل الملف");}
+function exportBackup(){saveFile("نسخة-مكتبة-المنهل-"+new Date().toISOString().slice(0,10)+".json",makeBackup(DB),"application/json");}
+function exportCSV(k){if(k==="books")saveFile("سجل-الكتب.csv",booksCSV(DB.books,DB.library.name),"text/csv;charset=utf-8");
+  else saveFile("سجل-المشاريع.csv",projectsCSV(DB.projects,DB.library.name),"text/csv;charset=utf-8");}
+$("importFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!canPerform(PROFILE,"restore")){toast("⚠ استعادة النسخة للأدمن فقط");e.target.value="";return;}f.text().then(t=>{let data;try{data=parseBackup(t);}catch(err){toast("⚠ هذا الملف ليس نسخة احتياطية صالحة");return;}
+    if(!confirm("استعادة النسخة؟\nفيها "+data.books.length+" كتاب و"+data.projects.length+" مشروع.\nستحل محل البيانات الحالية ("+DB.books.length+" كتاب و"+DB.projects.length+" مشروع)."))return;
+    DB=data;save();DB.books.forEach(b=>queueUpsert("library_books",bookToRow(b)));DB.projects.forEach(p=>queueUpsert("library_projects",projToRow(p)));pushSettings();render();syncSoon();toast("✔ تمت استعادة النسخة وستُزامن للخادم");});});
+function saveSettings(){if(!canPerform(PROFILE,"settings")){toast("⚠ بيانات المكتبة للأدمن فقط");return;}DB.library.name=$("setLibName").value.trim()||"مكتبة أكاديمية المنهل";save();render();pushSettings();toast("✔ تم حفظ بيانات المكتبة");}
+function removeLogo(){if(!canPerform(PROFILE,"settings")){toast("⚠ الشعار للأدمن فقط");return;}if(confirm("إزالة شعار المكتبة؟")){DB.library.logo="";save();render();pushSettings();toast("تمت إزالة الشعار");}}
+$("logoFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,320/Math.max(img.width,img.height));
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    if(!canPerform(PROFILE,"settings")){toast("⚠ الشعار للأدمن فقط");return;}DB.library.logo=c.toDataURL("image/png");save();render();pushSettings();toast("✔ تم حفظ الشعار");URL.revokeObjectURL(img.src);};
+  img.src=URL.createObjectURL(f);});
+$("bookSearch").addEventListener("input",renderBooks);$("projSearch").addEventListener("input",renderProjects);
+$("bookDeweyFilter").addEventListener("change",renderBooks);$("projYearFilter").addEventListener("change",renderProjects);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet("bookSheet");closeSheet("projSheet");closeCamera();}});
+window.__libBack=function(){const open=[...document.querySelectorAll(".sheet.on")];if(open.length){closeCamera();open.forEach(s=>s.classList.remove("on"));return true;}
+  if(curView!=="home"){go("home");return true;}return false;};
+/* ===== الكاميرا وقراءة الأرقام المطبوعة (OCR على الجهاز) =====
+   قراءة أرقام مطبوعة بمطابقة قوالب الأرقام 0-9 بعد تحويل الصورة لأبيض وأسود
+   وتقطيع الخانات. النتيجة دائماً للتأكيد والتعديل اليدوي قبل الحفظ. */
+let camStream=null;
+async function openCamera(){$("camSheet").classList.add("on");$("camResult").value=$("bNo").value;$("camMsg").textContent="";$("camShot").style.display="none";$("camVideo").style.display="block";
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});$("camVideo").srcObject=camStream;}
+  catch(e){$("camMsg").textContent="تعذر فتح الكاميرا مباشرة — اختر صورة من الهاتف أو اكتب الرقم يدوياً.";}}
+function closeCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("camSheet").classList.remove("on");}
+function capturePhoto(){const v=$("camVideo");if(!v.videoWidth){toast("الكاميرا غير جاهزة بعد");return;}
+  const c=$("camCanvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  showShotAndRead(c);}
+$("camFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const img=new Image();img.onload=()=>{const c=$("camCanvas"),s=Math.min(1,1600/Math.max(img.width,img.height));
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(img.src);showShotAndRead(c);};img.src=URL.createObjectURL(f);});
+function showShotAndRead(canvas){const shot=$("camShot");shot.src=canvas.toDataURL("image/jpeg",.85);shot.style.display="block";$("camVideo").style.display="none";
+  $("camMsg").textContent="جارٍ قراءة الأرقام…";
+  setTimeout(()=>{try{const r=readDigits(canvas);
+    if(r){$("camResult").value=r;$("camMsg").textContent="تمت القراءة — تأكد من الرقم وعدّله إن لزم ثم اضغط «استخدام الرقم».";}
+    else $("camMsg").textContent="لم تُقرأ أرقام واضحة. قرّب الكاميرا وحسّن الإضاءة، أو اكتب الرقم يدوياً في الخانة.";}
+    catch(e){$("camMsg").textContent="تعذرت القراءة — اكتب الرقم يدوياً في الخانة.";}},30);}
+function useCamResult(){$("bNo").value=$("camResult").value.trim();closeCamera();toast("✔ تم وضع الرقم في خانة رقم الكتاب — راجعه قبل الحفظ");}
+/* قوالب الأرقام: تُرسم بخطوط الجهاز ثم تُقارن بخانات الصورة */
+let digitTemplates=null;
+function makeTemplates(){if(digitTemplates)return digitTemplates;digitTemplates=[];
+  ["bold 90px Arial","bold 90px Georgia","90px Arial","bold 90px 'Courier New'"].forEach(font=>{
+    for(let d=0;d<=9;d++){const c=document.createElement("canvas");c.width=70;c.height=110;const x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,70,110);x.fillStyle="#000";x.font=font;x.textAlign="center";x.textBaseline="middle";x.fillText(String(d),35,58);
+      digitTemplates.push({d,grid:binGrid(c)});}});
+  return digitTemplates;}
+function binGrid(canvas){const x=canvas.getContext("2d"),w=canvas.width,h=canvas.height,im=x.getImageData(0,0,w,h).data;
+  let minX=w,minY=h,maxX=-1,maxY=-1;const dark=new Uint8Array(w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,g=(im[k]+im[k+1]+im[k+2])/3;if(g<140){dark[j*w+i]=1;if(i<minX)minX=i;if(i>maxX)maxX=i;if(j<minY)minY=j;if(j>maxY)maxY=j;}}
+  if(maxX<0)return null;
+  const gw=14,gh=20,grid=new Float32Array(gw*gh),bw=(maxX-minX+1)/gw,bh=(maxY-minY+1)/gh;
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){let s=0,n=0;
+    for(let j=Math.floor(minY+gy*bh);j<minY+(gy+1)*bh;j++)for(let i=Math.floor(minX+gx*bw);i<minX+(gx+1)*bw;i++){s+=dark[j*w+i];n++;}
+    grid[gy*gw+gx]=n?s/n:0;}
+  return grid;}
+function readDigits(canvas){
+  /* تصغير وتحسين تباين ثم بحث عن صف الخانات */
+  const scale=Math.min(1,900/canvas.width),w=Math.round(canvas.width*scale),h=Math.round(canvas.height*scale);
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  x.drawImage(canvas,0,0,w,h);const im=x.getImageData(0,0,w,h),d=im.data;
+  const gray=new Float32Array(w*h);let sum=0;
+  for(let i=0;i<w*h;i++){gray[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;sum+=gray[i];}
+  const thr=sum/(w*h)*0.82,dark=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)dark[i]=gray[i]<thr?1:0;
+  /* إسقاط عمودي لتقطيع الخانات */
+  const col=new Int32Array(w);for(let j=0;j<h;j++)for(let i=0;i<w;i++)col[i]+=dark[j*w+i];
+  const segs=[];let start=-1;
+  for(let i=0;i<=w;i++){const on=i<w&&col[i]>h*0.01;
+    if(on&&start<0)start=i;if(!on&&start>=0){if(i-start>=4)segs.push([start,i-1]);start=-1;}}
+  const tpls=makeTemplates(),out=[];
+  for(const[a,b]of segs){
+    /* حدود الخانة عمودياً */
+    let minY=h,maxY=-1;for(let j=0;j<h;j++)for(let i=a;i<=b;i++)if(dark[j*w+i]){if(j<minY)minY=j;if(j>maxY)maxY=j;break;}
+    const hh=maxY-minY+1,ww=b-a+1;
+    if(hh<h*0.04||hh>h*0.9||ww>hh*1.4)continue;
+    const cell=document.createElement("canvas");cell.width=ww;cell.height=hh;const cx=cell.getContext("2d");
+    cx.fillStyle="#fff";cx.fillRect(0,0,ww,hh);cx.fillStyle="#000";
+    for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)if(dark[(minY+j)*w+a+i])cx.fillRect(i,j,1,1);
+    const g=binGrid(cell);if(!g)continue;
+    let best=null,bestScore=1e9;
+    for(const t of tpls){if(!t.grid)continue;let s=0;for(let k=0;k<g.length;k++){const df=g[k]-t.grid[k];s+=df*df;}
+      if(s<bestScore){bestScore=s;best=t.d;}}
+    if(best!==null&&bestScore<26)out.push(best);}
+  /* أرقام عربية مشرقية في الصورة لا تُقرأ بهذه القوالب؛ الإدخال اليدوي متاح */
+  return out.join("");}
+
+/* ===== الحسابات والمزامنة والتحديث (v2) ===== */
+const EMBEDDED_CONFIG=(typeof window!=="undefined"&&window.LIB_CONFIG)||{url:"",key:""};
+let CONFIG=(()=>{try{return JSON.parse(localStorage.getItem("libinv_config"))||EMBEDDED_CONFIG;}catch(e){return EMBEDDED_CONFIG;}})();
+let SESSION=(()=>{try{return JSON.parse(localStorage.getItem("libinv_session"));}catch(e){return null;}})();
+let PROFILE=(()=>{try{return JSON.parse(localStorage.getItem("libinv_profile"));}catch(e){return null;}})();
+let OUTBOX=(()=>{try{return JSON.parse(localStorage.getItem("libinv_outbox"))||[];}catch(e){return [];}})();
+let syncing=false;
+function saveOutbox(){localStorage.setItem("libinv_outbox",JSON.stringify(OUTBOX));renderSync();}
+function queueUpsert(table,row){if(DEMO||!row)return;OUTBOX=enqueueOp(OUTBOX,{op:"upsert",table,id:row.id,row,ts:Date.now()});saveOutbox();}
+function queueDelete(table,id){if(DEMO)return;OUTBOX=enqueueOp(OUTBOX,{op:"delete",table,id,ts:Date.now()});saveOutbox();}
+function renderSync(){const el=$("syncBar");if(!el)return;
+  el.textContent=DEMO?"وضع تجريبي":(!PROFILE?"":(navigator.onLine?(OUTBOX.length?"⏳ "+OUTBOX.length+" تعديل بانتظار المزامنة":"✔ متزامن"):"📴 دون نت — التعديلات محفوظة وستُزامن عند عودة الاتصال"));}
+window.addEventListener("online",()=>{renderSync();syncNow();});
+window.addEventListener("offline",renderSync);
+function renderAccount(){const info=$("accountInfo");if(!info)return;
+  info.innerHTML=PROFILE?("الإيميل: <b dir=ltr>"+esc(PROFILE.email)+"</b><br>الصلاحية: "+(PROFILE.role==="admin"?"🛡 أدمن — كل الصلاحيات":"مساعد — إضافة وتعديل وبحث وسجلات، دون حذف")+"<br>حالة المزامنة: "+(OUTBOX.length?OUTBOX.length+" تعديل معلّق":"متزامن")):"غير مسجل الدخول";
+  $("usersCard").style.display=canPerform(PROFILE,"users")?"block":"none";
+  $("libraryCard").style.display=canPerform(PROFILE,"settings")?"block":"none";
+  const imp=$("importFile");if(imp)imp.disabled=!canPerform(PROFILE,"restore");
+  renderSync();}
+async function api(path,opts){opts=opts||{};
+  const headers=Object.assign({"apikey":CONFIG.key,"Content-Type":"application/json"},opts.headers||{});
+  if(SESSION&&SESSION.access_token)headers["Authorization"]="Bearer "+SESSION.access_token;
+  const r=await fetch(CONFIG.url.replace(/\/$/,"")+path,Object.assign({},opts,{headers}));
+  const text=await r.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){data=text;}
+  if(!r.ok)throw new Error((data&&(data.msg||data.message||data.error_description||data.hint))||("خطأ "+r.status));
+  return data;}
+function showAuth(which){$("authScreen").classList.add("on");
+  $("authSetup").style.display=which==="setup"?"block":"none";
+  $("authForm").style.display=which==="form"?"block":"none";
+  $("authPending").style.display=which==="pending"?"block":"none";}
+function hideAuth(){$("authScreen").classList.remove("on");}
+function showSetup(){$("cfgUrl").value=CONFIG.url||"";$("cfgKey").value=CONFIG.key||"";showAuth("setup");}
+function saveConfig(){const url=$("cfgUrl").value.trim().replace(/\/$/,""),key=$("cfgKey").value.trim();
+  if(!/^https:\/\/.+\.supabase\.co$/.test(url)||key.length<20){toast("⚠ تأكد من رابط المشروع والمفتاح العام");return;}
+  CONFIG={url,key};localStorage.setItem("libinv_config",JSON.stringify(CONFIG));showAuth("form");toast("✔ حُفظ الإعداد");}
+async function doRegister(){const email=$("authEmail").value.trim().toLowerCase(),password=$("authPass").value;
+  if(!email||password.length<6){$("authMsg").textContent="اكتب الإيميل وكلمة سر من 6 أحرف فأكثر.";return;}
+  $("authMsg").textContent="جارٍ إنشاء الحساب…";
+  try{const d=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password})});
+    if(d&&d.access_token){setSession(d);await refreshProfile(true);}
+    else $("authMsg").textContent="تم إنشاء الحساب. إذا وصلتك رسالة تأكيد في الإيميل فأكّدها، ثم سجّل الدخول.";}
+  catch(e){$("authMsg").textContent="تعذر إنشاء الحساب: "+e.message;}}
+async function doLogin(){const email=$("authEmail").value.trim().toLowerCase(),password=$("authPass").value;
+  if(!email||!password){$("authMsg").textContent="اكتب الإيميل وكلمة السر.";return;}
+  $("authMsg").textContent="جارٍ تسجيل الدخول…";
+  try{const d=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+    setSession(d);await refreshProfile(true);}
+  catch(e){$("authMsg").textContent="تعذر الدخول: "+e.message;}}
+function setSession(d){SESSION={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:d.user};
+  localStorage.setItem("libinv_session",JSON.stringify(SESSION));}
+async function ensureSession(){if(!SESSION)return false;
+  if(Date.now()<SESSION.expires_at-60000)return true;
+  try{const d=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:SESSION.refresh_token})});
+    setSession(d);return true;}catch(e){return false;}}
+async function refreshProfile(announce){
+  if(DEMO)return;
+  if(!await ensureSession()){showAuth(CONFIG.url?"form":"setup");return;}
+  try{const rows=await api("/rest/v1/library_profiles?select=*&id=eq."+SESSION.user.id);
+    if(!rows.length){$("pendingMsg").textContent="حسابك أُنشئ ولم يظهر ملفه بعد. انتظر قليلاً ثم اضغط فحص الموافقة.";showAuth("pending");return;}
+    PROFILE=rows[0];localStorage.setItem("libinv_profile",JSON.stringify(PROFILE));
+    if(PROFILE.status==="approved"){hideAuth();render();await syncNow();if(canPerform(PROFILE,"users"))loadUsers();}
+    else{$("pendingMsg").textContent=PROFILE.status==="suspended"?"حسابك موقوف من الأدمن. تواصل مع الأدمن لإعادة تفعيله.":"حسابك في الانتظار ولا يمكنك استخدام التطبيق إلا بعد موافقة الأدمن. اطلب منه الموافقة من قسم «إدارة المستخدمين»، ثم اضغط فحص الموافقة.";
+      showAuth("pending");if(announce)toast(PROFILE.status==="suspended"?"الحساب موقوف":"⏳ ما زال الحساب في الانتظار");}}
+  catch(e){if(PROFILE&&PROFILE.status==="approved"){hideAuth();render();toast("📴 تعذر الاتصال — تعمل بالبيانات المحفوظة");}
+    else{$("authMsg").textContent="تعذر فحص الحساب: "+e.message;showAuth("form");}}}
+function logout(){SESSION=null;PROFILE=null;localStorage.removeItem("libinv_session");localStorage.removeItem("libinv_profile");
+  showAuth(CONFIG.url?"form":"setup");renderAccount();}
+async function pullAll(){
+  const pendB=OUTBOX.filter(o=>o.table==="library_books").map(o=>o.id);
+  const pendP=OUTBOX.filter(o=>o.table==="library_projects").map(o=>o.id);
+  const books=await api("/rest/v1/library_books?select=*&order=updated_at.asc");
+  const projects=await api("/rest/v1/library_projects?select=*&order=updated_at.asc");
+  const settings=await api("/rest/v1/library_settings?select=*&id=eq.1");
+  DB.books=mergeServer(DB.books,books.map(rowToBook),pendB);
+  DB.projects=mergeServer(DB.projects,projects.map(rowToProj),pendP);
+  if(settings.length&&canPerform(PROFILE,"read"))DB.library={name:settings[0].name||DB.library.name,logo:settings[0].logo||""};
+  save();}
+async function pushOutbox(){
+  while(OUTBOX.length){const op=OUTBOX[0];
+    if(op.op==="upsert")await api("/rest/v1/"+op.table,{method:"POST",headers:{"Prefer":"resolution=merge-duplicates"},body:JSON.stringify(op.row)});
+    else await api("/rest/v1/"+op.table+"?id=eq."+encodeURIComponent(op.id),{method:"DELETE"});
+    OUTBOX.shift();saveOutbox();}}
+async function pushSettings(){if(DEMO||!canPerform(PROFILE,"settings"))return;
+  try{await api("/rest/v1/library_settings?id=eq.1",{method:"PATCH",body:JSON.stringify({name:DB.library.name,logo:DB.library.logo||"",updated_at:new Date().toISOString()})});}
+  catch(e){toast("⚠ تعذرت مزامنة بيانات المكتبة: "+e.message);}}
+let syncTimer=null;function syncSoon(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),600);}
+async function syncNow(manual){
+  if(DEMO||syncing||!PROFILE||PROFILE.status!=="approved")return;
+  if(!navigator.onLine){renderSync();if(manual)toast("📴 لا يوجد اتصال — التعديلات محفوظة وستُزامن لاحقاً");return;}
+  syncing=true;renderSync();
+  try{if(!await ensureSession())throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
+    await pushOutbox();await pullAll();render();
+    if(manual)toast("✔ تمت المزامنة");}
+  catch(e){if(manual)toast("⚠ تعذرت المزامنة: "+e.message);}
+  syncing=false;renderSync();renderAccount();}
+/* إدارة المستخدمين */
+async function loadUsers(){if(!canPerform(PROFILE,"users")||DEMO)return;
+  try{const users=await api("/rest/v1/library_profiles?select=*&order=created_at.asc");
+    const invites=await api("/rest/v1/library_invites?select=*&order=created_at.desc");
+    $("usersList").innerHTML="<h3 class=grp>المسجلون ("+users.length+")</h3>"+users.map(u=>
+      '<div class="userrow"><div><b dir=ltr>'+esc(u.email)+'</b><br><span class="hint">'+(u.role==="admin"?"🛡 أدمن":"مساعد")+" — "+(u.status==="approved"?"✔ معتمد":u.status==="pending"?"⏳ في الانتظار":"⛔ موقوف")+'</span></div><div class="row" style="flex:0 0 auto">'+
+      (u.id===PROFILE.id?'<span class="tag">أنت</span>':
+        (u.status!=="approved"?'<button class="btn sm" onclick="setUserStatus(\''+u.id+'\',\'approved\')">✔ موافقة</button>':"")+
+        (u.status==="approved"?'<button class="btn red sm" onclick="setUserStatus(\''+u.id+'\',\'suspended\')">إيقاف</button>':"")+
+        '<button class="btn ghost sm" onclick="setUserRole(\''+u.id+'\',\''+(u.role==="admin"?"assistant":"admin")+'\')">'+(u.role==="admin"?"جعله مساعداً":"جعله أدمن")+'</button>')+
+      "</div></div>").join("");
+    const open=invites.filter(i=>!i.used_at);
+    $("invitesList").innerHTML=open.length?"<h3 class=grp>مساعدون مضافون لم يسجّلوا بعد</h3>"+open.map(i=>
+      '<div class="userrow"><b dir=ltr>'+esc(i.email)+'</b><button class="btn red sm" onclick="removeInvite(\''+esc(i.email)+'\')">إلغاء</button></div>').join(""):"";}
+  catch(e){toast("⚠ تعذر تحميل المستخدمين: "+e.message);}}
+async function inviteAssistant(){const email=$("inviteEmail").value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("⚠ اكتب إيميلاً صحيحاً");return;}
+  try{await api("/rest/v1/library_invites",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates"},
+    body:JSON.stringify({email,role:"assistant",invited_by:PROFILE.id,used_at:null})});
+    $("inviteEmail").value="";toast("✔ أُضيف المساعد — إذا سجّل بهذا الإيميل أصبح معتمداً مباشرة");loadUsers();}
+  catch(e){toast("⚠ تعذرت الإضافة: "+e.message);}}
+async function removeInvite(email){try{await api("/rest/v1/library_invites?email=eq."+encodeURIComponent(email),{method:"DELETE"});loadUsers();}
+  catch(e){toast("⚠ "+e.message);}}
+async function setUserStatus(id,status){try{await api("/rest/v1/library_profiles?id=eq."+id,{method:"PATCH",body:JSON.stringify({status})});
+  toast(status==="approved"?"✔ تمت الموافقة — يستطيع استخدام التطبيق الآن":"تم إيقاف الحساب");loadUsers();}
+  catch(e){toast("⚠ "+e.message);}}
+async function setUserRole(id,role){if(!confirm(role==="admin"?"جعله أدمن بكل الصلاحيات؟":"جعله مساعداً بصلاحيات أقل؟"))return;
+  try{await api("/rest/v1/library_profiles?id=eq."+id,{method:"PATCH",body:JSON.stringify({role})});loadUsers();}
+  catch(e){toast("⚠ "+e.message);}}
+/* تحديث الواجهة داخل التطبيق */
+function currentUiVersion(){try{if(window.AndroidBridge&&AndroidBridge.uiVersion)return AndroidBridge.uiVersion();}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));if(o)return o.version;}catch(e){}
+  return LIB_UI_VERSION;}
+async function checkUpdate(){
+  const msg=$("updateMsg"),bar=$("updateBar"),wrap=$("updateProgress");
+  if(DEMO){msg.textContent="وضع تجريبي: زر التحديث يفحص الخادم وينزّل الواجهة الجديدة بنسبة تقدم.";return;}
+  if(!CONFIG.url){msg.textContent="أعدّ الاتصال بالخادم أولاً من شاشة الدخول.";return;}
+  msg.textContent="جارٍ فحص التحديث…";wrap.style.display="block";bar.style.width="5%";
+  try{const rows=await api("/rest/v1/library_updates?select=*&id=eq.1");
+    const latest=rows.length?rows[0].ui_version:LIB_UI_VERSION;
+    if(!uiUpdateAvailable(currentUiVersion(),latest)){bar.style.width="100%";
+      msg.textContent="✔ أنت على أحدث نسخة واجهة (v"+currentUiVersion()+").";return;}
+    msg.textContent="توجد نسخة واجهة جديدة v"+latest+(rows[0].notes?" — "+rows[0].notes:"")+" — جارٍ التنزيل…";
+    const url=CONFIG.url.replace(/\/$/,"")+"/storage/v1/object/public/library-ui/index.html";
+    const r=await fetch(url);if(!r.ok)throw new Error("ملف التحديث غير مرفوع بعد ("+r.status+")");
+    const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
+    const reader=r.body.getReader();
+    for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
+      bar.style.width=(total?Math.round(received/total*100):50)+"%";
+      msg.textContent="جارٍ تنزيل التحديث… "+(total?Math.round(received/total*100)+"%":"")+" ("+Math.round(received/1024)+"KB)";}
+    const html=await new Blob(chunks).text();
+    if(!html.includes("LIB_UI_VERSION")||html.length<5000)throw new Error("ملف التحديث غير صالح، لم يُثبّت شيء");
+    bar.style.width="100%";
+    if(window.AndroidBridge&&AndroidBridge.saveUiUpdate){
+      const res=AndroidBridge.saveUiUpdate(html,latest);
+      msg.textContent=res+" — سيُعاد فتح التطبيق بالواجهة الجديدة.";
+      setTimeout(()=>{if(AndroidBridge.reloadUi)AndroidBridge.reloadUi();else location.reload();},900);
+    }else{localStorage.setItem("libinv_ui_override",JSON.stringify({version:latest,html}));
+      msg.textContent="✔ نُزّل التحديث v"+latest+" — سيُعاد فتح التطبيق به.";
+      setTimeout(()=>location.reload(),900);}}
+  catch(e){bar.style.width="0";msg.textContent="⚠ تعذر التحديث: "+e.message+" — بقيت على نسختك الحالية دون تغيير.";}}
+function resetUi(){if(window.AndroidBridge&&AndroidBridge.clearUiUpdate){toast(AndroidBridge.clearUiUpdate());setTimeout(()=>AndroidBridge.reloadUi&&AndroidBridge.reloadUi(),700);}
+  else{localStorage.removeItem("libinv_ui_override");toast("✔ عودة للواجهة الأصلية");setTimeout(()=>location.reload(),700);}}
+/* إقلاع */
+(function boot(){
+  try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));
+    if(o&&o.html&&uiUpdateAvailable(LIB_UI_VERSION,o.version)&&!sessionStorage.getItem("libinv_ui_booted")){
+      sessionStorage.setItem("libinv_ui_booted","1");document.open();document.write(o.html);document.close();return;}}catch(e){}
+  load();render();
+  if(DEMO){
+    if(DEMO_MODE==="login"){PROFILE=null;showAuth("form");}
+    else if(DEMO_MODE==="pending"){PROFILE={email:"assistant@example.com",role:"assistant",status:"pending"};showAuth("pending");}
+    else if(DEMO_MODE==="assistant"){PROFILE={id:"demo-a",email:"assistant@example.com",role:"assistant",status:"approved"};hideAuth();render();}
+    else{PROFILE={id:"demo-admin",email:ADMIN_EMAIL,role:"admin",status:"approved"};hideAuth();render();
+      if(DEMO_MODE==="users"){go("settings");
+        $("usersList").innerHTML='<h3 class=grp>المسجلون (3)</h3>'+
+        '<div class="userrow"><div><b dir=ltr>'+ADMIN_EMAIL+'</b><br><span class="hint">🛡 أدمن — ✔ معتمد</span></div><span class="tag">أنت</span></div>'+
+        '<div class="userrow"><div><b dir=ltr>assistant@example.com</b><br><span class="hint">مساعد — ✔ معتمد</span></div><div class="row" style="flex:0 0 auto"><button class="btn red sm">إيقاف</button></div></div>'+
+        '<div class="userrow"><div><b dir=ltr>new@example.com</b><br><span class="hint">مساعد — ⏳ في الانتظار</span></div><div class="row" style="flex:0 0 auto"><button class="btn sm">✔ موافقة</button></div></div>';}
+      if(DEMO_MODE==="update"){go("settings");$("updateProgress").style.display="block";$("updateBar").style.width="65%";
+        $("updateMsg").textContent="جارٍ تنزيل التحديث… 65% (48KB)";}}
+    renderAccount();return;}
+  if(!CONFIG.url){showAuth("setup");return;}
+  if(SESSION){refreshProfile(false);}
+  else showAuth("form");
+})();
+
+</script>
+<script>
+if(location.protocol==="https:"&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+let __installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();__installPrompt=e;const b=document.getElementById("installBtn");if(b)b.style.display="block";});
+</script>
+</body>
+</html>
