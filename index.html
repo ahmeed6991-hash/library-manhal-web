@@ -1408,7 +1408,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=20;
+const LIB_UI_VERSION=21;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -3218,8 +3218,10 @@ async function setUserAccess(id,role,status){
    البيانات والحسابات والمزامنة تبقى كما هي في Supabase؛ GitHub
    Pages للتحديث فقط ولا يحمل أي بيانات مكتبة. */
 let pendingUpdate=null,updateBusy=false,updateChecked=false;
-function currentUiVersion(){try{if(window.AndroidBridge&&AndroidBridge.uiVersion)return AndroidBridge.uiVersion();}catch(e){}
-  try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));if(o)return o.version;}catch(e){}
+function currentUiVersion(){
+  /* رقم الواجهة الشغالة فعلاً هو الحقيقة: ملف version.txt قد يقول رقماً
+     أحدث بينما إعادة الفتح خدمت الواجهة القديمة من الكاش، فكان التطبيق
+     يظن نفسه محدّثاً ولا يعرض التحديث أبداً. */
   return LIB_UI_VERSION;}
 function setUpdateProgress(pct,text){
   [["updateProgress","updateBar","updateMsg"],["updateBannerProgress","updateBannerBar","updateBannerMsg"]].forEach(([w,b,m])=>{
@@ -3235,17 +3237,28 @@ function showUpdateBanner(latest,notes){
 function dismissUpdate(){
   if(pendingUpdate){try{sessionStorage.setItem("libinv_update_dismissed",String(pendingUpdate.version));}catch(e){}}
   const b=$("updateBanner");if(b)b.classList.remove("on");}
+async function fetchWithTimeout(url,opts,ms){
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),ms||20000):null;
+  try{return await fetch(url,Object.assign({},opts||{},ctl?{signal:ctl.signal}:{}));}
+  finally{if(timer)clearTimeout(timer);}}
 async function fetchUpdateInfo(){
-  const r=await fetch(UPDATE_BASE_URL+"update.json?t="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw new Error("ملف معلومات التحديث غير منشور بعد ("+r.status+")");
-  return parseUpdateInfo(await r.json());}
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const r=await fetchWithTimeout(UPDATE_BASE_URL+"update.json?t="+Date.now(),{cache:"no-store",mode:"cors"},15000);
+      if(!r.ok)throw new Error("ملف معلومات التحديث غير منشور بعد ("+r.status+")");
+      return parseUpdateInfo(await r.json());}
+    catch(e){lastErr=e;if(attempt===0)await new Promise(res=>setTimeout(res,1500));}}
+  throw lastErr||new Error("تعذر الوصول لخادم التحديث");}
 async function autoCheckUpdate(){
-  if(DEMO||updateBusy||!navigator.onLine)return;
+  if(DEMO||updateBusy)return;
   try{const info=await fetchUpdateInfo();updateChecked=true;if(!info)return;
     let dismissed=0;try{dismissed=+sessionStorage.getItem("libinv_update_dismissed")||0;}catch(e){}
     if(shouldNotifyUpdate(currentUiVersion(),info.version,dismissed)){
       showUpdateBanner(info.version,info.notes);toast("🔔 هناك تحديث جديد للتطبيق");}}
-  catch(e){/* صامت: دون نت أو خادم غير جاهز — يعاد الفحص عند عودة الاتصال */}}
+  catch(e){/* صامت: دون نت أو خادم غير جاهز — إعادة محاولة بعد قليل وعند عودة الاتصال */
+    if(!autoCheckUpdate.retried){autoCheckUpdate.retried=true;setTimeout(autoCheckUpdate,8000);}}}
 async function installPendingUpdate(){
   if(!pendingUpdate){await checkUpdate();return;}
   await downloadUiUpdate(pendingUpdate.version,pendingUpdate.notes);}
@@ -3264,7 +3277,7 @@ async function downloadUiUpdate(latest,notes){
   try{
     setUpdateProgress(5,"هناك تحديث v"+latest+(notes?" — "+notes:"")+" — جارٍ التنزيل داخل التطبيق…");
     const url=UPDATE_BASE_URL+"index.html?v="+latest+"&t="+Date.now();
-    const r=await fetch(url);if(!r.ok)throw new Error("ملف التحديث غير منشور بعد ("+r.status+")");
+    const r=await fetchWithTimeout(url,{cache:"no-store",mode:"cors"},60000);if(!r.ok)throw new Error("ملف التحديث غير منشور بعد ("+r.status+")");
     const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
     const reader=r.body.getReader();
     for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
@@ -3276,6 +3289,7 @@ async function downloadUiUpdate(latest,notes){
     try{sessionStorage.removeItem("libinv_update_dismissed");}catch(e){}
     if(window.AndroidBridge&&AndroidBridge.saveUiUpdate){
       const res=AndroidBridge.saveUiUpdate(html,latest);
+      if(!res||res.indexOf("✔")!==0)throw new Error(res||"تعذر حفظ التحديث على الجهاز");
       setUpdateProgress(100,res+" — سيُعاد فتح التطبيق بالواجهة الجديدة.");
       setTimeout(()=>{if(AndroidBridge.reloadUi)AndroidBridge.reloadUi();else location.reload();},900);
     }else{localStorage.setItem("libinv_ui_override",JSON.stringify({version:latest,html}));
@@ -3285,7 +3299,8 @@ async function downloadUiUpdate(latest,notes){
   finally{updateBusy=false;}}
 function resetUi(){if(window.AndroidBridge&&AndroidBridge.clearUiUpdate){toast(AndroidBridge.clearUiUpdate());setTimeout(()=>AndroidBridge.reloadUi&&AndroidBridge.reloadUi(),700);}
   else{localStorage.removeItem("libinv_ui_override");toast("✔ عودة للواجهة الأصلية");setTimeout(()=>location.reload(),700);}}
-window.addEventListener("online",()=>{setTimeout(autoCheckUpdate,600);});
+window.addEventListener("online",()=>{autoCheckUpdate.retried=false;setTimeout(autoCheckUpdate,600);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoCheckUpdate,600);});
 /* إقلاع */
 (function boot(){
   try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));
