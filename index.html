@@ -275,7 +275,7 @@ nav{max-width:100vw}nav button{min-width:0;overflow:hidden}
   </div>
   <div class="card">
     <h2>⬆ تحديث التطبيق</h2>
-    <p class="hint" id="updateInfo">التطبيق مربوط دائماً بخادم التحديثات: عند فتحه (وعند عودة الإنترنت) يفحص تلقائياً، وإذا وُجد تحديث يظهر إشعار «هناك تحديث» مع زر تحديث ينزّل الواجهة الجديدة داخل التطبيق بنسبة مئوية دون تحميل APK مرة أخرى. الزر هنا للفحص اليدوي أيضاً. التغييرات الأصلية في أندرويد (مثل إذن جديد) تحتاج ملف APK جديداً.</p>
+    <p class="hint" id="updateInfo">التطبيق مربوط دائماً بتحديثات GitHub Pages المجانية: عند فتحه (وعند عودة الإنترنت) يفحص تلقائياً، وإذا وُجد تحديث يظهر إشعار «هناك تحديث» مع زر تحديث ينزّل الواجهة الجديدة داخل التطبيق بنسبة مئوية دون تحميل APK مرة أخرى. الزر هنا للفحص اليدوي أيضاً. التغييرات الأصلية في أندرويد (مثل إذن جديد) تحتاج ملف APK جديداً.</p>
     <div class="progress" id="updateProgress" style="display:none"><div class="fl" id="updateBar"></div></div>
     <div class="hint" id="updateMsg"></div>
     <div class="row" style="margin-top:10px">
@@ -1400,7 +1400,13 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=17;
+const LIB_UI_VERSION=18;
+const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
+function parseUpdateInfo(data){
+  if(!data||typeof data!=="object")return null;
+  const version=+(data.ui_version!=null?data.ui_version:data.version)||0;
+  if(!Number.isInteger(version)||version<=0)return null;
+  return{version,notes:String(data.notes||"").slice(0,300)};}
 const RESET_REDIRECT="https://ahmeed6991-hash.github.io/library-manhal-web/";
 const ADMIN_EMAIL="almnhlmktbtakadymyt@gmail.com";
 function canPerform(profile,action){
@@ -1679,7 +1685,7 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,shouldNotifyUpdate,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,projectCover,compareProjects,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,projectCover,compareProjects,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -3184,11 +3190,11 @@ async function setUserAccess(id,role,status){
   try{await api("/rest/v1/library_profiles?id=eq."+id,{method:"PATCH",body:JSON.stringify({role,status})});
     toast(status==="suspended"?"⛔ تم إيقاف الحساب":"✔ تم تعيين الصلاحية: "+roleLabel(role));loadUsers();}
   catch(e){toast("⚠ "+e.message);}}
-/* تحديث الواجهة داخل التطبيق — مربوط دائماً بخادم التحديثات:
-   فحص تلقائي عند فتح التطبيق وعند عودة الإنترنت، وإشعار «هناك تحديث»
-   مع زر تحديث ينزّل الواجهة الجديدة بنسبة مئوية دون تحميل APK.
-   النسخ القديمة المثبتة تبقى مربوطة بنفس الخادم (library_updates +
-   مخزن library-ui) فتصلها التحديثات من داخلها متى نُشرت. */
+/* تحديث الواجهة داخل التطبيق — من GitHub Pages المجاني:
+   فحص تلقائي عند فتح التطبيق وعند عودة الإنترنت لملف update.json،
+   وإشعار «هناك تحديث» مع زر ينزّل index.html بنسبة مئوية دون APK.
+   البيانات والحسابات والمزامنة تبقى كما هي في Supabase؛ GitHub
+   Pages للتحديث فقط ولا يحمل أي بيانات مكتبة. */
 let pendingUpdate=null,updateBusy=false,updateChecked=false;
 function currentUiVersion(){try{if(window.AndroidBridge&&AndroidBridge.uiVersion)return AndroidBridge.uiVersion();}catch(e){}
   try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));if(o)return o.version;}catch(e){}
@@ -3208,11 +3214,11 @@ function dismissUpdate(){
   if(pendingUpdate){try{sessionStorage.setItem("libinv_update_dismissed",String(pendingUpdate.version));}catch(e){}}
   const b=$("updateBanner");if(b)b.classList.remove("on");}
 async function fetchUpdateInfo(){
-  const rows=await api("/rest/v1/library_updates?select=ui_version,notes&id=eq.1");
-  if(!rows||!rows.length)return null;
-  return{version:+rows[0].ui_version||0,notes:rows[0].notes||""};}
+  const r=await fetch(UPDATE_BASE_URL+"update.json?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("ملف معلومات التحديث غير منشور بعد ("+r.status+")");
+  return parseUpdateInfo(await r.json());}
 async function autoCheckUpdate(){
-  if(DEMO||updateBusy||!CONFIG.url||!navigator.onLine)return;
+  if(DEMO||updateBusy||!navigator.onLine)return;
   try{const info=await fetchUpdateInfo();updateChecked=true;if(!info)return;
     let dismissed=0;try{dismissed=+sessionStorage.getItem("libinv_update_dismissed")||0;}catch(e){}
     if(shouldNotifyUpdate(currentUiVersion(),info.version,dismissed)){
@@ -3223,8 +3229,7 @@ async function installPendingUpdate(){
   await downloadUiUpdate(pendingUpdate.version,pendingUpdate.notes);}
 async function checkUpdate(){
   const msg=$("updateMsg");
-  if(DEMO){msg.textContent="وضع تجريبي: عند فتح التطبيق يفحص خادم التحديثات تلقائياً ويظهر إشعار «هناك تحديث».";showUpdateBanner(LIB_UI_VERSION+1,"نسخة تجريبية");return;}
-  if(!CONFIG.url){msg.textContent="أعدّ الاتصال بالخادم أولاً من شاشة الدخول.";return;}
+  if(DEMO){msg.textContent="وضع تجريبي: عند فتح التطبيق يفحص تحديثات GitHub Pages تلقائياً ويظهر إشعار «هناك تحديث».";showUpdateBanner(LIB_UI_VERSION+1,"نسخة تجريبية");return;}
   msg.textContent="جارٍ فحص التحديث…";setUpdateProgress(5,"جارٍ فحص التحديث…");
   try{const info=await fetchUpdateInfo();
     if(!info||!uiUpdateAvailable(currentUiVersion(),info.version)){setUpdateProgress(100,"✔ أنت على أحدث نسخة واجهة (v"+currentUiVersion()+").");return;}
@@ -3236,8 +3241,8 @@ async function downloadUiUpdate(latest,notes){
   const btn=$("updateNowBtn");if(btn){btn.disabled=true;btn.textContent="جارٍ التنزيل…";}
   try{
     setUpdateProgress(5,"هناك تحديث v"+latest+(notes?" — "+notes:"")+" — جارٍ التنزيل داخل التطبيق…");
-    const url=CONFIG.url.replace(/\/$/,"")+"/storage/v1/object/public/library-ui/index.html?v="+latest+"&t="+Date.now();
-    const r=await fetch(url);if(!r.ok)throw new Error("ملف التحديث غير مرفوع بعد ("+r.status+")");
+    const url=UPDATE_BASE_URL+"index.html?v="+latest+"&t="+Date.now();
+    const r=await fetch(url);if(!r.ok)throw new Error("ملف التحديث غير منشور بعد ("+r.status+")");
     const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
     const reader=r.body.getReader();
     for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
