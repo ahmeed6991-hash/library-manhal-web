@@ -1,9 +1,9 @@
 {
-  "ui_version": 34,
-  "notes": "مشاركة التطبيق عبر الشير من شاشة الدخول والإعدادات وتثبيته بنفس النسخة الأصلية، وتوحيد تخصص المصارف في واجهة المشاريع فلا يظهر مكرراً، وبحث PDF ينبه: اكتب لغة الكتاب",
-  "apk_url": "https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk",
-  "apk_sha256": "29a16898213609f45a97f0ddd8ac72fad9173c6a5be778989ff7a1cba61450cb",
-  "apk_version_code": 35,
-  "apk_version_name": "2.33",
-  "apk_size": 353222
+ "ui_version": 35,
+ "notes": "دليل مكتبات الجامعات السودانية: تسجيل مكتبة جامعية وتجربة مجانية وباقات بنكك ولوحة صاحب المشروع، ومكتبة المنهل أول مكتبة في الدليل، وبحث PDF ينبه: اكتب لغة الكتاب",
+ "apk_url": "https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk",
+ "apk_sha256": "5bec4281466a845a4f59fc9b804172f4cfb6d490a63174b38fa05713e24dc2f1",
+ "apk_version_code": 36,
+ "apk_version_name": "2.34",
+ "apk_size": 357318
 }
