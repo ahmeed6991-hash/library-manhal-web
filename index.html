@@ -1951,7 +1951,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=25;
+const LIB_UI_VERSION=26;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -2005,6 +2005,17 @@ function stripMissingColumns(row,cols){
   return out;}
 function uiUpdateAvailable(current,latest){return (+latest||0)>(+current||0);}
 function parseUiVersion(html){const m=String(html||"").match(/LIB_UI_VERSION\s*=\s*(\d+)/);return m?+m[1]:0;}
+/* نشر GitHub Pages ينتشر تدريجياً على خوادم الكاش (max-age=600): قد يصل
+   update.json الجديد قبل index.html الجديد، أو العكس، فيختلف الرقم
+   المعلن عن رقم الملف المنزّل فعلياً. الرفض الصارم عند أي اختلاف كان
+   يوقف التحديث برسالة «لا يطابق» رغم أن الملف المنزّل أحدث من الحالي.
+   القاعدة: يُثبَّت الملف برقمه الفعلي إذا كان أحدث من الشغال وكاملاً،
+   وبعد إعادة الفتح يفحص التطبيق من جديد فيكمل للرقم المعلن. */
+function resolveDownloadedUiVersion(current,announced,downloaded){
+  const d=+downloaded||0;return d>(+current||0)?d:0;}
+function isCompleteUiHtml(html){
+  const s=String(html||"");
+  return s.length>5000&&parseUiVersion(s)>0&&/<\/html>\s*$/.test(s.trimEnd());}
 function shouldNotifyUpdate(current,latest,dismissed){return uiUpdateAvailable(current,latest)&&(+dismissed||0)<(+latest||0);}
 function sessionRefreshDelay(expiresAt,now){now=now||Date.now();
   if(!expiresAt)return 0;
@@ -2236,7 +2247,7 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -3994,6 +4005,9 @@ async function autoCheckUpdate(){
   finally{updateCheckBusy=false;}}
 async function installPendingUpdate(){
   if(!pendingUpdate){await checkUpdate();return;}
+  /* الإشعار قد يكون من فحص سابق: حدّث الرقم المعلن قبل التنزيل */
+  try{const info=await fetchUpdateInfo();
+    if(info&&info.version>pendingUpdate.version)pendingUpdate={version:info.version,notes:info.notes};}catch(e){}
   await downloadUiUpdate(pendingUpdate.version,pendingUpdate.notes);}
 async function checkUpdate(){
   const msg=$("updateMsg");
@@ -4009,15 +4023,29 @@ async function downloadUiUpdate(latest,notes){
   const btn=$("updateNowBtn");if(btn){btn.disabled=true;btn.textContent="جارٍ التنزيل…";}
   try{
     setUpdateProgress(5,"هناك تحديث v"+latest+(notes?" — "+notes:"")+" — جارٍ التنزيل داخل التطبيق…");
-    const url=UPDATE_BASE_URL+"index.html?v="+latest+"&t="+Date.now();
-    const r=await fetchWithTimeout(url,{cache:"no-store",mode:"cors"},60000);if(!r.ok)throw new Error("ملف التحديث غير منشور بعد ("+r.status+")");
-    const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
-    const reader=r.body.getReader();
-    for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
-      const pct=total?Math.round(received/total*100):50;
-      setUpdateProgress(pct,"جارٍ تنزيل التحديث… "+(total?pct+"%":"")+" ("+Math.round(received/1024)+"KB"+(total?" من "+Math.round(total/1024)+"KB":"")+")");}
-    const html=await new Blob(chunks).text();
-    if(html.length<5000||parseUiVersion(html)!==+latest)throw new Error("ملف التحديث غير صالح أو إصداره لا يطابق المعلن، لم يُثبّت شيء");
+    /* قد يخدم كاش GitHub Pages ملفاً أقدم من المعلن لدقائق بعد النشر:
+       نعيد المحاولة تلقائياً بدل إيقاف التحديث، ونثبّت أي ملف كامل
+       أحدث من الحالي برقمه الفعلي حتى لو اختلف عن المعلن. */
+    let html="",actual=0,lastSeen=0;
+    for(let attempt=0;attempt<4&&!actual;attempt++){
+      if(attempt>0){setUpdateProgress(5,"وصلت نسخة أقدم من خادم التحديث (المعلن v"+latest+" والمنزّل v"+lastSeen+") — إعادة محاولة "+attempt+" من 3 بعد ثوانٍ…");
+        await new Promise(res=>setTimeout(res,attempt*5000));}
+      const url=UPDATE_BASE_URL+"index.html?v="+latest+"&t="+Date.now()+"&r="+attempt;
+      const r=await fetchWithTimeout(url,{cache:"no-store",mode:"cors"},60000);
+      if(!r.ok)throw new Error("ملف التحديث غير منشور بعد ("+r.status+")");
+      const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
+      const reader=r.body.getReader();
+      for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
+        const pct=total?Math.round(received/total*100):50;
+        setUpdateProgress(pct,"جارٍ تنزيل التحديث… "+(total?pct+"%":"")+" ("+Math.round(received/1024)+"KB"+(total?" من "+Math.round(total/1024)+"KB":"")+")");}
+      const candidate=await new Blob(chunks).text();
+      lastSeen=parseUiVersion(candidate);
+      if(isCompleteUiHtml(candidate)){
+        const resolved=resolveDownloadedUiVersion(currentUiVersion(),latest,lastSeen);
+        if(resolved){html=candidate;actual=resolved;}}}
+    if(!actual)throw new Error("وصل ملف واجهة v"+lastSeen+" بينما المعلن v"+latest+" والحالي v"+currentUiVersion()
+      +" — غالباً لم يكتمل انتشار النشر على خادم التحديث بعد، أعد المحاولة بعد دقائق");
+    latest=actual;
     setUpdateProgress(100,"✔ اكتمل تنزيل التحديث v"+latest+" — سيُعاد فتح التطبيق بالواجهة الجديدة.");
     try{sessionStorage.removeItem("libinv_update_dismissed");}catch(e){}
     if(window.AndroidBridge&&AndroidBridge.saveUiUpdate){
