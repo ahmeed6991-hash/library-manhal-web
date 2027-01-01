@@ -336,8 +336,17 @@ body{min-height:100vh}
   <div class="card">
     <h2>🧠 بحث ذكاء اصطناعي عن كتب PDF</h2>
     <p class="hint">اكتب طلبك بالعربي أو الإنجليزي، مثل «عايز كتاب تشريح للمبتدئين» أو «pharmacology textbook». يفهم التطبيق الموضوع ويترجم مصطلحاته ويبحث في الإنترنت بمصادر مفتوحة الوصول والنطاق العام والمكتبات الرسمية، ثم يرتّب النتائج حسب المطابقة. اضغط أي كتاب لتظهر خيارات <b>قراءة الآن</b> أو <b>تحميل PDF</b>. لا توجد روابط مقرصنة، وبعض الكتب الحديثة المحمية بحقوق النشر لن تظهر لأنها ليست مجانية قانونياً.</p>
-    <div class="row"><input id="pdfSearch" type="search" placeholder="🧠 عايز كتاب تشريح للمبتدئين / anatomy textbook…" style="flex:2">
+    <div class="hint" style="background:#fff7e0;border:1px solid #e6c65c;border-radius:10px;padding:8px 10px">🌐 <b>تنبيه: اكتب لغة الكتاب في طلبك</b> — مثال «كتاب تشريح <b>بالعربي</b>» أو «anatomy book <b>in English</b>». لو كتبت بالعربي بنجيب ليك كتباً عربية أولاً، ولو كتبت بالإنجليزي بنجيب كتباً إنجليزية، وتقدر تختار اللغة بنفسك من القائمة تحت.</div>
+    <div class="row"><input id="pdfSearch" type="search" placeholder="🧠 عايز كتاب تشريح بالعربي / anatomy book in English…" style="flex:2">
     <button class="btn gold" style="flex:1" onclick="searchPdfOnline()">🧠 بحث ذكي في الإنترنت</button></div>
+    <div class="row" style="margin-top:8px"><label for="pdfLangFilter" style="align-self:center">🌐 لغة الكتاب:</label>
+    <select id="pdfLangFilter" style="flex:1" onchange="updatePdfLangHint()">
+      <option value="auto">تلقائي — حسب لغة كتابتك (عربي ← كتب عربية)</option>
+      <option value="ar">عربي فقط أولاً</option>
+      <option value="en">إنجليزي فقط أولاً</option>
+      <option value="all">كل اللغات</option>
+    </select></div>
+    <div class="hint" id="pdfLangHint">⚠ اكتب لغة الكتاب في طلبك، مثال: «كتاب تشريح بالعربي».</div>
     <div class="chips" id="pdfFieldChips"></div>
     <select id="pdfSpecFilter"><option value="">كل التخصصات</option></select>
     <div class="hint" id="pdfMsg"></div>
@@ -994,7 +1003,8 @@ const PDF_CATALOG=[
 ];
 function safeImg(v){v=String(v||"");return (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)||/^https:\/\/[^\s"'<>]+$/.test(v))?v.replace(/"/g,'&quot;'):"";}
 function isPdfUrl(u){u=String(u||"").trim();if(typeof URL==="undefined")return /^https:\/\/[^\s@]+\.[^\s]+$/i.test(u);try{const x=new URL(u);return x.protocol==="https:"&&!x.username&&!x.password&&x.hostname.includes(".");}catch(e){return false;}}
-function archiveSearchUrl(q){return "https://archive.org/advancedsearch.php?q="+encodeURIComponent("("+q+") AND mediatype:texts AND (licenseurl:*creativecommons* OR collection:opensource OR collection:pubmed OR collection:medicalheritagelibrary)")+"&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=date&fl[]=licenseurl&rows=12&output=json";}
+function archiveSearchUrl(q,lang){const lf=lang==="ar"?" AND language:(ara OR Arabic)":lang==="en"?" AND language:(eng OR English)":"";
+  return "https://archive.org/advancedsearch.php?q="+encodeURIComponent("("+q+")"+lf+" AND mediatype:texts AND (licenseurl:*creativecommons* OR collection:opensource OR collection:pubmed OR collection:medicalheritagelibrary)")+"&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=date&fl[]=licenseurl&fl[]=language&rows=12&output=json";}
 function archivePdfFromMetadata(meta){const files=(meta&&meta.files)||[];const pdfs=files.filter(f=>/\.pdf$/i.test(f.name||"")&&!/(_text|_djvu|_jp2|_thumb)/i.test(f.name));
   pdfs.sort((a,b)=>(+a.size||1e18)-(+b.size||1e18));if(!pdfs.length)return "";
   const id=(meta.metadata&&meta.metadata.identifier)||"";return id?("https://archive.org/download/"+encodeURIComponent(id)+"/"+pdfs[0].name.split("/").map(encodeURIComponent).join("/")):"";}
@@ -1032,9 +1042,51 @@ const PDF_AI_TERMS=[
  [/زراعة|agriculture/,"agriculture","زراعة","جامعية علمية"],
  [/تربية|تعليم|education/,"education","تربية","إنسانيات واجتماعية"],
 ];
-function expandPdfQuery(q){
+/* لغة الكتاب: لو كتب الشخص بالعربي نجيب كتباً عربية أولاً،
+   ولو كتب لغة الكتاب صراحة (بالعربي/بالإنجليزي/in English) نلتزم بها،
+   ولو ما كتبها ننبّهه يكتب لغة الكتاب في طلبه. */
+const PDF_LANG_LABELS={ar:"عربي",en:"إنجليزي",fr:"فرنسي",de:"ألماني",es:"إسباني",tr:"تركي",ur:"أردو",fa:"فارسي",ru:"روسي",zh:"صيني"};
+function pdfLangLabel(code){return PDF_LANG_LABELS[code]||(code?code:"كل اللغات");}
+function pdfQueryLang(text){const t=String(text||"");
+  const ar=(t.match(/[\u0600-\u06FF]/g)||[]).length,la=(t.match(/[A-Za-z]/g)||[]).length;
+  if(ar>=2&&ar>=la)return "ar";if(la>=2)return "en";return "";}
+function pdfExplicitLang(text){const t=" "+String(text||"").toLowerCase()+" ";
+  if(/بالعربي|بالعربية|باللغة العربية|in arabic|arabic book|لغة الكتاب[: ]+عربي/.test(t))return "ar";
+  if(/بالإنجليزي|بالانجليزي|بالإنجليزية|بالانجليزية|باللغة الإنجليزية|باللغة الانجليزية|in english|english book|لغة الكتاب[: ]+(إنجليزي|انجليزي)/.test(t))return "en";
+  if(/بالفرنسي|بالفرنسية|in french/.test(t))return "fr";
+  if(/بالألماني|بالالماني|in german/.test(t))return "de";
+  if(/بالتركي|بالتركية|in turkish/.test(t))return "tr";
+  if(/(^|\s)(عربي|عربية)(\s|$)/.test(t))return "ar";
+  if(/(^|\s)(إنجليزي|انجليزي|english)(\s|$)/.test(t))return "en";
+  return "";}
+function pdfItemLang(item){let raw=item&&(item.language||item.lang);
+  if(Array.isArray(raw))raw=raw[0];
+  raw=String(raw||"").toLowerCase().trim();
+  const map={ara:"ar",arabic:"ar",ar:"ar",eng:"en",english:"en",en:"en",fre:"fr",fra:"fr",french:"fr",fr:"fr",
+    ger:"de",deu:"de",german:"de",de:"de",spa:"es",spanish:"es",es:"es",tur:"tr",turkish:"tr",tr:"tr",
+    urd:"ur",urdu:"ur",ur:"ur",per:"fa",fas:"fa",persian:"fa",fa:"fa",rus:"ru",russian:"ru",ru:"ru",
+    chi:"zh",zho:"zh",chinese:"zh",zh:"zh"};
+  if(raw&&map[raw])return map[raw];
+  if(raw&&/^[a-z]{2,3}$/.test(raw))return raw.slice(0,2);
+  const text=String((item&&item.title)||"")+" "+String((item&&item.author)||"");
+  if((text.match(/[\u0600-\u06FF]/g)||[]).length>=3)return "ar";
+  if((text.match(/[A-Za-z]/g)||[]).length>=3)return "en";
+  return "";}
+function expandPdfQuery(q,langChoice){
   const original=String(q||"").trim();
+  const queryLang=pdfQueryLang(original),explicitLang=pdfExplicitLang(original);
+  const choice=String(langChoice||"auto");
+  const lang=(choice&&choice!=="auto")?(choice==="all"?"":choice):(explicitLang||queryLang);
+  const langExplicit=!!explicitLang||(!!choice&&choice!=="auto");
+  const needsLangHint=!langExplicit;
+  const langLabel=pdfLangLabel(lang);
+  const langHint=needsLangHint?
+    ("⚠ ما كتبت لغة الكتاب في طلبك، فجبت ليك كتباً "+langLabel+" لأنك كتبت بـ"+(queryLang==="ar"?"العربي":"الإنجليزي")+
+     ". اكتب لغة الكتاب في طلبك، مثال «كتاب تشريح بالعربي» أو «anatomy book in English»، أو اخترها من قائمة «لغة الكتاب»."):"";
   let clean=original.replace(/^(عايز|عاوز|أريد|اريد|ابحث|ابحث لي|بحث|جيب|هات|داير)\s+/i,"")
+    .replace(/بالعربي|بالعربية|بالإنجليزي|بالانجليزي|بالإنجليزية|بالانجليزية|بالفرنسي|بالفرنسية|بالألماني|بالالماني|بالتركي|بالتركية/gi," ")
+    .replace(/\bin (arabic|english|french|german|turkish)\b/gi," ")
+    .replace(/لغة الكتاب[: ]+\S+/g," ")
     .replace(/\b(pdf|كتاب|كتب|book|books)\b/gi," ").replace(/\s+/g," ").trim();
   if(!clean)clean=original;
   const hay=norm(clean)+" "+clean.toLowerCase(),mapped=[],specs=[],fields=[];
@@ -1044,11 +1096,12 @@ function expandPdfQuery(q){
   const beginner=/مبتدئ|مبتدئين|beginner|introduction|introductory|أساسيات|اساسيات|مدخل/i.test(clean);
   const english=[...new Set([...mapped,...latin,...(beginner?["introduction beginner"]:[])].join(" ").split(/\s+/).filter(Boolean))].join(" ")||clean;
   const terms=[...new Set((english+" "+clean).toLowerCase().split(/[^a-z0-9\u0600-\u06FF]+/)
-    .map(norm).filter(w=>w.length>2&&!/^(pdf|book|books|textbook|كتاب|كتب)$/.test(w)))];
+    .map(norm).filter(w=>w.length>2&&!/^(pdf|book|books|textbook|كتاب|كتب|عربي|عربيه|انجليزي|arabic|english|language|لغه|للمبتدئين|للمبتدئين|مبتدئين|مبتدئ|beginner|introduction)$/.test(w)))];
   const spec=specs[0]||inferSpecFromText(clean+" "+english)||"";
   const field=fields[0]||"أخرى";
-  const queries=[...new Set([english,clean,english+" textbook"].map(x=>x.trim()).filter(Boolean))];
-  return{original,clean,english,terms,spec,field,queries,beginner};}
+  const queries=[...new Set([lang==="ar"?clean:english,english,clean,english+" textbook"].map(x=>x.trim()).filter(Boolean))];
+  return{original,clean,english,terms,spec,field,queries,beginner,
+    lang,langLabel,queryLang,explicitLang,langExplicit,needsLangHint,langHint};}
 function pdfAiScore(item,plan){
   const title=norm(item&&item.title),author=norm(item&&item.author),
     hay=title+" "+author+" "+norm(item&&item.spec)+" "+norm(item&&item.source);
@@ -1061,20 +1114,38 @@ function pdfAiScore(item,plan){
     score+=8;reasons.push("مصدر مفتوح موثوق");}
   if(item&&item.cover){score+=3;reasons.push("له غلاف");}
   if(item&&item.year){score+=2;reasons.push("سنة نشر معروفة");}
-  return{score:Math.min(99,score),reason:reasons.join(" — ")||"نتيجة قريبة من بحثك"};}
+  const itemLang=pdfItemLang(item);
+  if(plan.lang){
+    if(itemLang===plan.lang){score+=25;reasons.push("كتاب "+pdfLangLabel(itemLang)+" بلغة طلبك");}
+    else if(itemLang){score-=25;reasons.push("بلغة مختلفة ("+pdfLangLabel(itemLang)+")");}
+  }
+  return{score:Math.max(1,Math.min(99,score)),reason:reasons.join(" — ")||"نتيجة قريبة من بحثك",lang:itemLang};}
 function rankPdfResults(items,plan){
   const seen=new Set(),out=[];
   (items||[]).forEach(x=>{if(!x||!x.title||!x.url)return;
     const key=norm(x.title)+"|"+norm(x.author),urlKey=String(x.url).split("?")[0].toLowerCase();
     if(seen.has(key)||seen.has(urlKey))return;seen.add(key);seen.add(urlKey);
-    const r=pdfAiScore(x,plan);out.push(Object.assign({},x,{score:r.score,reason:r.reason}));});
+    const r=pdfAiScore(x,plan);out.push(Object.assign({},x,{score:r.score,reason:r.reason,language:r.lang||x.language||""}));});
   return out.sort((a,b)=>b.score-a.score||String(a.title).localeCompare(String(b.title),"ar"));}
 function pdfSearchUrls(plan){
-  const q=encodeURIComponent(plan.english);
-  return{archive:archiveSearchUrl(plan.english),
-    google:"https://www.googleapis.com/books/v1/volumes?q="+q+"&filter=free-ebooks&printType=books&maxResults=20&orderBy=relevance",
-    openalex:"https://api.openalex.org/works?search="+q+"&filter="+encodeURIComponent("type:book,open_access.is_oa:true")+"&per-page=20",
-    openlibrary:"https://openlibrary.org/search.json?q="+q+"&has_fulltext=true&limit=12&fields=title,author_name,first_publish_year,ia,cover_i,language"};}
+  const lang=plan.lang||"",iso3={ar:"ara",en:"eng",fr:"fre",de:"ger",es:"spa",tr:"tur"}[lang]||"";
+  /* كتب عربية: نبحث بعبارة الشخص العربية نفسها، وبالمصطلح الإنجليزي
+     مع فلتر اللغة العربية لالتقاط الطبعات العربية المفهرسة بالإنجليزية */
+  const main=lang==="ar"?(plan.clean||plan.english):plan.english;
+  const q=encodeURIComponent(main),qEn=encodeURIComponent(plan.english);
+  const gBase="https://www.googleapis.com/books/v1/volumes?filter=free-ebooks&printType=books&maxResults=20&orderBy=relevance"+
+    (lang?"&langRestrict="+lang:"");
+  const urls={archive:archiveSearchUrl(main,lang),
+    google:gBase+"&q="+q,
+    openalex:"https://api.openalex.org/works?search="+q+"&filter="+
+      encodeURIComponent("type:book,open_access.is_oa:true"+(lang?",language:"+lang:""))+"&per-page=20",
+    openlibrary:"https://openlibrary.org/search.json?q="+q+(iso3?"&language="+iso3:"")+
+      "&has_fulltext=true&limit=12&fields=title,author_name,first_publish_year,ia,cover_i,language"};
+  if(lang==="ar"&&plan.english&&plan.english!==main){
+    urls.archiveAlt=archiveSearchUrl(plan.english,"ar");
+    urls.googleAlt=gBase+"&q="+qEn;
+  }
+  return urls;}
 function googleBooksPdfItems(data,plan){
   return ((data&&data.items)||[]).map(it=>{const v=it.volumeInfo||{},a=it.accessInfo||{},
       pdf=(a.pdf&&a.pdf.downloadLink)||"",read=a.webReaderLink||pdf;
@@ -1083,6 +1154,7 @@ function googleBooksPdfItems(data,plan){
     return{title:v.title,author:(v.authors||[]).join("، "),field:plan.field,spec:plan.spec,
       source:"Google Books — مجاني/نطاق عام",url:fix(pdf||read),readUrl:fix(read),
       cover:fix(v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)),
+      language:v.language||"",
       year:String(v.publishedDate||"").slice(0,4)};}).filter(Boolean);}
 function openAlexPdfItems(data,plan){
   return ((data&&data.results)||[]).map(w=>{
@@ -1091,12 +1163,14 @@ function openAlexPdfItems(data,plan){
     return{title:w.display_name,
       author:(w.authorships||[]).map(x=>x.author&&x.author.display_name).filter(Boolean).slice(0,4).join("، "),
       field:plan.field,spec:plan.spec,source:"OpenAlex — وصول مفتوح",url,readUrl:url,
+      language:w.language||"",
       cover:"",year:w.publication_year?String(w.publication_year):""};}).filter(Boolean);}
 function openLibraryPdfItems(data,plan){
   return ((data&&data.docs)||[]).map(d=>{const ia=Array.isArray(d.ia)?d.ia[0]:d.ia;
     if(!d.title||!ia)return null;
     return{title:d.title,author:(d.author_name||[]).join("، "),field:plan.field,spec:plan.spec,
       source:"Open Library / Internet Archive — نص كامل",identifier:ia,url:"",readUrl:"",
+      language:(Array.isArray(d.language)?d.language[0]:d.language)||"",
       cover:d.cover_i?("https://covers.openlibrary.org/b/id/"+d.cover_i+"-M.jpg"):"",
       year:d.first_publish_year?String(d.first_publish_year):""};}).filter(Boolean);}
 function makePdfFromJpegs(pages){
@@ -2072,7 +2146,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=32;
+const LIB_UI_VERSION=33;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -2482,7 +2556,7 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -3016,6 +3090,7 @@ function pdfItemHtml(x,idx,online){
    '<span class="tag">'+esc(x.field||"أخرى")+'</span>'+
    (x.spec?'<span class="tag">'+esc(x.spec)+'</span>':"")+
    (x.year?'<span class="tag">عام '+esc(x.year)+'</span>':"")+
+   (pdfItemLang(x)?'<span class="tag">🌐 '+esc(pdfLangLabel(pdfItemLang(x)))+'</span>':"")+
    '<span class="tag gold">'+esc(x.source||"مصدر مفتوح")+'</span>'+
    (inLib?'<span class="tag">✔ في مكتبتك</span>':"")+
    (x.reason?'<br>سبب الترتيب: '+esc(x.reason):"")+'</div></div></div>'+
@@ -3045,7 +3120,7 @@ function openPdfOptions(k){const x=pdfByKey(k);if(!x)return;pdfOptionKey=k;
   cover.style.display=x.cover?"block":"none";if(x.cover)cover.src=safeImg(x.cover);
   $("pdfOptionsMeta").innerHTML=(x.author?esc(formatNames(x.author))+"<br>":"")+
     (x.score?"🧠 مطابقة "+x.score+"% — "+esc(x.reason||"")+"<br>":"")+
-    esc(x.source||"مصدر مفتوح")+(x.year?" — عام "+esc(x.year):"")+
+    esc(x.source||"مصدر مفتوح")+(pdfItemLang(x)?" — 🌐 لغة الكتاب: "+esc(pdfLangLabel(pdfItemLang(x))):"")+(x.year?" — عام "+esc(x.year):"")+
     "<br>اختر قراءة الكتاب الآن داخل التطبيق أو تحميله PDF على جهازك.";
   const inLib=DB.books.some(b=>b.pdfUrl&&b.pdfUrl===x.url);
   $("pdfOptionsAddBtn").style.display=(!inLib&&canPerform(PROFILE,"add"))?"block":"none";
@@ -3108,29 +3183,44 @@ async function fetchJsonTimeout(url,ms){
 async function resolveArchivePdf(identifier){
   const meta=await fetchJsonTimeout("https://archive.org/metadata/"+encodeURIComponent(identifier),20000);
   return archivePdfFromMetadata(meta);}
+function updatePdfLangHint(){const el=$("pdfLangHint");if(!el)return;
+  const q=$("pdfSearch")?$("pdfSearch").value.trim():"";
+  const choice=$("pdfLangFilter")?$("pdfLangFilter").value:"auto";
+  if(!q){el.textContent="⚠ اكتب لغة الكتاب في طلبك، مثال: «كتاب تشريح بالعربي» أو «anatomy book in English».";return;}
+  const plan=expandPdfQuery(q,choice);
+  el.textContent="🌐 لغة الكتاب: "+plan.langLabel+
+    (plan.langExplicit?" (اخترتها/كتبتها بنفسك)":" (لأنك كتبت بـ"+(plan.queryLang==="ar"?"العربي":"الإنجليزي")+")")+
+    (plan.needsLangHint?" — ⚠ اكتب لغة الكتاب في طلبك لو عايز لغة تانية، مثال «بالعربي» أو «in English».":" ✔");}
 async function searchPdfOnline(){const q=$("pdfSearch").value.trim();
-  if(!q){toast("⚠ اكتب طلبك أولاً، مثال: عايز كتاب تشريح للمبتدئين");return;}
-  const plan=expandPdfQuery(q),urls=pdfSearchUrls(plan);
+  if(!q){toast("⚠ اكتب طلبك ولغة الكتاب أولاً، مثال: عايز كتاب تشريح بالعربي");updatePdfLangHint();return;}
+  const plan=expandPdfQuery(q,$("pdfLangFilter")?$("pdfLangFilter").value:"auto"),urls=pdfSearchUrls(plan);
   if(pdfField)plan.field=pdfField;
   const specFilter=$("pdfSpecFilter").value;if(specFilter)plan.spec=specFilter;
+  updatePdfLangHint();
   $("pdfMsg").textContent="🧠 فهمت طلبك: "+(plan.spec?"تخصص "+plan.spec+" — ":"")+
-    "أبحث الآن عن «"+plan.english+"» في مصادر الإنترنت المفتوحة وأرتّب النتائج…";
+    "🌐 لغة الكتاب "+plan.langLabel+" — أبحث الآن عن «"+(plan.lang==="ar"?plan.clean:plan.english)+
+    "» في مصادر الإنترنت المفتوحة وأرتّب الكتب الـ"+plan.langLabel+"ة أولاً…"+
+    (plan.langHint?" "+plan.langHint:"");
   pdfOnline=[];renderPdf();
   const catalog=PDF_CATALOG.filter(x=>matches(plan.clean,[x.title,x.author,x.spec,x.field])||
       plan.terms.some(t=>norm(x.title+" "+x.spec).includes(t)))
     .map(x=>Object.assign({},x,{readUrl:x.url}));
-  const jobs=[
-    fetchJsonTimeout(urls.archive).then(async data=>{
+  const archiveJob=url=>fetchJsonTimeout(url).then(async data=>{
       const docs=((data&&data.response)||{}).docs||[];
       const found=await Promise.all(docs.slice(0,8).map(async d=>{
         try{const url=await resolveArchivePdf(d.identifier);if(!url)return null;
           return{title:d.title||d.identifier,
             author:Array.isArray(d.creator)?d.creator.join("، "):(d.creator||""),
             field:plan.field,spec:plan.spec,source:"Internet Archive — مفتوح/نطاق عام",
+            language:(Array.isArray(d.language)?d.language[0]:d.language)||"",
             url,readUrl:url,cover:"https://archive.org/services/img/"+encodeURIComponent(d.identifier),
             year:String(d.date||"").slice(0,4)};}catch(e){return null;}}));
-      return found.filter(Boolean);}),
+      return found.filter(Boolean);});
+  const jobs=[
+    archiveJob(urls.archive),
+    ...(urls.archiveAlt?[archiveJob(urls.archiveAlt)]:[]),
     fetchJsonTimeout(urls.google).then(data=>googleBooksPdfItems(data,plan)),
+    ...(urls.googleAlt?[fetchJsonTimeout(urls.googleAlt).then(data=>googleBooksPdfItems(data,plan))]:[]),
     fetchJsonTimeout(urls.openalex).then(data=>openAlexPdfItems(data,plan)),
     fetchJsonTimeout(urls.openlibrary).then(async data=>{
       const items=openLibraryPdfItems(data,plan).slice(0,6);
@@ -3143,10 +3233,15 @@ async function searchPdfOnline(){const q=$("pdfSearch").value.trim();
   const found=settled.flatMap(r=>r.status==="fulfilled"?r.value:[]);
   pdfOnline=rankPdfResults([...catalog,...found],plan).slice(0,24);
   const failed=settled.filter(r=>r.status==="rejected").length;
+  const inLang=plan.lang?pdfOnline.filter(x=>pdfItemLang(x)===plan.lang).length:pdfOnline.length;
   $("pdfMsg").textContent=pdfOnline.length?
-    ("✔ وجدت "+pdfOnline.length+" كتاب PDF من مصادر قانونية مفتوحة، مرتبة بالذكاء حسب المطابقة. اضغط أي كتاب لخيارات القراءة أو التحميل."+
+    ("✔ وجدت "+pdfOnline.length+" كتاب PDF من مصادر قانونية مفتوحة"+
+      (plan.lang?("، منها "+inLang+" كتاب "+plan.langLabel+" في الأول"+(inLang?"":" — ما لقيت كتاباً "+plan.langLabel+"اً مجانياً قانونياً بهذا الطلب، والنتائج التحت بلغات تانية")):"")+
+      "، مرتبة بالذكاء حسب المطابقة ولغة الكتاب. اضغط أي كتاب لخيارات القراءة أو التحميل."+
+      (plan.langHint?" "+plan.langHint:"")+
       (failed?" (تعذر الوصول لبعض المصادر، والنتائج من الباقي)":"")):
-    "لم أجد كتاب PDF مجانياً قانونياً بهذا الطلب. جرّب عنواناً أو مصطلحاً آخر؛ الكتب المحمية بحقوق النشر لا تظهر هنا.";
+    ("لم أجد كتاب PDF "+(plan.lang?plan.langLabel+" ":"")+"مجانياً قانونياً بهذا الطلب. جرّب عنواناً أو مصطلحاً آخر، واكتب لغة الكتاب في طلبك مثال «بالعربي»؛ الكتب المحمية بحقوق النشر لا تظهر هنا."+
+      (plan.langHint?" "+plan.langHint:""));
   renderPdf();}
 /* تصدير السجل/الفهرس ملف PDF حقيقي مرسوم على الجهاز */
 async function exportRecordPdf(){if(!canPerform(PROFILE,"export")){toast("⚠ التصدير للأدمن ومن يعطيه الإذن فقط — النسخة التجريبية للاطلاع فقط");return;}
@@ -3343,7 +3438,7 @@ $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.v
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     if(!canPerform(PROFILE,"settings")){toast("⚠ الشعار للأدمن فقط");return;}DB.library.logo=c.toDataURL("image/png");save();render();pushSettings();toast("✔ تم حفظ الشعار");URL.revokeObjectURL(img.src);};
   img.src=URL.createObjectURL(f);});
-$("bookSearch").addEventListener("input",renderBooks);$("pdfSearch").addEventListener("input",renderPdf);$("pdfSpecFilter").addEventListener("change",renderPdf);$("pdfSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchPdfOnline();});$("projSearch").addEventListener("input",renderProjects);
+$("bookSearch").addEventListener("input",renderBooks);$("pdfSearch").addEventListener("input",()=>{renderPdf();updatePdfLangHint();});$("pdfSpecFilter").addEventListener("change",renderPdf);$("pdfSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchPdfOnline();});$("projSearch").addEventListener("input",renderProjects);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet("bookSheet");closeSheet("projSheet");closeProjectPdf();closeCamera();}});
 window.__libBack=function(){const open=[...document.querySelectorAll(".sheet.on")];if(open.length){closeCamera();open.forEach(s=>s.classList.remove("on"));return true;}
   if(curView!=="home"){go("home");return true;}return false;};
