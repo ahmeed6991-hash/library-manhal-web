@@ -1743,7 +1743,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=22;
+const LIB_UI_VERSION=23;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -3727,20 +3727,27 @@ async function downloadUiUpdate(latest,notes){
       if(!res||res.indexOf("✔")!==0)throw new Error(res||"تعذر حفظ التحديث على الجهاز");
       setUpdateProgress(100,res+" — سيُعاد فتح التطبيق بالواجهة الجديدة.");
       setTimeout(()=>{if(AndroidBridge.reloadUi)AndroidBridge.reloadUi();else location.reload();},900);
-    }else{localStorage.setItem("libinv_ui_override",JSON.stringify({version:latest,html}));
+    }else{try{localStorage.setItem("libinv_ui_override",JSON.stringify({version:latest,html}));}
+      catch(e){throw new Error("تعذر حفظ التحديث على الجهاز (مساحة التخزين ممتلئة)");}
+      /* مسح علامة الإقلاع حتى تُطبَّق الواجهة الجديدة فوراً عند إعادة الفتح،
+         خصوصاً في نسخة الكمبيوتر التي كانت تعود للواجهة القديمة */
+      try{sessionStorage.removeItem("libinv_ui_booted");}catch(e){}
       setTimeout(()=>location.reload(),900);}}
   catch(e){setUpdateProgress(0,"⚠ تعذر التحديث: "+e.message+" — بقيت على نسختك الحالية دون تغيير.");
     if(btn){btn.disabled=false;btn.textContent="⬆ إعادة محاولة التحديث";}}
   finally{updateBusy=false;}}
 function resetUi(){if(window.AndroidBridge&&AndroidBridge.clearUiUpdate){toast(AndroidBridge.clearUiUpdate());setTimeout(()=>AndroidBridge.reloadUi&&AndroidBridge.reloadUi(),700);}
-  else{localStorage.removeItem("libinv_ui_override");toast("✔ عودة للواجهة الأصلية");setTimeout(()=>location.reload(),700);}}
+  else{localStorage.removeItem("libinv_ui_override");try{sessionStorage.removeItem("libinv_ui_booted");}catch(e){}toast("✔ عودة للواجهة الأصلية");setTimeout(()=>location.reload(),700);}}
 window.addEventListener("online",()=>{autoCheckUpdate.retried=false;setTimeout(autoCheckUpdate,600);});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoCheckUpdate,600);});
 /* إقلاع */
 (function boot(){
   try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));
-    if(o&&o.html&&uiUpdateAvailable(LIB_UI_VERSION,o.version)&&!sessionStorage.getItem("libinv_ui_booted")){
-      sessionStorage.setItem("libinv_ui_booted","1");document.open();document.write(o.html);document.close();return;}}catch(e){}
+    /* علامة الإقلاع برقم الإصدار لا مجرد علم: تحديث أحدث يُنزَّل في الجلسة
+       نفسها يجب أن يُطبَّق عند إعادة الفتح لا أن تحجبه علامة تحديث سابق */
+    if(o&&o.html&&uiUpdateAvailable(LIB_UI_VERSION,o.version)&&parseUiVersion(o.html)===+o.version
+       &&sessionStorage.getItem("libinv_ui_booted")!==String(o.version)){
+      sessionStorage.setItem("libinv_ui_booted",String(o.version));document.open();document.write(o.html);document.close();return;}}catch(e){}
   bindSpecTabs();load();render();prefillEmail();
   if(!DEMO&&handleRecoveryHash())return;
   if(DEMO){
