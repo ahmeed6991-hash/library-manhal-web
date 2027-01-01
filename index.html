@@ -350,13 +350,12 @@ body{min-height:100vh}
   </div>
   <div class="card" id="usersCard" style="display:none">
     <h2>🛡 إدارة المستخدمين (الأدمن)</h2>
-    <p class="hint">من يسجّل جديداً يبقى في الانتظار ولا يستطيع استخدام التطبيق حتى توافق عليه هنا. وعند تسجيل شخص جديد أنت من يختار صلاحيته من هنا: مساعد (إضافة وتعديل) أو زائر (تصفح وتحميل فقط) أو إيقاف. ويمكنك أيضاً إضافة شخص بإيميله مسبقاً واختيار صلاحيته، فإذا سجّل به أصبح معتمداً مباشرة.</p>
-    <label>إيميل الشخص الجديد وصلاحيته</label>
-    <div class="row"><input id="inviteEmail" type="email" dir="ltr" placeholder="person@example.com" style="flex:2">
-    <select id="inviteRole" style="flex:1"><option value="assistant">مساعد</option><option value="guest">زائر — تصفح فقط</option></select>
-    <button class="btn gold" style="flex:1" onclick="inviteAssistant()">➕ إضافة</button></div>
+    <p class="hint">الدخول فقط عبر التسجيل ثم موافقة الأدمن: من يسجّل جديداً يبقى في الانتظار ولا يستطيع استخدام التطبيق أو رؤية أي بيانات حتى توافق عليه هنا وتختار صلاحيته: مساعد (إضافة وتعديل) أو زائر (تصفح وتحميل فقط) أو إيقاف. لا توجد موافقة مسبقة قبل التسجيل.</p>
+    <h3 class="grp">📈 إحصائية الدخول (للأدمن فقط)</h3>
+    <div class="stats" id="loginStats" style="margin-top:8px"></div>
+    <div class="hint" id="loginStatsMsg" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="loadUsers()">🔄 تحديث الإحصائية والمستخدمين</button></div>
     <div id="usersList" style="margin-top:8px"></div>
-    <div id="invitesList"></div>
   </div>
   <div class="card">
     <h2>⬆ تحديث التطبيق</h2>
@@ -426,7 +425,7 @@ body{min-height:100vh}
     <div class="row" style="margin-top:14px"><button class="btn" onclick="saveConfig()">حفظ الإعداد والمتابعة</button></div>
   </div>
   <div id="authForm">
-    <div class="warn">إيميل الأدمن: <b dir="ltr">almnhlmktbtakadymyt@gmail.com</b><br>أول تسجيل بهذا الإيميل هو الأدمن. من يسجّل بإيميل آخر يبقى في الانتظار حتى يوافق الأدمن، إلا إذا أضافه الأدمن مساعداً مسبقاً.</div>
+    <div class="warn">إيميل الأدمن: <b dir="ltr">almnhlmktbtakadymyt@gmail.com</b><br>الدخول فقط عبر التسجيل ثم موافقة الأدمن: من يسجّل بإيميل آخر يبقى في الانتظار ولا يستطيع استخدام التطبيق حتى يوافق الأدمن.</div>
     <label>الإيميل</label><input id="authEmail" type="email" dir="ltr" autocomplete="username" oninput="rememberEmail()">
     <label>كلمة السر</label><div class="passWrap"><input id="authPass" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="eyeBtn" id="eyeBtn" onclick="togglePass('authPass','eyeBtn')" aria-label="عرض كلمة السر">👁</button></div>
     <div class="hint" id="authMsg" style="margin-top:8px"></div>
@@ -2005,7 +2004,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=27;
+const LIB_UI_VERSION=28;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -2019,6 +2018,33 @@ function canPerform(profile,action){
   if(profile.role==="admin")return true;
   if(profile.role==="guest")return ["read","search","download","projectPreview"].includes(action);
   return ["read","add","edit","search","records","export","backup","download","projectPreview","projectFull"].includes(action);}
+function loginStats(users,events,now){
+  users=Array.isArray(users)?users:[];events=Array.isArray(events)?events:[];
+  const t=now?new Date(now).getTime():Date.now();
+  const dayStart=new Date(t);dayStart.setHours(0,0,0,0);
+  const weekStart=t-7*24*60*60*1000;
+  const ev=events.map(e=>({user_id:e.user_id,at:new Date(e.created_at).getTime()})).filter(e=>e.at>0);
+  const todayEv=ev.filter(e=>e.at>=dayStart.getTime());
+  const count=u=>Math.max(0,+u.login_count||0);
+  const lastFromProfiles=users.reduce((m,u)=>Math.max(m,new Date(u.last_login_at||0).getTime()||0),0);
+  const lastFromEvents=ev.reduce((m,e)=>Math.max(m,e.at),0);
+  return{
+    total:users.length,
+    approved:users.filter(u=>u.status==="approved").length,
+    pending:users.filter(u=>u.status==="pending").length,
+    suspended:users.filter(u=>u.status==="suspended").length,
+    admins:users.filter(u=>u.role==="admin").length,
+    assistants:users.filter(u=>u.role==="assistant").length,
+    guests:users.filter(u=>u.role==="guest").length,
+    totalLogins:Math.max(users.reduce((a,u)=>a+count(u),0),ev.length),
+    todayLogins:todayEv.length,
+    weekLogins:ev.filter(e=>e.at>=weekStart).length,
+    todayUsers:new Set(todayEv.map(e=>e.user_id)).size,
+    neverLoggedIn:users.filter(u=>!count(u)&&!u.last_login_at).length,
+    lastLoginAt:Math.max(lastFromProfiles,lastFromEvents)||null};}
+function fmtDateTime(v){if(!v)return"—";const d=new Date(v);if(isNaN(d))return"—";
+  try{return d.toLocaleString("ar-SD",{dateStyle:"medium",timeStyle:"short"});}
+  catch(e){return d.toISOString().slice(0,16).replace("T"," ");}}
 function roleLabel(role){return role==="admin"?"🛡 أدمن — كل الصلاحيات":role==="guest"?"👀 زائر — تصفح وتحميل فقط، دون إضافة أو تعديل":"مساعد — إضافة وتعديل وبحث وسجلات، دون حذف";}
 function enqueueOp(queue,op){const q=queue.filter(o=>!(o.table===op.table&&o.id===op.id));q.push(op);return q;}
 function mergeServerSafe(local,server,pendingIds,knownIds,deletedIds){
@@ -2301,7 +2327,7 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -3828,6 +3854,12 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"&&SESSION&&Date.now()>SESSION.expires_at-180000)refreshSessionNow();});
 window.addEventListener("online",()=>{if(SESSION&&Date.now()>SESSION.expires_at-180000)refreshSessionNow();});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+let loginRecordedFor="";
+async function recordLoginOnce(){
+  if(DEMO||!PROFILE||PROFILE.status!=="approved"||!SESSION)return;
+  const key=PROFILE.id;if(loginRecordedFor===key)return;loginRecordedFor=key;
+  try{await api("/rest/v1/rpc/library_record_login",{method:"POST",body:"{}"});}
+  catch(e){/* إحصائية الدخول تحتاج SQL الجديد مرة واحدة؛ لا نعطّل الدخول بسببها */}}
 async function refreshProfile(announce){
   if(DEMO)return;
   if(!await ensureSession()){
@@ -3840,7 +3872,7 @@ async function refreshProfile(announce){
   try{const rows=await api("/rest/v1/library_profiles?select=*&id=eq."+SESSION.user.id);
     if(!rows.length){$("pendingMsg").textContent="حسابك أُنشئ ولم يظهر ملفه بعد. انتظر قليلاً ثم اضغط فحص الموافقة.";showAuth("pending");return;}
     PROFILE=rows[0];localStorage.setItem("libinv_profile",JSON.stringify(PROFILE));nativeStatePut("libinv_profile",JSON.stringify(PROFILE));
-    if(PROFILE.status==="approved"){hideAuth();render();await syncNow();if(canPerform(PROFILE,"users"))loadUsers();}
+    if(PROFILE.status==="approved"){hideAuth();render();recordLoginOnce();await syncNow();if(canPerform(PROFILE,"users"))loadUsers();}
     else{$("pendingMsg").textContent=PROFILE.status==="suspended"?"حسابك موقوف من الأدمن. تواصل مع الأدمن لإعادة تفعيله.":"حسابك في الانتظار ولا يمكنك استخدام التطبيق إلا بعد موافقة الأدمن. اطلب منه الموافقة من قسم «إدارة المستخدمين»، ثم اضغط فحص الموافقة.";
       showAuth("pending");if(announce)toast(PROFILE.status==="suspended"?"الحساب موقوف":"⏳ ما زال الحساب في الانتظار");}}
   catch(e){if(PROFILE&&PROFILE.status==="approved"){hideAuth();render();toast("📴 تعذر الاتصال — تعمل بالبيانات المحفوظة");}
@@ -3851,7 +3883,7 @@ async function logout(){
   if(!confirm("تسجيل الخروج من هذا الجهاز؟\nبيانات المكتبة والمشاريع لا تُحذف من الجهاز"+(pending?"، وهناك "+pending+" تعديل لم يتزامن بعد سيبقى محفوظاً ويُرفع عند تسجيل الدخول من جديد.":".")))return;
   if(pending&&navigator.onLine){try{await syncNow();}catch(e){}}
   const token=SESSION&&SESSION.access_token;
-  SESSION=null;PROFILE=null;clearTimeout(sessionTimer);
+  SESSION=null;PROFILE=null;loginRecordedFor="";clearTimeout(sessionTimer);
   localStorage.removeItem("libinv_session");localStorage.removeItem("libinv_profile");
   nativeStateRemove("libinv_session");nativeStateRemove("libinv_profile");
   /* لا نمسح DB ولا OUTBOX أبداً عند الخروج: مسحهما كان يفقد المشاريع
@@ -3977,27 +4009,29 @@ async function syncNow(manual){
 /* إدارة المستخدمين */
 async function loadUsers(){if(!canPerform(PROFILE,"users")||DEMO)return;
   try{const users=await api("/rest/v1/library_profiles?select=*&order=created_at.asc");
-    const invites=await api("/rest/v1/library_invites?select=*&order=created_at.desc");
+    let events=[],statsReady=true;
+    try{events=await api("/rest/v1/library_login_events?select=user_id,created_at&order=created_at.desc&limit=5000");}
+    catch(e){statsReady=false;}
+    const st=loginStats(users,events);
+    const tile=(icon,val,label)=>'<div class="stat"><b>'+val+'</b><span><span class="ic">'+icon+'</span> '+label+'</span></div>';
+    $("loginStats").innerHTML=
+      tile("👥",st.total,"مسجّل")+tile("✔",st.approved,"معتمد")+
+      tile("⏳",st.pending,"في الانتظار")+tile("⛔",st.suspended,"موقوف")+
+      tile("🔑",st.totalLogins,"دخول كلي")+tile("📅",st.todayLogins,"دخول اليوم")+
+      tile("📈",st.weekLogins,"دخول آخر 7 أيام")+tile("👤",st.todayUsers,"مستخدم دخل اليوم");
+    $("loginStatsMsg").textContent=statsReady
+      ?("مساعدون: "+st.assistants+" — زوار معتمدون: "+st.guests+" — لم يدخلوا بعد: "+st.neverLoggedIn+" — آخر دخول: "+fmtDateTime(st.lastLoginAt))
+      :"⚠ إحصائية الدخول تحتاج تشغيل ملف supabase_login_stats.sql مرة واحدة في Supabase، وبعدها تُسجَّل كل دخلة تلقائياً.";
     $("usersList").innerHTML="<h3 class=grp>المسجلون ("+users.length+")</h3>"+users.map(u=>
-      '<div class="userrow"><div><b dir=ltr>'+esc(u.email)+'</b><br><span class="hint">'+roleLabel(u.role)+" — "+(u.status==="approved"?"✔ معتمد":u.status==="pending"?"⏳ في الانتظار — اختر صلاحيته":"⛔ موقوف")+'</span></div><div class="row" style="flex:0 0 auto;flex-wrap:wrap">'+
+      '<div class="userrow"><div><b dir=ltr>'+esc(u.email)+'</b><br><span class="hint">'+roleLabel(u.role)+" — "+(u.status==="approved"?"✔ معتمد":u.status==="pending"?"⏳ في الانتظار — اختر صلاحيته للموافقة":"⛔ موقوف")+
+      "<br>🔑 الدخول: "+(+u.login_count||0)+" مرة — آخر دخول: "+fmtDateTime(u.last_login_at)+" — التسجيل: "+fmtDateTime(u.created_at)+'</span></div><div class="row" style="flex:0 0 auto;flex-wrap:wrap">'+
       (u.id===PROFILE.id?'<span class="tag">أنت</span>':
-        '<button class="btn sm" onclick="setUserAccess(\''+esc(u.id)+'\',\'assistant\',\'approved\')">مساعد</button>'+
-        '<button class="btn gold sm" onclick="setUserAccess(\''+esc(u.id)+'\',\'guest\',\'approved\')">زائر</button>'+
+        '<button class="btn sm" onclick="setUserAccess(\''+esc(u.id)+'\',\'assistant\',\'approved\')">✔ موافقة مساعد</button>'+
+        '<button class="btn gold sm" onclick="setUserAccess(\''+esc(u.id)+'\',\'guest\',\'approved\')">✔ موافقة زائر</button>'+
         '<button class="btn red sm" onclick="setUserAccess(\''+esc(u.id)+'\',\''+esc(u.role)+'\',\'suspended\')">إيقاف</button>'+
         (u.role!=="admin"?'<button class="btn ghost sm" onclick="setUserAccess(\''+esc(u.id)+'\',\'admin\',\'approved\')">جعله أدمن</button>':""))+
-      "</div></div>").join("");
-    const open=invites.filter(i=>!i.used_at);
-    $("invitesList").innerHTML=open.length?"<h3 class=grp>مساعدون مضافون لم يسجّلوا بعد</h3>"+open.map(i=>
-      '<div class="userrow"><b dir=ltr>'+esc(i.email)+'</b><button class="btn red sm" onclick="removeInvite(\''+esc(i.email)+'\')">إلغاء</button></div>').join(""):"";}
+      "</div></div>").join("");}
   catch(e){toast("⚠ تعذر تحميل المستخدمين: "+e.message);}}
-async function inviteAssistant(){const email=$("inviteEmail").value.trim().toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("⚠ اكتب إيميلاً صحيحاً");return;}
-  try{await api("/rest/v1/library_invites",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates"},
-    body:JSON.stringify({email,role:$("inviteRole").value,invited_by:PROFILE.id,used_at:null})});
-    $("inviteEmail").value="";toast("✔ أُضيف — إذا سجّل بهذا الإيميل أصبح معتمداً بالصلاحية المختارة مباشرة");loadUsers();}
-  catch(e){toast("⚠ تعذرت الإضافة: "+e.message);}}
-async function removeInvite(email){try{await api("/rest/v1/library_invites?email=eq."+encodeURIComponent(email),{method:"DELETE"});loadUsers();}
-  catch(e){toast("⚠ "+e.message);}}
 async function setUserStatus(id,status){try{await api("/rest/v1/library_profiles?id=eq."+id,{method:"PATCH",body:JSON.stringify({status})});
   toast(status==="approved"?"✔ تمت الموافقة — يستطيع استخدام التطبيق الآن":"تم إيقاف الحساب");loadUsers();}
   catch(e){toast("⚠ "+e.message);}}
@@ -4201,6 +4235,13 @@ setInterval(()=>{if(!document.hidden)autoCheckUpdate();},5*60*1000);
     else if(DEMO_MODE==="assistant"){PROFILE={id:"demo-a",email:"assistant@example.com",role:"assistant",status:"approved"};hideAuth();render();}
     else{PROFILE={id:"demo-admin",email:ADMIN_EMAIL,role:"admin",status:"approved"};hideAuth();render();
       if(DEMO_MODE==="users"){go("settings");
+        const demoUsers=[{id:"demo-admin",email:ADMIN_EMAIL,role:"admin",status:"approved",login_count:12,last_login_at:new Date().toISOString(),created_at:new Date().toISOString()},
+          {id:"demo-a",email:"assistant@example.com",role:"assistant",status:"approved",login_count:5,last_login_at:new Date().toISOString(),created_at:new Date().toISOString()},
+          {id:"demo-n",email:"new@example.com",role:"assistant",status:"pending",login_count:0,last_login_at:null,created_at:new Date().toISOString()}];
+        const demoSt=loginStats(demoUsers,[{user_id:"demo-admin",created_at:new Date().toISOString()},{user_id:"demo-a",created_at:new Date().toISOString()}]);
+        $("loginStats").innerHTML=[["👥",demoSt.total,"مسجّل"],["✔",demoSt.approved,"معتمد"],["⏳",demoSt.pending,"في الانتظار"],["⛔",demoSt.suspended,"موقوف"],["🔑",demoSt.totalLogins,"دخول كلي"],["📅",demoSt.todayLogins,"دخول اليوم"],["📈",demoSt.weekLogins,"دخول آخر 7 أيام"],["👤",demoSt.todayUsers,"مستخدم دخل اليوم"]]
+          .map(x=>'<div class="stat"><b>'+x[1]+'</b><span><span class="ic">'+x[0]+'</span> '+x[2]+'</span></div>').join("");
+        $("loginStatsMsg").textContent="آخر دخول: "+fmtDateTime(demoSt.lastLoginAt);
         $("usersList").innerHTML='<h3 class=grp>المسجلون (3)</h3>'+
         '<div class="userrow"><div><b dir=ltr>'+ADMIN_EMAIL+'</b><br><span class="hint">🛡 أدمن — ✔ معتمد</span></div><span class="tag">أنت</span></div>'+
         '<div class="userrow"><div><b dir=ltr>assistant@example.com</b><br><span class="hint">مساعد — ✔ معتمد</span></div><div class="row" style="flex:0 0 auto"><button class="btn red sm">إيقاف</button></div></div>'+
