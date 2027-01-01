@@ -1,9 +1,9 @@
 {
-  "ui_version": 32,
-  "notes": "نسخة تجريبية للجميع للاطلاع فقط دون حساب، والصلاحيات الكاملة للأدمن ومن يعطيه الإذن. وظهور التطبيق في بحث قوقل بعنوان ووصف واضحين، ونسخة متصفح آيفون تنضاف للشاشة الرئيسية من سفاري",
+  "ui_version": 33,
+  "notes": "بحث الذكاء الاصطناعي عن كتب PDF: لو كتبت بالعربي بنجيب كتباً عربية أولاً، مع تنبيه اكتب لغة الكتاب في طلبك وقائمة لاختيار لغة الكتاب",
   "apk_url": "https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk",
-  "apk_sha256": "30ae86ec9f9f92b5fcc228c0e3c1c907627c3021c8d195d221d9488d995a0a2c",
-  "apk_version_code": 33,
-  "apk_version_name": "2.31",
+  "apk_sha256": "32bb066bad833f7a1d70967d580ebcafa580e2068ff455c0c4071022deaf382a",
+  "apk_version_code": 34,
+  "apk_version_name": "2.32",
   "apk_size": 349126
 }
