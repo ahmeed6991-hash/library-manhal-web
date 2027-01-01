@@ -69,7 +69,14 @@ th{color:var(--teal2)}
 video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:cover}
 .frame{border:3px dashed var(--gold);border-radius:12px;padding:8px;margin-top:10px}
 #updateBanner{position:fixed;top:10px;right:10px;left:10px;max-width:720px;margin:auto;background:#fff8e6;border:2px solid var(--gold);color:var(--ink);border-radius:18px;padding:13px 15px;z-index:90;display:none;box-shadow:0 14px 36px rgba(0,0,0,.32)}
-#updateBanner.on{display:block}#updateBanner b{font-size:17px;color:var(--teal2)}
+#updateBanner.on{display:block}
+#securityBanner{position:fixed;top:10px;right:10px;left:10px;max-width:720px;margin:auto;background:#fff1f1;border:2px solid #c0392b;color:var(--ink);border-radius:18px;padding:13px 15px;z-index:91;display:none;box-shadow:0 14px 36px rgba(0,0,0,.32)}
+#securityBanner.on{display:block}#securityBanner b{font-size:17px;color:#c0392b}
+.sev{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;vertical-align:-1px}
+.sev-critical{background:#c0392b}.sev-high{background:#e67e22}.sev-medium{background:#d4a017}.sev-low{background:#7f8c8d}
+.alertrow{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.alertrow.unread{border-inline-start:5px solid #c0392b}
+.alertrow.resolved{opacity:.55}#updateBanner b{font-size:17px;color:var(--teal2)}
 #updateBanner .progress{display:none;margin:9px 0 4px}
 #toast{position:fixed;top:14px;right:14px;left:14px;background:var(--teal2);color:#fff;border-radius:15px;padding:13px 16px;font-weight:700;z-index:60;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);text-align:center}
 .grp{margin:18px 4px 2px;font-size:15px;color:var(--teal2)}
@@ -238,6 +245,14 @@ body{min-height:100vh}
     <button class="btn ghost sm" onclick="dismissUpdate()">لاحقاً</button>
   </div>
 </div>
+<div id="securityBanner" role="alert">
+  <b>🚨 تنبيه أمان للأدمن</b>
+  <div class="hint" id="securityBannerMsg" style="color:var(--ink)"></div>
+  <div class="row" style="margin-top:9px">
+    <button class="btn red sm" onclick="openSecurityAlerts()">عرض تنبيهات الأمان</button>
+    <button class="btn ghost sm" onclick="dismissSecurityBanner()">لاحقاً</button>
+  </div>
+</div>
 <header>
   <div class="hrow">
     <div class="logo" id="logoBox">📚</div>
@@ -355,6 +370,20 @@ body{min-height:100vh}
     <div class="stats" id="loginStats" style="margin-top:8px"></div>
     <div class="hint" id="loginStatsMsg" style="margin-top:6px"></div>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="loadUsers()">🔄 تحديث الإحصائية والمستخدمين</button></div>
+    <h3 class="grp">🚨 تنبيهات الأمان (للأدمن فقط)</h3>
+    <p class="hint">كل حدث أمني (محاولات دخول فاشلة متكررة، حساب موقوف يحاول الدخول، تسجيل جديد، تغيير صلاحيات، حذف أو تصدير أو استعادة، عبث بالتحديث) يُصنَّف تلقائياً بذكاء على الجهاز: نوعه وخطورتُه ودرجة الثقة وسبب التصنيف والإجراء المقترح، ويصل هنا للأدمن فقط.</p>
+    <div class="stats" id="secStats" style="margin-top:8px"></div>
+    <div class="hint" id="secMsg" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:8px">
+      <select id="secFilter" onchange="secFilter=this.value;renderSecurityAlerts()" style="flex:1;min-width:150px">
+        <option value="all">كل التنبيهات</option>
+        <option value="unread">غير المقروءة</option>
+        <option value="critical">حرجة وعالية فقط</option>
+        <option value="resolved">المحلولة</option>
+      </select>
+      <button class="btn ghost sm" onclick="loadSecurityAlerts()">🔄 تحديث التنبيهات</button>
+    </div>
+    <div id="secAlertsList" style="margin-top:8px"></div>
     <div id="usersList" style="margin-top:8px"></div>
   </div>
   <div class="card">
@@ -2004,7 +2033,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=30;
+const LIB_UI_VERSION=31;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -2050,6 +2079,84 @@ function loginStats(users,events,now){
     todayUsers:new Set(todayEv.map(e=>e.user_id)).size,
     neverLoggedIn:users.filter(u=>!count(u)&&!u.last_login_at).length,
     lastLoginAt:Math.max(lastFromProfiles,lastFromEvents)||null};}
+
+/* ===== تنبيهات الأمان للأدمن — تصنيف ذكي على الجهاز =====
+   كل حدث أمني يُحلَّل بقواعد مرجّحة (النوع، التكرار، استهداف حساب
+   الأدمن، الوقت، حداثة الجهاز) فيُصنَّف نوعه وخطورتُه من 100 ودرجة
+   الثقة وسبب التصنيف والإجراء المقترح. ليس نموذجاً سحابياً؛ والخادم
+   يتحقق من الأحداث المجهولة ويعيد حساب خطورتها فلا تُزوَّر من العميل. */
+const SECURITY_KINDS={
+  failed_login:{icon:"🔐",type:"محاولة تخمين كلمة السر"},
+  pending_login:{icon:"⏳",type:"دخول حساب غير معتمد"},
+  suspended_login:{icon:"⛔",type:"دخول حساب موقوف"},
+  new_registration:{icon:"👤",type:"طلب اعتماد حساب جديد"},
+  role_change:{icon:"🛡",type:"تغيير صلاحيات"},
+  account_approved:{icon:"✔",type:"اعتماد حساب"},
+  account_suspended:{icon:"⛔",type:"إيقاف حساب"},
+  data_delete:{icon:"🗑",type:"حذف بيانات"},
+  backup_export:{icon:"⬇",type:"تصدير نسخة احتياطية"},
+  backup_restore:{icon:"⬆",type:"استعادة نسخة احتياطية"},
+  update_tamper:{icon:"🧨",type:"عبث بملف التحديث"},
+  unauthorized_action:{icon:"🚫",type:"محاولة تجاوز صلاحية"},
+  session_revoked:{icon:"🔑",type:"إلغاء جلسة من الخادم"},
+  new_account_device:{icon:"📱",type:"حساب مختلف على الجهاز"},
+  password_reset:{icon:"🔑",type:"طلب إعادة تعيين كلمة السر"}};
+const SECURITY_SEVERITY={critical:"حرج",high:"عالي",medium:"متوسط",low:"منخفض"};
+function classifySecurityAlert(ev){
+  ev=ev||{};
+  const kind=SECURITY_KINDS[ev.kind]?ev.kind:"unauthorized_action";
+  const meta=SECURITY_KINDS[kind];
+  const count=Math.max(1,+ev.count||1);
+  const email=String(ev.email||"").trim().toLowerCase();
+  const adminTarget=!!email&&email===ADMIN_EMAIL;
+  const hour=(ev.hour==null?new Date().getHours():+ev.hour);
+  const oddHour=hour>=0&&hour<5;
+  let score={failed_login:35,pending_login:45,suspended_login:65,
+    new_registration:20,role_change:55,account_approved:25,
+    account_suspended:50,data_delete:40,backup_export:45,
+    backup_restore:70,update_tamper:90,unauthorized_action:60,
+    session_revoked:55,new_account_device:30,password_reset:35}[kind];
+  const signals=[];
+  if(kind==="failed_login"||kind==="password_reset"){
+    if(count>=10){score+=50;signals.push(count+" محاولات متتالية");}
+    else if(count>=5){score+=35;signals.push(count+" محاولات في وقت قصير");}
+    else if(count>=3){score+=20;signals.push(count+" محاولات فاشلة");}
+    else signals.push("محاولة واحدة أو اثنتان");}
+  if(kind==="new_registration"&&count>=5){score+=35;signals.push(count+" تسجيلات دفعة واحدة");}
+  if(kind==="data_delete"){
+    if(count>=10){score+=50;signals.push("حذف جماعي: "+count+" عناصر في ساعة");}
+    else if(count>=5){score+=35;signals.push(count+" عمليات حذف في ساعة");}
+    else signals.push("حذف عنصر واحد");}
+  if(kind==="role_change"&&ev.toAdmin){score+=35;signals.push("منح صلاحية أدمن كاملة");}
+  if(adminTarget&&kind!=="role_change"&&kind!=="account_approved"){
+    score+=20;signals.push("المستهدف حساب الأدمن نفسه");}
+  if(ev.deviceNew){score+=10;signals.push("جهاز أو حساب غير معتاد على هذا الجهاز");}
+  if(oddHour&&(kind==="failed_login"||kind==="suspended_login"||kind==="unauthorized_action")){
+    score+=10;signals.push("في وقت متأخر من الليل");}
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  const severity=score>=85?"critical":score>=65?"high":score>=40?"medium":"low";
+  const confidence=Math.max(55,Math.min(98,
+    65+Math.min(25,count*3)+(adminTarget?5:0)+(signals.length>1?3:0)));
+  const reason="صُنّف «"+meta.type+"» بخطورة "+SECURITY_SEVERITY[severity]
+    +" ("+score+"/100) لأن: "+(signals.join("، ")||"حدث أمني مسجل")+".";
+  const action=severity==="critical"
+    ?"تصرّف فوراً: أوقف الحساب المشبوه من إدارة المستخدمين وغيّر كلمة سر الأدمن إن كان المستهدف."
+    :severity==="high"
+    ?"راجع الحساب والجهاز الآن، وأوقف الحساب إن لم يكن النشاط من صاحب المكتبة."
+    :severity==="medium"
+    ?"راجع التفاصيل عند أول فرصة وتأكد أن النشاط معروف لديك."
+    :"لا إجراء عاجلاً؛ يبقى مسجلاً للمراجعة.";
+  return{kind,icon:meta.icon,type:meta.type,severity,
+    severityLabel:SECURITY_SEVERITY[severity],score,confidence,reason,action};}
+function securityAlertStats(alerts,now){
+  alerts=Array.isArray(alerts)?alerts:[];
+  const t=now?new Date(now).getTime():Date.now();
+  const dayStart=new Date(t);dayStart.setHours(0,0,0,0);
+  const unread=alerts.filter(a=>a.status==="unread");
+  return{total:alerts.length,unread:unread.length,
+    urgent:unread.filter(a=>a.severity==="critical"||a.severity==="high").length,
+    today:alerts.filter(a=>new Date(a.created_at).getTime()>=dayStart.getTime()).length,
+    resolved:alerts.filter(a=>a.status==="resolved").length};}
 function fmtDateTime(v){if(!v)return"—";const d=new Date(v);if(isNaN(d))return"—";
   try{return d.toLocaleString("ar-SD",{dateStyle:"medium",timeStyle:"short"});}
   catch(e){return d.toISOString().slice(0,16).replace("T"," ");}}
@@ -2335,7 +2442,7 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -2554,7 +2661,7 @@ function saveBook(){const title=$("bTitle").value.trim();if(!title){toast("⚠ �
   if(editBookId){Object.assign(DB.books.find(x=>x.id===editBookId),data);toast("✔ تم تعديل الكتاب");}
   else{DB.books.push(Object.assign({id:savedBookId},data));toast("✔ تمت إضافة الكتاب");}
   save();queueUpsert("library_books",bookToRow(DB.books.find(x=>x.id===savedBookId)));closeSheet("bookSheet");render();syncSoon();}
-function delBook(id){const b=DB.books.find(x=>x.id===id);if(!canPerform(PROFILE,"delete")){toast("⚠ الحذف للأدمن فقط");return;}if(confirm("حذف كتاب «"+b.title+"» نهائياً؟")){DB.books=DB.books.filter(x=>x.id!==id);save();queueDelete("library_books",id);render();toast("تم حذف الكتاب");syncSoon();}}
+function delBook(id){const b=DB.books.find(x=>x.id===id);if(!canPerform(PROFILE,"delete")){reportSecurityEvent("unauthorized_action",{detail:"حاول حساب بلا صلاحية حذف كتاب"});toast("⚠ الحذف للأدمن فقط");return;}if(confirm("حذف كتاب «"+b.title+"» نهائياً؟")){DB.books=DB.books.filter(x=>x.id!==id);save();queueDelete("library_books",id);render();toast("تم حذف الكتاب");reportSecurityEvent("data_delete",{count:noteEventCount("delete",60*60*1000),detail:"حُذف كتاب «"+b.title+"»"});syncSoon();}}
 function openProject(id){if(!canPerform(PROFILE,"add")){toast("⚠ الزائر للتصفح فقط");return;}editProjId=id||null;const p=DB.projects.find(x=>x.id===id);
   $("projFormTitle").textContent=p?"تعديل مشروع تخرج":"إضافة مشروع تخرج";
   $("pName").value=p?p.name:"";$("pStudents").value=p?p.students:"";$("pSupervisor").value=p?p.supervisor:"";
@@ -2588,7 +2695,7 @@ async function saveProject(){const name=$("pName").value.trim();if(!name){toast(
   else{DB.projects.push(Object.assign({id},data));toast("✔ تمت إضافة المشروع");}
   save();queueUpsert("library_projects",projToRow(DB.projects.find(x=>x.id===id)));
   closeSheet("projSheet");render();syncSoon();}
-function delProject(id){const p=DB.projects.find(x=>x.id===id);if(!canPerform(PROFILE,"delete")){toast("⚠ الحذف للأدمن فقط");return;}if(confirm("حذف مشروع «"+p.name+"» نهائياً؟\nسيُحذف PDF الكامل ونسخة اطلاع الزائر أيضاً عند المزامنة.")){queueProjectPdfDelete(p.pdfPath,p.pdfGuestPath);idbPdfDelete(id);DB.projects=DB.projects.filter(x=>x.id!==id);save();queueDelete("library_projects",id);render();toast("تم حذف المشروع");syncSoon();}}
+function delProject(id){const p=DB.projects.find(x=>x.id===id);if(!canPerform(PROFILE,"delete")){reportSecurityEvent("unauthorized_action",{detail:"حاول حساب بلا صلاحية حذف مشروع"});toast("⚠ الحذف للأدمن فقط");return;}if(confirm("حذف مشروع «"+p.name+"» نهائياً؟\nسيُحذف PDF الكامل ونسخة اطلاع الزائر أيضاً عند المزامنة.")){queueProjectPdfDelete(p.pdfPath,p.pdfGuestPath);idbPdfDelete(id);DB.projects=DB.projects.filter(x=>x.id!==id);save();queueDelete("library_projects",id);render();toast("تم حذف المشروع");reportSecurityEvent("data_delete",{count:noteEventCount("delete",60*60*1000),detail:"حُذف مشروع «"+p.name+"»"});syncSoon();}}
 
 /* ===== PDF مشروع التخرج: نسخة كاملة للإدارة واطلاع محدود للزائر ===== */
 let projPdfDraft=null,currentProjectPdf=null;
@@ -3178,7 +3285,7 @@ function saveProjectImport(){
 function saveFile(name,content,type){
   if(window.AndroidBridge&&AndroidBridge.saveTextFile){const r=AndroidBridge.saveTextFile(name,content);toast(r||"✔ تم حفظ الملف في التنزيلات");return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("✔ تم تنزيل الملف");}
-function exportBackup(){saveFile("نسخة-مكتبة-المنهل-"+new Date().toISOString().slice(0,10)+".json",makeBackup(DB),"application/json");}
+function exportBackup(){reportSecurityEvent("backup_export",{detail:"صُدّرت نسخة احتياطية كاملة من بيانات المكتبة"});saveFile("نسخة-مكتبة-المنهل-"+new Date().toISOString().slice(0,10)+".json",makeBackup(DB),"application/json");}
 function exportCSV(k){if(k==="books")saveFile("سجل-الكتب.csv",booksCSV(DB.books,DB.library.name),"text/csv;charset=utf-8");
   else saveFile("سجل-المشاريع.csv",projectsCSV(DB.projects,DB.library.name),"text/csv;charset=utf-8");}
 $("wordFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";handleWordFile(f);});
@@ -3186,9 +3293,9 @@ $("projImportFile").addEventListener("change",e=>{const f=e.target.files[0];e.ta
 $("projPdfFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";handleProjectPdf(f);});
 $("projPdfSheet").addEventListener("contextmenu",e=>{if(!canPerform(PROFILE,"projectFull"))e.preventDefault();});
 $("importFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  if(!canPerform(PROFILE,"restore")){toast("⚠ استعادة النسخة للأدمن فقط");e.target.value="";return;}f.text().then(t=>{let data;try{data=parseBackup(t);}catch(err){toast("⚠ هذا الملف ليس نسخة احتياطية صالحة");return;}
+  if(!canPerform(PROFILE,"restore")){reportSecurityEvent("unauthorized_action",{detail:"حاول حساب بلا صلاحية استعادة نسخة احتياطية"});toast("⚠ استعادة النسخة للأدمن فقط");e.target.value="";return;}f.text().then(t=>{let data;try{data=parseBackup(t);}catch(err){toast("⚠ هذا الملف ليس نسخة احتياطية صالحة");return;}
     if(!confirm("استعادة النسخة؟\nفيها "+data.books.length+" كتاب و"+data.projects.length+" مشروع.\nستحل محل البيانات الحالية ("+DB.books.length+" كتاب و"+DB.projects.length+" مشروع)."))return;
-    DB=data;save();DB.books.forEach(b=>queueUpsert("library_books",bookToRow(b)));DB.projects.forEach(p=>queueUpsert("library_projects",projToRow(p)));pushSettings();render();syncSoon();toast("✔ تمت استعادة النسخة وستُزامن للخادم");});});
+    DB=data;save();DB.books.forEach(b=>queueUpsert("library_books",bookToRow(b)));DB.projects.forEach(p=>queueUpsert("library_projects",projToRow(p)));pushSettings();render();syncSoon();toast("✔ تمت استعادة النسخة وستُزامن للخادم");reportSecurityEvent("backup_restore",{detail:"استُعيدت نسخة احتياطية ("+data.books.length+" كتاب و"+data.projects.length+" مشروع) حلت محل البيانات الحالية"});});});
 function saveSettings(){if(!canPerform(PROFILE,"settings")){toast("⚠ بيانات المكتبة للأدمن فقط");return;}DB.library.name=$("setLibName").value.trim()||"مكتبة أكاديمية المنهل";save();render();pushSettings();toast("✔ تم حفظ بيانات المكتبة");}
 function removeLogo(){if(!canPerform(PROFILE,"settings")){toast("⚠ الشعار للأدمن فقط");return;}if(confirm("إزالة شعار المكتبة؟")){DB.library.logo="";save();render();pushSettings();toast("تمت إزالة الشعار");}}
 $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -3755,6 +3862,9 @@ async function doForgot(){const email=$("authEmail").value.trim().toLowerCase();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("authMsg").textContent="اكتب إيميلك الصحيح أولاً، ثم اضغط «نسيت كلمة السر».";return;}
   rememberEmail();$("authMsg").textContent="جارٍ إرسال رابط إعادة التعيين…";
   try{await api("/auth/v1/recover?redirect_to="+encodeURIComponent(RESET_REDIRECT),{method:"POST",body:JSON.stringify({email})});
+    reportSecurityEvent("password_reset",{email,
+      count:noteEventCount("reset:"+email,60*60*1000),
+      detail:"طُلب رابط إعادة تعيين كلمة السر لحساب "+email});
     $("authMsg").textContent="✔ إذا كان هذا الإيميل مسجلاً، ستصلك رسالة فيها رابط إعادة تعيين كلمة السر. افتح الرابط واكتب كلمة سر جديدة. راجع البريد المزعج أيضاً.";}
   catch(e){$("authMsg").textContent="تعذر إرسال الرابط: "+e.message+" — تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";}}
 let RECOVERY_TOKEN=null;
@@ -3781,6 +3891,9 @@ async function doRegister(){rememberEmail();const email=$("authEmail").value.tri
   if(!email||password.length<6){$("authMsg").textContent="اكتب الإيميل وكلمة سر من 6 أحرف فأكثر.";return;}
   $("authMsg").textContent="جارٍ إنشاء الحساب…";
   try{const d=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password})});
+    reportSecurityEvent("new_registration",{email,
+      count:noteEventCount("registration",60*60*1000),
+      detail:"سجّل حساب جديد "+email+" وهو في الانتظار حتى موافقة الأدمن"});
     if(d&&d.access_token){setSession(d);await refreshProfile(true);}
     else $("authMsg").textContent="تم إنشاء الحساب. إذا وصلتك رسالة تأكيد في الإيميل فأكّدها، ثم سجّل الدخول.";}
   catch(e){$("authMsg").textContent="تعذر إنشاء الحساب: "+e.message;}}
@@ -3788,8 +3901,12 @@ async function doLogin(){rememberEmail();const email=$("authEmail").value.trim()
   if(!email||!password){$("authMsg").textContent="اكتب الإيميل وكلمة السر.";return;}
   $("authMsg").textContent="جارٍ تسجيل الدخول…";
   try{const d=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
-    setSession(d);await refreshProfile(true);}
-  catch(e){$("authMsg").textContent="تعذر الدخول: "+e.message;}}
+    clearLoginFailures(email);setSession(d);await refreshProfile(true);}
+  catch(e){const fails=noteLoginFailure(email);
+    if(fails>=(email===ADMIN_EMAIL?2:3))
+      reportSecurityEvent("failed_login",{email,count:fails,
+        detail:"فشل تسجيل الدخول "+fails+" مرات خلال 10 دقائق على حساب "+email});
+    $("authMsg").textContent="تعذر الدخول: "+e.message;}}
 function persistSession(){
   if(!SESSION)return false;
   const raw=JSON.stringify(SESSION);let saved=false;
@@ -3838,6 +3955,8 @@ async function refreshSessionNow(force){
     }catch(e){
       if(isDefinitiveAuthError(e.status,e.message)){
         /* الجلسة أُلغيت فعلاً من الخادم (تغيير كلمة سر/إيقاف) — عندها فقط نطلب الدخول */
+        reportSecurityEvent("session_revoked",{email:PROFILE&&PROFILE.email,
+          detail:"ألغى الخادم جلسة الدخول (تغيير كلمة سر أو إيقاف حساب غالباً)"});
         SESSION=null;localStorage.removeItem("libinv_session");nativeStateRemove("libinv_session");
         if(!PROFILE||PROFILE.status!=="approved")showAuth(CONFIG.url?"form":"setup");
         else toast("⚠ انتهت الجلسة من الخادم — سجّل الدخول من جديد عند توفر الاتصال");
@@ -3880,8 +3999,18 @@ async function refreshProfile(announce){
   try{const rows=await api("/rest/v1/library_profiles?select=*&id=eq."+SESSION.user.id);
     if(!rows.length){$("pendingMsg").textContent="حسابك أُنشئ ولم يظهر ملفه بعد. انتظر قليلاً ثم اضغط فحص الموافقة.";showAuth("pending");return;}
     PROFILE=rows[0];localStorage.setItem("libinv_profile",JSON.stringify(PROFILE));nativeStatePut("libinv_profile",JSON.stringify(PROFILE));
-    if(PROFILE.status==="approved"){hideAuth();render();recordLoginOnce();await syncNow();if(canPerform(PROFILE,"users"))loadUsers();}
-    else{$("pendingMsg").textContent=PROFILE.status==="suspended"?"حسابك موقوف من الأدمن. تواصل مع الأدمن لإعادة تفعيله.":"حسابك في الانتظار ولا يمكنك استخدام التطبيق إلا بعد موافقة الأدمن. اطلب منه الموافقة من قسم «إدارة المستخدمين»، ثم اضغط فحص الموافقة.";
+    if(PROFILE.status==="approved"){hideAuth();render();recordLoginOnce();
+      try{const lastAcct=localStorage.getItem("libinv_last_account_email");
+        if(lastAcct&&lastAcct!==PROFILE.email)
+          reportSecurityEvent("new_account_device",{email:PROFILE.email,deviceNew:true,
+            detail:"دخل حساب "+PROFILE.email+" على جهاز كان يستعمله حساب "+lastAcct});
+        localStorage.setItem("libinv_last_account_email",PROFILE.email);}catch(e){}
+      await syncNow();if(canPerform(PROFILE,"users"))loadUsers();}
+    else{reportSecurityEvent(PROFILE.status==="suspended"?"suspended_login":"pending_login",
+        {email:PROFILE.email,detail:PROFILE.status==="suspended"
+          ?"حساب موقوف حاول استخدام التطبيق: "+PROFILE.email
+          :"حساب في الانتظار حاول استخدام التطبيق قبل موافقة الأدمن: "+PROFILE.email});
+      $("pendingMsg").textContent=PROFILE.status==="suspended"?"حسابك موقوف من الأدمن. تواصل مع الأدمن لإعادة تفعيله.":"حسابك في الانتظار ولا يمكنك استخدام التطبيق إلا بعد موافقة الأدمن. اطلب منه الموافقة من قسم «إدارة المستخدمين»، ثم اضغط فحص الموافقة.";
       showAuth("pending");if(announce)toast(PROFILE.status==="suspended"?"الحساب موقوف":"⏳ ما زال الحساب في الانتظار");}}
   catch(e){if(PROFILE&&PROFILE.status==="approved"){hideAuth();render();toast("📴 تعذر الاتصال — تعمل بالبيانات المحفوظة");}
     else if(SESSION){$("pendingMsg").textContent="✔ جلسة الدخول محفوظة في هذا الجهاز. تعذر فحص الحساب الآن: "+e.message+" — اضغط فحص الموافقة عند عودة الاتصال دون إعادة كتابة كلمة السر.";showAuth("pending");}
@@ -4016,6 +4145,7 @@ async function syncNow(manual){
   syncing=false;renderSync();renderAccount();}
 /* إدارة المستخدمين */
 async function loadUsers(){if(!canPerform(PROFILE,"users")||DEMO)return;
+  loadSecurityAlerts();
   try{const users=await api("/rest/v1/library_profiles?select=*&order=created_at.asc");
     let events=[],statsReady=true;
     try{events=await api("/rest/v1/library_login_events?select=user_id,created_at&order=created_at.desc&limit=5000");}
@@ -4047,8 +4177,150 @@ async function setUserAccess(id,role,status){
   const label=status==="suspended"?"إيقاف هذا الحساب؟":role==="admin"?"جعله أدمن بكل الصلاحيات؟":role==="guest"?"جعله زائراً للتصفح والتحميل فقط؟":"جعله مساعداً يضيف ويعدّل؟";
   if(!confirm(label))return;
   try{await api("/rest/v1/library_profiles?id=eq."+id,{method:"PATCH",body:JSON.stringify({role,status})});
-    toast(status==="suspended"?"⛔ تم إيقاف الحساب":"✔ تم تعيين الصلاحية: "+roleLabel(role));loadUsers();}
+    toast(status==="suspended"?"⛔ تم إيقاف الحساب":"✔ تم تعيين الصلاحية: "+roleLabel(role));
+    reportSecurityEvent(status==="suspended"?"account_suspended":role==="admin"?"role_change":"account_approved",
+      {toAdmin:role==="admin",detail:"الأدمن "+(status==="suspended"?"أوقف حساباً":role==="admin"?"منح صلاحية أدمن كاملة لحساب":"اعتمد حساباً بصلاحية "+roleLabel(role))+" (معرّف الحساب "+id+")"});
+    loadUsers();}
   catch(e){toast("⚠ "+e.message);}}
+
+/* ===== تنبيهات الأمان: تسجيل وتصنيف وعرض للأدمن فقط =====
+   الحدث يُصنَّف على الجهاز فوراً، يُحفظ محلياً، ويُرسل للخادم
+   (library_security_alerts) ليصل الأدمن على أي جهاز. دون SQL الجديد
+   تبقى التنبيهات محلية على الجهاز وتظهر للأدمن فيه. */
+let SEC_ALERTS=(()=>{try{const a=JSON.parse(localStorage.getItem("libinv_security_alerts"));return Array.isArray(a)?a:[];}catch(e){return[];}})();
+let SEC_SERVER_OK=null,secFilter="all",secBannerDismissed=false;
+function secDeviceLabel(){
+  const ua=navigator.userAgent||"";
+  if(window.AndroidBridge)return"أندرويد";
+  if(/Windows/.test(ua))return"كمبيوتر ويندوز";
+  if(/Android/.test(ua))return"متصفح أندرويد";
+  if(/iPhone|iPad/.test(ua))return"آيفون/آيباد";
+  return"متصفح";}
+function saveSecAlerts(){
+  SEC_ALERTS=SEC_ALERTS.slice(0,200);
+  try{localStorage.setItem("libinv_security_alerts",JSON.stringify(SEC_ALERTS));}catch(e){}}
+function noteEventCount(key,windowMs){
+  let store={};try{store=JSON.parse(localStorage.getItem("libinv_event_counts"))||{};}catch(e){}
+  const now=Date.now();
+  store[key]=(Array.isArray(store[key])?store[key]:[]).filter(t=>now-t<windowMs);
+  store[key].push(now);
+  try{localStorage.setItem("libinv_event_counts",JSON.stringify(store));}catch(e){}
+  return store[key].length;}
+function noteLoginFailure(email){
+  let store={};try{store=JSON.parse(localStorage.getItem("libinv_login_fails"))||{};}catch(e){}
+  const now=Date.now();
+  store[email]=(Array.isArray(store[email])?store[email]:[]).filter(t=>now-t<10*60*1000);
+  store[email].push(now);
+  try{localStorage.setItem("libinv_login_fails",JSON.stringify(store));}catch(e){}
+  return store[email].length;}
+function clearLoginFailures(email){
+  try{const store=JSON.parse(localStorage.getItem("libinv_login_fails"))||{};
+    delete store[email];localStorage.setItem("libinv_login_fails",JSON.stringify(store));}catch(e){}}
+function reportSecurityEvent(kind,meta){
+  if(typeof DEMO!=="undefined"&&DEMO)return null;
+  meta=meta||{};
+  const email=String(meta.email||(PROFILE&&PROFILE.email)||"").trim().toLowerCase();
+  const count=Math.max(1,+meta.count||1);
+  const now=Date.now();
+  const existing=SEC_ALERTS.find(a=>a.kind===kind&&(a.email||"")===email
+    &&a.status!=="resolved"&&now-new Date(a.updated_at||a.created_at).getTime()<10*60*1000);
+  let alert;
+  if(existing){
+    existing.count=Math.max(existing.count||1,count);
+    Object.assign(existing,classifySecurityAlert({kind,email,count:existing.count,
+      toAdmin:meta.toAdmin,deviceNew:meta.deviceNew}));
+    if(meta.detail)existing.detail=meta.detail;
+    existing.updated_at=new Date(now).toISOString();
+    existing.pending=true;alert=existing;
+  }else{
+    alert=Object.assign(
+      {id:"local-"+now+"-"+Math.random().toString(36).slice(2,8),
+       email,detail:String(meta.detail||"").slice(0,300),count,
+       status:"unread",device:secDeviceLabel(),pending:true,
+       created_at:new Date(now).toISOString(),updated_at:new Date(now).toISOString()},
+      classifySecurityAlert({kind,email,count,toAdmin:meta.toAdmin,deviceNew:meta.deviceNew}));
+    SEC_ALERTS.unshift(alert);}
+  saveSecAlerts();renderSecurityAlerts();pushSecurityAlert(alert);
+  return alert;}
+async function pushSecurityAlert(alert){
+  if(!alert||!CONFIG.url||!CONFIG.key)return false;
+  try{
+    await api("/rest/v1/rpc/library_report_security_alert",{method:"POST",
+      body:JSON.stringify({p_kind:alert.kind,p_type:alert.type,
+        p_severity:alert.severity,p_score:alert.score,p_confidence:alert.confidence,
+        p_email:alert.email||"",p_detail:alert.detail||"",p_reason:alert.reason||"",
+        p_action:alert.action||"",p_count:alert.count||1,p_device:alert.device||""})});
+    alert.pending=false;SEC_SERVER_OK=true;saveSecAlerts();return true;
+  }catch(e){alert.pending=true;saveSecAlerts();return false;}}
+async function flushPendingSecurityAlerts(){
+  for(const a of SEC_ALERTS.filter(x=>x.pending))await pushSecurityAlert(a);}
+async function loadSecurityAlerts(){
+  if(!canPerform(PROFILE,"users")||DEMO)return;
+  await flushPendingSecurityAlerts();
+  try{
+    const rows=await api("/rest/v1/library_security_alerts?select=*&order=created_at.desc&limit=200");
+    if(!Array.isArray(rows))throw new Error("رد خادم غير صالح");
+    SEC_SERVER_OK=true;
+    const localPending=SEC_ALERTS.filter(a=>a.pending);
+    SEC_ALERTS=rows.concat(localPending);
+    saveSecAlerts();
+  }catch(e){SEC_SERVER_OK=false;}
+  renderSecurityAlerts();showSecurityBannerIfNeeded();}
+function renderSecurityAlerts(){
+  const list=$("secAlertsList");if(!list)return;
+  const st=securityAlertStats(SEC_ALERTS);
+  const tile=(icon,val,label)=>'<div class="stat"><b>'+val+'</b><span><span class="ic">'+icon+'</span> '+label+'</span></div>';
+  $("secStats").innerHTML=tile("🔔",st.unread,"غير مقروءة")+tile("🚨",st.urgent,"حرجة/عالية")
+    +tile("📅",st.today,"اليوم")+tile("✔",st.resolved,"محلولة");
+  $("secMsg").textContent=SEC_SERVER_OK===false
+    ?"⚠ تنبيهات الأمان على الخادم تحتاج تشغيل ملف supabase_security_alerts.sql مرة واحدة في Supabase؛ حتى ذلك الحين تظهر هنا تنبيهات هذا الجهاز فقط."
+    :"التصنيف بذكاء على الجهاز: النوع والخطورة والثقة والسبب والإجراء المقترح. التنبيهات تصل للأدمن فقط.";
+  const rows=SEC_ALERTS.filter(a=>secFilter==="all"?true
+    :secFilter==="unread"?a.status==="unread"
+    :secFilter==="resolved"?a.status==="resolved"
+    :(a.severity==="critical"||a.severity==="high")&&a.status!=="resolved");
+  list.innerHTML=rows.length?rows.map(a=>{
+    const icon=(SECURITY_KINDS[a.kind]||{}).icon||"🚨";
+    return '<div class="alertrow '+(a.status==="unread"?"unread":a.status==="resolved"?"resolved":"")+'">'
+      +'<div><b>'+icon+" "+esc(a.type||a.kind)+'</b> '
+      +'<span class="sev sev-'+esc(a.severity||"low")+'">'+esc(SECURITY_SEVERITY[a.severity]||a.severity||"")+" "+(+a.score||0)+'/100</span> '
+      +'<span class="hint">ثقة التصنيف '+ (+a.confidence||0) +'%'
+      +((+a.count||1)>1?" — تكرر "+a.count+" مرات":"")
+      +(a.status==="unread"?" — 🔔 غير مقروء":a.status==="resolved"?" — ✔ محلول":" — مقروء")+'</span></div>'
+      +(a.email?'<div class="hint">الحساب: <b dir=ltr>'+esc(a.email)+'</b>'
+        +(a.device?" — الجهاز: "+esc(a.device):"")+'</div>':"")
+      +(a.detail?'<div>'+esc(a.detail)+'</div>':"")
+      +'<div class="hint">🧠 '+esc(a.reason||"")+'</div>'
+      +'<div class="hint">الإجراء المقترح: '+esc(a.action||"")+'</div>'
+      +'<div class="hint">'+fmtDateTime(a.created_at)+(a.pending?" — ⏳ بانتظار الإرسال للخادم":"")+'</div>'
+      +(a.status!=="resolved"?'<div class="row" style="margin-top:7px">'
+        +(a.status==="unread"?'<button class="btn ghost sm" onclick="setSecurityAlertStatus(\''+esc(a.id)+'\',\'read\')">تعليم كمقروء</button>':"")
+        +'<button class="btn sm" onclick="setSecurityAlertStatus(\''+esc(a.id)+'\',\'resolved\')">✔ حلّ التنبيه</button></div>':"")
+      +'</div>';}).join("")
+    :'<div class="empty">🔔 لا تنبيهات أمان هنا. أي حدث مشبوه سيُصنَّف ويظهر للأدمن في هذا القسم.</div>';}
+async function setSecurityAlertStatus(id,status){
+  const a=SEC_ALERTS.find(x=>x.id===id);if(!a)return;
+  a.status=status;saveSecAlerts();renderSecurityAlerts();
+  if(id.indexOf("local-")!==0&&CONFIG.url){
+    try{await api("/rest/v1/library_security_alerts?id=eq."+encodeURIComponent(id),
+      {method:"PATCH",body:JSON.stringify({status})});}
+    catch(e){toast("⚠ تعذر تحديث التنبيه على الخادم: "+e.message);}}}
+function showSecurityBannerIfNeeded(){
+  if(secBannerDismissed||!canPerform(PROFILE,"users"))return;
+  const st=securityAlertStats(SEC_ALERTS);
+  if(!st.urgent)return;
+  const b=$("securityBanner");if(!b)return;
+  $("securityBannerMsg").textContent="عندك "+st.urgent+" تنبيه أمان حرج/عالي غير مقروء، و"+st.unread+" تنبيه غير مقروء بالمجموع. افتح تنبيهات الأمان لمراجعة النوع والخطورة والإجراء المقترح.";
+  b.classList.add("on");}
+function dismissSecurityBanner(){
+  secBannerDismissed=true;
+  const b=$("securityBanner");if(b)b.classList.remove("on");}
+function openSecurityAlerts(){
+  dismissSecurityBanner();go("settings");
+  loadSecurityAlerts();
+  setTimeout(()=>{const el=$("secAlertsList");
+    if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},250);}
+window.addEventListener("online",()=>{flushPendingSecurityAlerts();});
 /* تحديث الواجهة داخل التطبيق — من GitHub Pages المجاني:
    فحص تلقائي عند فتح التطبيق وعند عودة الإنترنت لملف update.json،
    وإشعار «هناك تحديث» مع زر ينزّل index.html بنسبة مئوية دون APK.
@@ -4114,6 +4386,8 @@ async function autoCheckUpdate(){
     if(!autoCheckUpdate.retried){autoCheckUpdate.retried=true;setTimeout(autoCheckUpdate,8000);}}
   finally{updateCheckBusy=false;}}
 window.__libApkUpdateProgress=function(pct,text,done,error){
+  if(done&&error&&/بصمة|توقيع|غير صالح|لا يطابق/.test(String(text||"")))
+    reportSecurityEvent("update_tamper",{detail:"رفض التطبيق ملف تحديث أندرويد: "+String(text).slice(0,200)});
   setUpdateProgress(pct,text);
   const btn=$("updateNowBtn");
   if(done){updateBusy=false;
