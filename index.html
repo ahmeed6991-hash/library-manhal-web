@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<title>مكتبة أكاديمية المنهل | تطبيق جرد الكتب ومشاريع التخرج</title>
+<title>دليل مكتبات الجامعات السودانية — مكتبة أكاديمية المنهل | تطبيق جرد الكتب ومشاريع التخرج</title>
 <meta name="description" content="تطبيق مكتبة أكاديمية المنهل الرسمي لجرد الكتب ومشاريع التخرج: بحث وتصنيف ديوي وترتيب بالأعوام والأقسام، نسخة تجريبية للجميع للاطلاع فقط، ويعمل على الأندرويد والكمبيوتر والمتصفح.">
 <meta name="keywords" content="مكتبة أكاديمية المنهل, مكتبة المنهل, تطبيق المكتبة, جرد الكتب, مشاريع التخرج, تصنيف ديوي, Manhal Academy Library">
 <meta name="robots" content="index, follow">
@@ -287,7 +287,7 @@ body{min-height:100vh}
     <div class="logo" id="logoBox">📚</div>
     <div>
       <h1 id="libName">مكتبة أكاديمية المنهل</h1>
-      <p>جرد الكتب ومشاريع التخرج</p><div class="syncbar" id="syncBar"></div>
+      <p>دليل مكتبات الجامعات السودانية — جرد الكتب ومشاريع التخرج</p><div class="syncbar" id="syncBar"></div>
     </div>
   </div>
 </header>
@@ -322,9 +322,9 @@ body{min-height:100vh}
     <p class="hint">أدرج أي ملف Word ‏(.docx) فيه بيانات كتب بأي تنسيق: جدول أو قائمة أو فقرات بعناوين مثل «العنوان: … المؤلف: …». يستخرج التطبيق العنوان والمؤلف والتخصص وديوي ورقم الكتاب والسنة قدر الإمكان، ثم يعرض معاينة للمراجعة والتصحيح قبل الحفظ، ويمنع تكرار رقم الكتاب وISBN والعنوان مع المؤلف.</p>
     <div class="row" style="margin-top:10px">
       <button class="btn gold" onclick="downloadWordTemplate()">⬇ تنزيل ملف Word نموذجي جاهز</button>
-      <button class="btn" onclick="document.getElementById('wordFile').click()">⬆ إدراج ملف Word وإضافة الكتب</button>
+      <button class="btn" onclick="document.getElementById('wordFile').click()">⬆ إدراج Word / Excel وإضافة الكتب</button>
     </div>
-    <input type="file" id="wordFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+    <input type="file" id="wordFile" accept=".docx,.xlsx,.csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
   </div>
   <input id="bookSearch" type="search" placeholder="🔍 ابحث بعنوان الكتاب أو المؤلف أو رقم الكتاب…">
   <div class="hint" style="margin-top:10px">تبويبات ديوي — اختر رقم التصنيف والقسم لعرض كتبه في جدول:</div><div class="tabBar"><div class="specTabs" id="bookDeweyChips"></div></div>
@@ -388,6 +388,53 @@ body{min-height:100vh}
       <button class="btn gold" onclick="exportRecordPdf()">📕 تصدير السجل PDF</button>
       <button class="btn ghost" onclick="window.print()">🖨 طباعة</button>
     </div>
+  </div>
+</section>
+
+<!-- دليل مكتبات الجامعات السودانية -->
+<section class="view" id="v-directory">
+  <div class="card">
+    <h2>🏛️ دليل مكتبات الجامعات السودانية</h2>
+    <p class="hint">كل مكتبة جامعية بحسابها وبياناتها المعزولة وشعار جامعتها. ابحث بالجامعة أو المدينة أو اسم كتاب أو مشروع. مكتبة أكاديمية المنهل هي أول مكتبة في الدليل.</p>
+    <input id="dirSearch" type="search" placeholder="🔍 جامعة / مدينة / كتاب / مشروع…" oninput="renderDirectory()">
+    <div class="hint" id="dirMsg" style="margin-top:8px"></div>
+    <div id="dirList" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="dirRegisterCard">
+    <h2>📝 تسجيل مكتبة جامعية جديدة</h2>
+    <p class="hint">سجّل أولاً بإيميل المكتبة الرسمي (إنشاء حساب)، ثم املأ بيانات المكتبة واختر الباقة. تجربة مجانية <b>14 يوماً</b> من التسجيل، والدفع عبر بنكك بعد التسجيل.</p>
+    <label>اسم المكتبة</label><input id="dirLibName" placeholder="مكتبة جامعة …">
+    <label>الجامعة</label><input id="dirUni" placeholder="جامعة …">
+    <label>المدينة</label><input id="dirCity" placeholder="الخرطوم / أم درمان / بحري…">
+    <label>إيميل المكتبة</label><input id="dirEmail" type="email" dir="ltr" placeholder="library@university.edu.sd">
+    <label>نبذة عن المكتبة</label><input id="dirAbout" placeholder="نبذة قصيرة">
+    <label>الموقع</label><input id="dirLocation" placeholder="العنوان / رابط الموقع">
+    <label>شعار الجامعة (أيقونة الدليل)</label><input id="dirUniLogo" type="file" accept="image/*">
+    <label>شعار المكتبة (داخل المكتبة)</label><input id="dirLibLogo" type="file" accept="image/*">
+    <label>الباقة</label>
+    <select id="dirPlan">
+      <option value="monthly">شهري — 10,000 جنيه سوداني</option>
+      <option value="half">نصف سنوي — 50,000 جنيه سوداني</option>
+      <option value="yearly">سنوي — 100,000 جنيه سوداني</option>
+    </select>
+    <div class="warn" style="margin-top:10px">💳 الدفع عبر <b>بنكك</b> في حساب <b dir="ltr">561544</b> باسم <b>أحمد محمد ميرغني محمد</b>. بعد التحويل أرفق إشعار الدفع هنا أو أرسله واتساب، وانتظر مراجعة صاحب المشروع وتفعيل الاشتراك.</div>
+    <label>إشعار دفع بنكك (صورة)</label><input id="dirReceipt" type="file" accept="image/*">
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="registerDirectoryLibrary()">📝 تسجيل المكتبة وبدء التجربة</button>
+      <button class="btn gold" onclick="submitPaymentRequest()">💳 إرسال طلب الدفع بالإشعار</button>
+    </div>
+    <div class="hint" id="dirRegMsg" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="dirMyCard">
+    <h2>📚 مكتبتي واشتراكي</h2>
+    <div class="hint" id="dirMyInfo"></div>
+    <p class="hint">رفع الكتب والمشاريع: من قسمي «الكتب» و«المشاريع» أدرج ملف Word أو Excel ‏(.xlsx/.csv) أو JSON — معاينة ومنع تكرار قبل الحفظ. صلاحيات داخل مكتبتك: أمين (كامل) / مساعد (إضافة وتعديل) / زائر (اطلاع فقط)، وتُدار من إدارة المستخدمين بعد تفعيل الخادم.</p>
+  </div>
+  <div class="card" id="ownerCard" style="display:none">
+    <h2>👑 لوحة صاحب المشروع</h2>
+    <div class="stats" id="ownerStats"></div>
+    <h3 class="grp">طلبات التسجيل والدفع بانتظار المراجعة</h3>
+    <div id="ownerRequests"></div>
   </div>
 </section>
 
@@ -494,6 +541,7 @@ body{min-height:100vh}
   <button data-v="books" onclick="go('books')"><span class="ic">📖</span>الكتب</button>
   <button data-v="pdf" onclick="go('pdf')"><span class="ic">📕</span>كتب PDF</button>
   <button data-v="projects" onclick="go('projects')"><span class="ic">🎓</span>المشاريع</button>
+  <button data-v="directory" onclick="go('directory')"><span class="ic">🏛️</span>الدليل</button>
   <button data-v="records" onclick="go('records')"><span class="ic">📋</span>السجلات</button>
   <button data-v="settings" onclick="go('settings')"><span class="ic">⚙️</span>الإعدادات</button>
 </nav>
@@ -519,6 +567,7 @@ body{min-height:100vh}
       <button class="btn gold" onclick="doRegister()">إنشاء حساب</button>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn gold" onclick="enterTrial()">👀 دخول تجريبي للجميع — اطلاع فقط دون حساب</button></div>
+    <div class="warn" style="margin-top:10px">🏛️ <b>دليل مكتبات الجامعات السودانية:</b> سجّل بإيميل مكتبة جامعتك ثم أنشئ حساب مكتبتك من قسم «الدليل» — تجربة مجانية 14 يوماً، وباقات 10,000 شهرياً / 50,000 نصف سنوي / 100,000 سنوياً عبر بنكك.</div>
     <div class="row" style="margin-top:10px"><button class="btn gold" onclick="shareApp()">📤 مشاركة التطبيق</button></div>
     <div class="hint" id="shareFallbackLogin" style="display:none;margin-top:8px;word-break:break-all"></div>
     <div class="row" style="margin-top:10px"><a class="btn ghost" style="text-align:center;text-decoration:none" href="https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk">⬇ تحميل/تثبيت أندرويد (النسخة الأصلية)</a></div>
@@ -2191,7 +2240,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=34;
+const LIB_UI_VERSION=35;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 /* مشاركة التطبيق نفسه (نفس النسخة الأصلية): روابط رسمية ثابتة فقط،
    دون أي بيانات حساب أو جلسة أو بيانات مكتبة. */
@@ -2612,7 +2661,77 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,APP_SHARE_URL,APP_ANDROID_URL,appSharePayload,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,specGroupKey,groupSpecs,projectSpecGroups,specDisplayMap,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+
+/* ===== دليل مكتبات الجامعات السودانية ===== */
+const OWNER_EMAIL="ahmeed6991@gmail.com";
+const DIRECTORY_PLANS={monthly:{label:"شهري",price:10000,days:30},half:{label:"نصف سنوي",price:50000,days:182},yearly:{label:"سنوي",price:100000,days:365}};
+const DIRECTORY_TRIAL_DAYS=14;
+const BANKAK_ACCOUNT="561544",BANKAK_NAME="أحمد محمد ميرغني محمد";
+function isProjectOwner(profile){return !!profile&&String(profile.email||"").toLowerCase()===OWNER_EMAIL;}
+function directoryPlan(key){return DIRECTORY_PLANS[key]||DIRECTORY_PLANS.monthly;}
+function subscriptionEnd(planKey,fromISO){const d=new Date(fromISO||Date.now());d.setDate(d.getDate()+directoryPlan(planKey).days);return d.toISOString();}
+function trialEnd(fromISO){const d=new Date(fromISO||Date.now());d.setDate(d.getDate()+DIRECTORY_TRIAL_DAYS);return d.toISOString();}
+function libraryAccessState(lib,now){
+  if(!lib)return"none";const t=now?new Date(now).getTime():Date.now();
+  const sub=lib.subscriptionUntil?new Date(lib.subscriptionUntil).getTime():0;
+  const trial=lib.trialUntil?new Date(lib.trialUntil).getTime():0;
+  if(sub>t)return (sub-t<=7*864e5)?"expiring":"active";
+  if(trial>t)return (trial-t<=3*864e5)?"trial-expiring":"trial";
+  return"expired";}
+function libraryCanWrite(lib,now){return ["active","expiring","trial","trial-expiring"].includes(libraryAccessState(lib,now));}
+function approvePayment(lib,planKey,nowISO){
+  const base=lib&&lib.subscriptionUntil&&new Date(lib.subscriptionUntil)>new Date(nowISO||Date.now())?lib.subscriptionUntil:(nowISO||new Date().toISOString());
+  return Object.assign({},lib,{plan:planKey,status:"active",subscriptionUntil:subscriptionEnd(planKey,base)});}
+function directorySearch(libs,q){
+  const needle=norm(q||"");if(!needle)return (libs||[]).slice();
+  return (libs||[]).filter(l=>norm([l.name,l.university,l.city,l.about].join(" ")).includes(needle)
+    ||(l.bookTitles||[]).some(t=>norm(t).includes(needle))
+    ||(l.projectTitles||[]).some(t=>norm(t).includes(needle)));}
+function ownerStats(libs,requests,now){
+  libs=libs||[];requests=requests||[];
+  return{subscribers:libs.filter(l=>["active","expiring"].includes(libraryAccessState(l,now))).length,
+    trial:libs.filter(l=>["trial","trial-expiring"].includes(libraryAccessState(l,now))).length,
+    expiringSoon:libs.filter(l=>["expiring","trial-expiring"].includes(libraryAccessState(l,now))).length,
+    paidTotal:requests.filter(r=>r.status==="approved").reduce((a,r)=>a+(+r.amount||0),0),
+    pending:requests.filter(r=>r.status==="pending").length};}
+function parseCsvRows(text){
+  const rows=[];let row=[],cell="",q=false;const src=String(text||"").replace(/^\uFEFF/,"");
+  for(let i=0;i<src.length;i++){const c=src[i];
+    if(q){if(c==='"'){if(src[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"')q=true;
+    else if(c===","||c===";"||c==="\t"){row.push(cell.trim());cell="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&src[i+1]==="\n")i++;row.push(cell.trim());cell="";if(row.some(x=>x))rows.push(row);row=[];}
+    else cell+=c;}
+  row.push(cell.trim());if(row.some(x=>x))rows.push(row);return rows;}
+function rowsToBooks(rows){
+  if(!rows||rows.length<2)return[];const head=rows[0].map(h=>norm(h));
+  const idx=names=>head.findIndex(h=>names.some(n=>h.includes(norm(n))));
+  const ti=idx(["العنوان","اسم الكتاب","title"]),ai=idx(["المؤلف","author"]),si=idx(["التخصص","spec"]),yi=idx(["السنة","year"]),ci=idx(["النسخ","copies"]),ni=idx(["رقم الكتاب","book no"]);
+  return rows.slice(1).filter(r=>ti>=0&&r[ti]).map(r=>({title:r[ti],author:ai>=0?r[ai]:"",spec:si>=0?r[si]:"",year:yi>=0?r[yi]:"",copies:ci>=0?(parseInt(r[ci])||1):1,bookNo:ni>=0?r[ni]:""}));}
+
+
+async function readXlsxRows(arrayBuffer){
+  const bytes=new Uint8Array(arrayBuffer);const entries=zipEntries(bytes);const dec=new TextDecoder();
+  const shared=[];
+  if(entries["xl/sharedStrings.xml"]){
+    const xml=dec.decode(await zipEntryBytes(bytes,entries["xl/sharedStrings.xml"]));
+    for(const si of xml.match(/<si>[\s\S]*?<\/si>/g)||[])
+      shared.push([...si.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(m=>m[1]).join("").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"));}
+  const sheetName=Object.keys(entries).find(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  if(!sheetName)throw new Error("ملف Excel بلا ورقة بيانات");
+  const xml=dec.decode(await zipEntryBytes(bytes,entries[sheetName]));
+  const rows=[];
+  for(const rowXml of xml.match(/<row[^>]*>[\s\S]*?<\/row>/g)||[]){
+    const cells=[];
+    for(const c of rowXml.matchAll(/<c[^>]*?(?:\st="([^"]*)")?[^>]*>([\s\S]*?)<\/c>/g)){
+      const inner=c[2];const vm=inner.match(/<v>([\s\S]*?)<\/v>/);const im=inner.match(/<t[^>]*>([\s\S]*?)<\/t>/);
+      let val=im?im[1]:(vm?vm[1]:"");
+      if(c[1]==="s"&&vm)val=shared[+vm[1]]||"";
+      cells.push(String(val).trim());}
+    if(cells.some(x=>x))rows.push(cells);}
+  return rows;}
+
+if(typeof module!=="undefined"&&module.exports){module.exports={readXlsxRows,OWNER_EMAIL,DIRECTORY_PLANS,DIRECTORY_TRIAL_DAYS,BANKAK_ACCOUNT,BANKAK_NAME,isProjectOwner,directoryPlan,subscriptionEnd,trialEnd,libraryAccessState,libraryCanWrite,approvePayment,directorySearch,ownerStats,parseCsvRows,rowsToBooks,DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,APP_SHARE_URL,APP_ANDROID_URL,appSharePayload,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,specGroupKey,groupSpecs,projectSpecGroups,specDisplayMap,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -2664,7 +2783,60 @@ function applyLibrary(){const n=DB.library.name||"مكتبة أكاديمية ا
 function bars(el,pairs){const max=Math.max(1,...pairs.map(p=>p[1]));
   $(el).innerHTML=pairs.length?pairs.map(p=>'<div class="bar"><div class="lb">'+esc(p[0])+'</div><div class="tr"><div class="fl" style="width:'+Math.round(p[1]/max*100)+'%"></div></div><div class="n">'+p[1]+'</div></div>').join(""):'<div class="hint">لا توجد بيانات بعد.</div>';}
 function countBy(arr,key){const m={};arr.forEach(x=>{const k=key(x)||"غير مصنف";m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
-function render(){bindSpecTabs();applyLibrary();renderAccount();
+
+/* ===== واجهة الدليل (محلي حتى تشغيل SQL الدليل على الخادم) ===== */
+const DIR_KEY="libinv_directory_v1";
+function dirLoad(){try{const o=JSON.parse(localStorage.getItem(DIR_KEY)||"{}");return{libs:Array.isArray(o.libs)?o.libs:[],requests:Array.isArray(o.requests)?o.requests:[]};}catch(e){return{libs:[],requests:[]};}}
+function dirSave(d){try{localStorage.setItem(DIR_KEY,JSON.stringify(d));}catch(e){toast("⚠ تعذر حفظ بيانات الدليل محلياً");}}
+function manhalDirectoryEntry(){return{id:"manhal",name:(DB.library&&DB.library.name)||"مكتبة أكاديمية المنهل",university:"أكاديمية المنهل",city:"الخرطوم بحري",about:"أول مكتبة في الدليل — جرد الكتب ومشاريع التخرج",location:"",email:ADMIN_EMAIL,uniLogo:(DB.library&&DB.library.logo)||"",libLogo:(DB.library&&DB.library.logo)||"",plan:"yearly",status:"active",subscriptionUntil:"2099-12-31T00:00:00.000Z",books:(DB.books||[]).length,projects:(DB.projects||[]).length,bookTitles:(DB.books||[]).slice(0,200).map(b=>b.title),projectTitles:(DB.projects||[]).slice(0,200).map(p=>p.title)};}
+function allDirectoryLibs(){const d=dirLoad();return[manhalDirectoryEntry()].concat(d.libs.filter(l=>l.id!=="manhal"));}
+function dirStateLabel(lib){const st=libraryAccessState(lib);return{active:"✔ اشتراك فعّال",expiring:"⏰ ينتهي قريباً — جدّد",trial:"🎁 تجربة مجانية","trial-expiring":"⏰ التجربة تنتهي قريباً",expired:"⛔ منتهي — البيانات محفوظة"}[st]||st;}
+function renderDirectory(){
+  const list=$("dirList");if(!list)return;
+  const q=($("dirSearch")||{}).value||"";
+  const libs=directorySearch(allDirectoryLibs(),q);
+  $("dirMsg").textContent=libs.length?("عدد المكتبات الظاهرة: "+libs.length):"لا نتائج مطابقة.";
+  list.innerHTML=libs.map(l=>'<div class="userrow"><div style="display:flex;gap:10px;align-items:center">'
+    +(l.uniLogo?'<img src="'+esc(l.uniLogo)+'" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff">':'<div class="logo" style="width:48px;height:48px;font-size:24px">🏛️</div>')
+    +'<div><b>'+esc(l.name)+'</b><br><span class="hint">'+esc(l.university||"")+(l.city?" — "+esc(l.city):"")+'</span>'
+    +(l.about?'<br><span class="hint">'+esc(l.about)+'</span>':"")
+    +'<br><span class="hint">📖 '+(l.books||0)+' كتاب • 🎓 '+(l.projects||0)+' مشروع • '+dirStateLabel(l)+'</span></div></div></div>').join("");
+  const mine=allDirectoryLibs().find(l=>PROFILE&&String(l.email||"").toLowerCase()===String(PROFILE.email||"").toLowerCase());
+  const my=$("dirMyInfo");if(my)my.innerHTML=mine?("<b>"+esc(mine.name)+"</b> — "+dirStateLabel(mine)+(mine.subscriptionUntil?"<br>الاشتراك حتى: "+esc(String(mine.subscriptionUntil).slice(0,10)):"")+(mine.trialUntil?"<br>التجربة حتى: "+esc(String(mine.trialUntil).slice(0,10)):"")):"لم تُسجّل مكتبة بهذا الحساب بعد — املأ نموذج التسجيل فوق.";
+  const oc=$("ownerCard");if(oc){const owner=isProjectOwner(PROFILE);oc.style.display=owner?"block":"none";
+    if(owner){const d=dirLoad();const st=ownerStats(allDirectoryLibs(),d.requests);
+      $("ownerStats").innerHTML=[["مشتركون فعّالون",st.subscribers],["في التجربة",st.trial],["ينتهي قريباً",st.expiringSoon],["مدفوع معتمد (جنيه)",st.paidTotal.toLocaleString("ar-EG")],["طلبات انتظار",st.pending]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
+      $("ownerRequests").innerHTML=d.requests.length?d.requests.map((r,i)=>'<div class="userrow"><div><b>'+esc(r.libraryName||r.email||"طلب")+'</b><br><span class="hint">'+esc(directoryPlan(r.plan).label)+' — '+(+r.amount||0).toLocaleString("ar-EG")+' جنيه • '+esc(r.status)+(r.receiptName?" • إشعار: "+esc(r.receiptName):"")+'</span></div>'
+        +(r.status==="pending"?'<div class="row"><button class="btn sm" onclick="reviewPayment('+i+',true)">✔ قبول وتفعيل</button><button class="btn red sm" onclick="reviewPayment('+i+',false)">رفض</button></div>':"")+'</div>').join(""):'<p class="hint">لا طلبات بعد. الطلبات تظهر هنا بعد تشغيل SQL الدليل على الخادم؛ حالياً تُحفظ على هذا الجهاز فقط.</p>';}}
+}
+function readImageInput(id){return new Promise(res=>{const f=($(id)||{}).files&&$(id).files[0];if(!f)return res("");const r=new FileReader();r.onload=()=>res(String(r.result||"").slice(0,400000));r.onerror=()=>res("");r.readAsDataURL(f);});}
+async function registerDirectoryLibrary(){
+  const name=$("dirLibName").value.trim(),uni=$("dirUni").value.trim(),email=$("dirEmail").value.trim().toLowerCase();
+  if(!name||!uni||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("dirRegMsg").textContent="⚠ املأ اسم المكتبة والجامعة وإيميلاً صحيحاً للمكتبة.";return;}
+  const d=dirLoad();
+  if(d.libs.some(l=>String(l.email).toLowerCase()===email)){$("dirRegMsg").textContent="⚠ هذا الإيميل مسجل مكتبة من قبل.";return;}
+  const lib={id:"lib-"+Date.now(),name,university:uni,city:$("dirCity").value.trim(),email,about:$("dirAbout").value.trim(),location:$("dirLocation").value.trim(),uniLogo:await readImageInput("dirUniLogo"),libLogo:await readImageInput("dirLibLogo"),plan:$("dirPlan").value,status:"trial",trialUntil:trialEnd(),subscriptionUntil:"",books:0,projects:0,createdAt:new Date().toISOString()};
+  d.libs.push(lib);dirSave(d);renderDirectory();
+  $("dirRegMsg").textContent="✔ سُجّلت مكتبتك وبدأت التجربة المجانية 14 يوماً حتى "+lib.trialUntil.slice(0,10)+". ادفع عبر بنكك حساب "+BANKAK_ACCOUNT+" باسم "+BANKAK_NAME+" ثم أرفق الإشعار.";
+  toast("✔ تم تسجيل المكتبة وبدء التجربة");}
+async function submitPaymentRequest(){
+  const email=$("dirEmail").value.trim().toLowerCase(),plan=$("dirPlan").value;
+  const f=($("dirReceipt")||{}).files&&$("dirReceipt").files[0];
+  if(!email){$("dirRegMsg").textContent="⚠ اكتب إيميل المكتبة أولاً.";return;}
+  const d=dirLoad();const lib=d.libs.find(l=>String(l.email).toLowerCase()===email);
+  d.requests.push({email,libraryName:lib?lib.name:$("dirLibName").value.trim(),plan,amount:directoryPlan(plan).price,status:"pending",receiptName:f?f.name:"",receipt:await readImageInput("dirReceipt"),createdAt:new Date().toISOString()});
+  dirSave(d);renderDirectory();
+  $("dirRegMsg").textContent="✔ أُرسل طلب الدفع بانتظار مراجعة صاحب المشروع. يمكنك أيضاً إرسال الإشعار واتساب لتسريع التفعيل.";
+  toast("✔ طلب الدفع بانتظار المراجعة");}
+function reviewPayment(i,ok){
+  if(!isProjectOwner(PROFILE)){toast("⛔ لصاحب المشروع فقط");return;}
+  const d=dirLoad();const r=d.requests[i];if(!r||r.status!=="pending")return;
+  r.status=ok?"approved":"rejected";r.reviewedAt=new Date().toISOString();
+  if(ok){const idx=d.libs.findIndex(l=>String(l.email).toLowerCase()===String(r.email).toLowerCase());
+    if(idx>=0)d.libs[idx]=approvePayment(d.libs[idx],r.plan);}
+  dirSave(d);renderDirectory();toast(ok?"✔ قُبل الدفع وفُعّل الاشتراك":"تم رفض الطلب");}
+
+function render(){bindSpecTabs();applyLibrary();renderAccount();try{renderDirectory();}catch(e){}
   const copies=DB.books.reduce((s,b)=>s+(+b.copies||0),0);
   const years=new Set(DB.projects.map(p=>p.year).filter(Boolean)).size;
   $("stats").innerHTML=[["📖",DB.books.length,"عنوان كتاب"],["📚",copies,"نسخة في المكتبة"],["🎓",DB.projects.length,"مشروع تخرج"],["📅",years,"عاماً للمشاريع"]]
@@ -3347,12 +3519,16 @@ function downloadWordTemplate(){
 async function handleWordFile(file){
   if(!canPerform(PROFILE,"add")){toast("⚠ الزائر للتصفح فقط — الاستيراد للأدمن والمساعد");return;}
   if(!file)return;
-  if(!/\.docx$/i.test(file.name)){
-    toast("⚠ اختر ملف Word بصيغة .docx — إن كان .doc افتحه في Word واحفظه .docx أولاً");return;}
+  if(!/\.(docx|xlsx|csv)$/i.test(file.name)){
+    toast("⚠ اختر ملف Word ‏(.docx) أو Excel ‏(.xlsx/.csv)");return;}
   if(file.size>20*1024*1024){toast("⚠ الملف أكبر من 20MB — قسّمه إلى ملفات أصغر");return;}
   toast("📄 جارٍ قراءة ملف Word واستخراج بيانات الكتب…");
   try{
-    const out=await readDocxBooks(await file.arrayBuffer());
+    let out;
+    if(/\.csv$/i.test(file.name))out={books:rowsToBooks(parseCsvRows(await file.text())),warnings:[]};
+    else if(/\.xlsx$/i.test(file.name))out={books:rowsToBooks(await readXlsxRows(await file.arrayBuffer())),warnings:[]};
+    else out=await readDocxBooks(await file.arrayBuffer());
+    if(!out.books.length)throw new Error("لم نجد كتباً في الملف — تأكد أن أول صف عناوين الأعمدة");
     wordImportRows=validateWordBooks(out.books,DB.books);
     renderWordPreview(file.name,out.warnings);
     $("wordSheet").classList.add("on");
