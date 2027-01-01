@@ -424,7 +424,21 @@ body{min-height:100vh}
     <div id="secAlertsList" style="margin-top:8px"></div>
     <div id="usersList" style="margin-top:8px"></div>
   </div>
-  <div class="card">
+  <div class="card" id="shareCard">
+    <h2>📤 مشاركة وتثبيت التطبيق</h2>
+    <p class="hint">شارك نفس النسخة الأصلية من التطبيق: من يستلم الرابط يثبّتها عنده بنفس الحساب والمزامنة، والتحديث يصله من داخل التطبيق. المشاركة ترسل رابط التطبيق الرسمي فقط، دون أي بيانات حساب أو جلسة.</p>
+    <div class="row" style="margin-top:10px"><button class="btn gold" onclick="shareApp()">📤 مشاركة التطبيق</button></div>
+    <div class="hint" id="shareFallbackSettings" style="display:none;margin-top:8px;word-break:break-all"></div>
+    <div class="row" style="margin-top:10px">
+      <a class="btn" style="text-align:center;text-decoration:none" href="https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk">⬇ تحميل/تثبيت أندرويد (النسخة الأصلية)</a>
+      <button class="btn ghost" onclick="installOnComputer()">💻 تثبيت على الكمبيوتر</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="showIosInstall()">📱 تثبيت على آيفون</button>
+      <button class="btn ghost" onclick="checkUpdate();var u=document.getElementById('updateCard');if(u)u.scrollIntoView({behavior:'smooth',block:'start'})">⬆ فحص التحديث</button>
+    </div>
+  </div>
+  <div class="card" id="updateCard">
     <h2>⬆ تحديث التطبيق</h2>
     <p class="hint" id="updateInfo">التطبيق مربوط دائماً بتحديثات GitHub Pages المجانية: عند فتحه (وعند عودة الإنترنت) يفحص تلقائياً، وإذا وُجد تحديث يظهر إشعار «هناك تحديث». في أندرويد اضغط «تحميل واستبدال النسخة» فيُنزَّل APK الجديد ويُتحقق من بصمته وتوقيعه ثم يُثبَّت فوق القديم تلقائياً دون حذف التطبيق أو فقد البيانات والجلسة؛ قد يطلب أندرويد تأكيد «تثبيت» أو إذناً مرة واحدة. لا تحذف النسخة القديمة يدوياً. في الكمبيوتر والمتصفح تُحدَّث الواجهة داخل التطبيق.</p>
     <div class="progress" id="updateProgress" style="display:none"><div class="fl" id="updateBar"></div></div>
@@ -505,6 +519,9 @@ body{min-height:100vh}
       <button class="btn gold" onclick="doRegister()">إنشاء حساب</button>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn gold" onclick="enterTrial()">👀 دخول تجريبي للجميع — اطلاع فقط دون حساب</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn gold" onclick="shareApp()">📤 مشاركة التطبيق</button></div>
+    <div class="hint" id="shareFallbackLogin" style="display:none;margin-top:8px;word-break:break-all"></div>
+    <div class="row" style="margin-top:10px"><a class="btn ghost" style="text-align:center;text-decoration:none" href="https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk">⬇ تحميل/تثبيت أندرويد (النسخة الأصلية)</a></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="doForgot()">🔑 نسيت كلمة السر — أرسل رابط إعادة التعيين إلى إيميلي</button></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="showSetup()">⚙ إعداد الاتصال بالخادم</button></div>
     <div id="iosInstall" style="display:none;margin-top:12px">
@@ -821,6 +838,34 @@ const DEWEY={0:"المعارف العامة والحاسوب",100:"الفلسف�
 const PRESET_SPECS=["إدارة أعمال","محاسبة","اقتصاد","علوم حاسوب","تقنية معلومات","هندسة","طب","تمريض","صيدلة","قانون","تربية","آداب","علوم إسلامية","لغة عربية","لغة إنجليزية","رياضيات","فيزياء","كيمياء","أحياء","زراعة","إعلام","علم نفس","اجتماع","تاريخ","جغرافيا","أخرى"];
 function deweyClass(d){const n=parseFloat(String(d||"").replace(/[^\d.]/g,""));if(isNaN(n)||n<0||n>=1000)return null;const c=Math.floor(n/100)*100;return{code:c,name:DEWEY[c]};}
 function norm(s){return String(s||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();}
+/* توحيد هوية التخصص للعرض والتجميع فقط: «مصارف» و«المصارف» تخصص
+   واحد، فنتجاهل «ال» التعريف والتشكيل والمسافات الزائدة عند التجميع.
+   لا حذف ولا دمج لأي مشروع، وبيانات الخادم تبقى كما هي. */
+function specGroupKey(spec){
+  const key=norm(spec).replace(/ـ/g,"").replace(/\s+/g," ").trim()
+    .split(" ").map(w=>/^الكتروني/.test(w)?w
+      :(w.length>3&&w.startsWith("ال")?w.slice(2):w)).join(" ");
+  return key||"بدون تخصص";}
+function specDisplayName(variants){
+  /* الاسم المعروض: صيغة «ال» إن وُجدت (المصارف لا مصارف)، ثم الأكثر تكراراً */
+  return [...variants].sort((a,b)=>
+    ((/(^|\s)ال\S/.test(b[0])?1:0)-(/(^|\s)ال\S/.test(a[0])?1:0))||
+    b[1]-a[1]||b[0].length-a[0].length)[0][0];}
+function groupSpecs(items,getSpec){
+  const groups=new Map();
+  (items||[]).forEach(item=>{
+    const raw=String(getSpec(item)||"بدون تخصص").trim()||"بدون تخصص",
+      key=specGroupKey(raw);
+    if(!groups.has(key))groups.set(key,{key,items:[],variants:new Map()});
+    const g=groups.get(key);g.items.push(item);
+    g.variants.set(raw,(g.variants.get(raw)||0)+1);});
+  return [...groups.values()].map(g=>({key:g.key,
+      name:specDisplayName([...g.variants.entries()]),
+      count:g.items.length,items:g.items}))
+    .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"ar"));}
+function projectSpecGroups(projects){return groupSpecs(projects,p=>p&&p.spec);}
+function specDisplayMap(items,getSpec){
+  const map={};groupSpecs(items,getSpec).forEach(g=>{map[g.key]=g.name;});return map;}
 function matches(q,fields){q=norm(q);if(!q)return true;return fields.some(f=>norm(f).includes(q));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
@@ -849,7 +894,7 @@ function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية ال
   return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
 function compareProjects(a,b){const ya=parseInt(a&&a.year,10),yb=parseInt(b&&b.year,10);
   return ((isNaN(ya)?9999:ya)-(isNaN(yb)?9999:yb))||
-    String((a&&a.spec)||"بدون تخصص").localeCompare(String((b&&b.spec)||"بدون تخصص"),"ar")||
+    specGroupKey(a&&a.spec).localeCompare(specGroupKey(b&&b.spec),"ar")||
     String((a&&a.name)||"").localeCompare(String((b&&b.name)||""),"ar")||
     String((a&&a.degree)||"غيره").localeCompare(String((b&&b.degree)||"غيره"),"ar")||
     formatNames(a&&a.students).localeCompare(formatNames(b&&b.students),"ar");}
@@ -2146,8 +2191,19 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=33;
+const LIB_UI_VERSION=34;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
+/* مشاركة التطبيق نفسه (نفس النسخة الأصلية): روابط رسمية ثابتة فقط،
+   دون أي بيانات حساب أو جلسة أو بيانات مكتبة. */
+const APP_SHARE_URL=UPDATE_BASE_URL;
+const APP_ANDROID_URL=UPDATE_BASE_URL+"library-inventory.apk";
+function appSharePayload(){
+  return{title:"مكتبة أكاديمية المنهل",
+    text:"📚 تطبيق مكتبة أكاديمية المنهل — جرد الكتب ومشاريع التخرج\n"
+      +"افتح التطبيق: "+APP_SHARE_URL+"\n"
+      +"تحميل أندرويد المباشر: "+APP_ANDROID_URL+"\n"
+      +"نفس النسخة الأصلية، والتحديث من داخل التطبيق.",
+    url:APP_SHARE_URL};}
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
   const version=+(data.ui_version!=null?data.ui_version:data.version)||0;
@@ -2556,7 +2612,7 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,APP_SHARE_URL,APP_ANDROID_URL,appSharePayload,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,specGroupKey,groupSpecs,projectSpecGroups,specDisplayMap,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -2614,17 +2670,18 @@ function render(){bindSpecTabs();applyLibrary();renderAccount();
   $("stats").innerHTML=[["📖",DB.books.length,"عنوان كتاب"],["📚",copies,"نسخة في المكتبة"],["🎓",DB.projects.length,"مشروع تخرج"],["📅",years,"عاماً للمشاريع"]]
     .map(s=>'<div class="stat"><b>'+s[1]+'</b><span><span class="ic">'+s[0]+'</span> '+s[2]+"</span></div>").join("");
   bars("deweyBars",Object.keys(DEWEY).map(c=>[DEWEY[c]+" ("+String(c).padStart(3,"0")+")",DB.books.filter(b=>{const d=deweyClass(b.dewey);return d&&d.code==c;}).length]).filter(p=>p[1]>0));
-  bars("specBars",countBy(DB.books,b=>b.spec).slice(0,8));
+  bars("specBars",groupSpecs(DB.books,b=>b.spec).slice(0,8).map(g=>[g.name,g.count]));
   bars("yearBars",sortedProjectYears(DB.projects).map(y=>[y,DB.projects.filter(p=>String(p.year)===y).length]));
-  $("projSpecBars").innerHTML=countBy(DB.projects,p=>p.spec||"بدون تخصص").slice(0,8).map(([spec,count])=>{
-    const id=specIdentity(spec),cover=DB.projects.filter(p=>(p.spec||"بدون تخصص")===spec).sort(compareProjects).map(projectCover).find(Boolean);
-    const max=Math.max(1,...countBy(DB.projects,p=>p.spec||"بدون تخصص").map(x=>x[1]));
+  const projSpecGroups=projectSpecGroups(DB.projects);
+  $("projSpecBars").innerHTML=projSpecGroups.slice(0,8).map(({name:spec,count,items})=>{
+    const id=specIdentity(spec),cover=[...items].sort(compareProjects).map(projectCover).find(Boolean);
+    const max=Math.max(1,...projSpecGroups.map(x=>x.count));
     return '<div class="bar">'+(cover?'<img class="specThumb" style="width:28px;height:34px" src="'+safeImg(cover)+'" alt="">':'<span style="font-size:20px">'+id.icon+'</span>')+
       '<div class="lb" style="color:'+id.color+';font-weight:800">'+esc(spec)+'</div><div class="tr"><div class="fl" style="width:'+
       Math.round(count/max*100)+'%;background:'+id.color+'"></div></div><div class="n">'+count+'</div></div>';}).join("")||'<div class="hint">لا توجد بيانات بعد.</div>';
   bars("projDegreeBars",["بكالوريوس","دبلوم","غيره"].map(d=>[d,DB.projects.filter(p=>(p.degree||"غيره")===d).length]).filter(x=>x[1]>0));
   renderBooks();renderProjects();renderPdf();renderRecord();
-  $("specList").innerHTML=[...new Set([...PRESET_SPECS,...DB.books.map(b=>b.spec),...DB.projects.map(p=>p.spec)].filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join("");}
+  $("specList").innerHTML=groupSpecs([...PRESET_SPECS,...DB.books.map(b=>b.spec),...DB.projects.map(p=>p.spec)].filter(Boolean).map(spec=>({spec})),x=>x.spec).map(g=>'<option value="'+esc(g.name)+'">').join("");}
 function chips(el,specs,cur,fn){$(el).innerHTML='<button class="chip'+(cur===""?" on":"")+'" onclick="'+fn+'(\'\')">الكل</button>'+
   specs.map(s=>'<button class="chip'+(cur===s?" on":"")+'" onclick="'+fn+'(this.dataset.s)" data-s="'+esc(s)+'">'+esc(s)+"</button>").join("");}
 function setBookDeweyTab(s){bookDeweyTab=bookDeweyTab===s?null:s;renderBooks();if(bookDeweyTab!==null){const el=$("bookList");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});}}
@@ -2676,7 +2733,7 @@ function renderBooks(){
     '<div class="hint">'+list.length+' كتاب — الترتيب برقم الكتاب تصاعدياً من أصغر رقم داخل القسم، دون تغيير رقم الكتاب</div></div>'+
     '<div class="tblwrap dataTbl"><table class="dataTable bookTable"><thead><tr><th>رقم الكتاب</th><th>العنوان</th><th>المؤلف</th><th>الطبعة</th><th>القسم</th><th>النسخ</th></tr></thead><tbody>'+
     list.map(b=>{
-      const sp=b.spec||"بدون تخصص",identity=specIdentity(sp),fx=suggestDewey(b),
+      const sp=specDisplayMap(DB.books,x=>x.spec)[specGroupKey(b.spec)]||b.spec||"بدون تخصص",identity=specIdentity(sp),fx=suggestDewey(b),
         meta=[b.dewey?"ديوي "+b.dewey:"",b.shelf||"",b.status||"متاح",b.isbn?"ISBN "+b.isbn:"",
           b.publisher||"",b.year?"سنة النشر: "+b.year:"",b.notes||""].filter(Boolean).join(" — ");
       return '<tr><td class="num">'+esc(b.bookNo||"—")+'</td>'+
@@ -2722,7 +2779,7 @@ function renderProjects(){
     '<div class="hint">'+list.length+' مشروع — كل الأقسام داخل العام، مرتبة بالقسم ثم اسم المشروع، والترقيم داخل العام يبدأ من جديد</div></div>'+
     '<div class="tblwrap dataTbl"><table class="dataTable projTable"><thead><tr><th>الرقم</th><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>القسم</th></tr></thead><tbody>'+
     list.map(p=>{
-      const sp=p.spec||"بدون تخصص",identity=specIdentity(sp),
+      const sp=specDisplayMap(DB.projects,x=>x.spec)[specGroupKey(p.spec)]||p.spec||"بدون تخصص",identity=specIdentity(sp),
         hasPdf=!!(p.pdfPath||p.pdfGuestPath||p.pdfName),staff=canPerform(PROFILE,"projectFull"),
         meta=[p.degree||"غيره",hasPdf?"📕 PDF"+(p.pdfPages?" — "+p.pdfPages+" صفحة":""):"",p.notes||""].filter(Boolean).join(" — ");
       return '<tr><td class="num">'+(yearNums[p.id]||"")+'</td>'+
@@ -2744,15 +2801,15 @@ function renderRecord(){$("recDate").textContent="تاريخ السجل: "+new D
   $("recBooksBtn").style.outline=recKind==="books"?"2px solid var(--teal)":"none";
   $("recProjBtn").style.outline=recKind==="projects"?"2px solid var(--teal)":"none";
   if(recKind==="books"){$("recTable").innerHTML=DB.books.length?'<table><tr><th>رقم الكتاب</th><th>العنوان</th><th>المؤلف</th><th>الطبعة</th><th>القسم</th><th>النسخ</th><th>ديوي</th><th>الرف</th><th>الحالة</th><th>PDF</th></tr>'+
-    [...DB.books].sort(compareBooks).map(b=>{const id=specIdentity(b.spec);
+    [...DB.books].sort(compareBooks).map(b=>{const sp=specDisplayMap(DB.books,x=>x.spec)[specGroupKey(b.spec)]||b.spec||"بدون تخصص",id=specIdentity(sp);
       return "<tr><td>"+esc(b.bookNo||"—")+"</td><td>"+esc(b.title)+"</td><td>"+esc(formatNames(b.author))+"</td><td>"+esc(b.edition||"—")+
-        '</td><td style="color:'+id.color+';font-weight:800">'+id.icon+" "+esc(b.spec||"بدون تخصص")+"</td><td>"+(+b.copies||0)+"</td><td>"+esc(b.dewey)+
+        '</td><td style="color:'+id.color+';font-weight:800">'+id.icon+" "+esc(sp)+"</td><td>"+(+b.copies||0)+"</td><td>"+esc(b.dewey)+
         "</td><td>"+esc(b.shelf)+"</td><td>"+esc(b.status)+"</td><td>"+(b.pdfUrl?"📕":"")+"</td></tr>";}).join("")+"</table>"
     :'<div class="empty">لا توجد كتب في السجل بعد.</div>';}
   else{const yearNums=projectYearNumbers(DB.projects);$("recTable").innerHTML=DB.projects.length?'<table><tr><th>الرقم</th><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>القسم</th><th>العام</th><th>الدرجة</th><th>نبذة الدراسة</th><th>PDF</th></tr>'+
-    [...DB.projects].sort(compareProjects).map(p=>{const id=specIdentity(p.spec);
+    [...DB.projects].sort(compareProjects).map(p=>{const sp=specDisplayMap(DB.projects,x=>x.spec)[specGroupKey(p.spec)]||p.spec||"بدون تخصص",id=specIdentity(sp);
       return "<tr><td>"+(yearNums[p.id]||"")+"</td><td>"+esc(p.name)+"</td><td>"+esc(formatNames(p.students))+"</td><td>"+esc(p.supervisor)+
-        '</td><td style="color:'+id.color+';font-weight:800">'+id.icon+" "+esc(p.spec||"بدون تخصص")+"</td><td>"+esc(p.year)+"</td><td>"+esc(p.degree||"غيره")+
+        '</td><td style="color:'+id.color+';font-weight:800">'+id.icon+" "+esc(sp)+"</td><td>"+esc(p.year)+"</td><td>"+esc(p.degree||"غيره")+
         "</td><td>"+esc(p.abstract||"")+"</td><td>"+(p.pdfName?"📕 "+esc(p.pdfName):"")+"</td></tr>";}).join("")+"</table>"
     :'<div class="empty">لا توجد مشاريع في السجل بعد.</div>';}}
 function closeSheet(id){$(id).classList.remove("on");}
@@ -3103,12 +3160,13 @@ let pdfShown=[];
 function renderPdf(){
   chips("pdfFieldChips",PDF_FIELDS,pdfField,"setPdfField");
   const sf=$("pdfSpecFilter"),cur=sf.value;
-  const specs=[...new Set([...PDF_CATALOG.map(x=>x.spec),...DB.books.filter(b=>b.pdfUrl).map(b=>b.spec)].filter(Boolean))].sort();
-  sf.innerHTML='<option value="">كل التخصصات</option>'+specs.map(x=>'<option'+(x===cur?" selected":"")+">"+esc(x)+"</option>").join("");
+  const specGroups=groupSpecs([...PDF_CATALOG.map(x=>x.spec),...DB.books.filter(b=>b.pdfUrl).map(b=>b.spec)].filter(Boolean).map(spec=>({spec})),x=>x.spec)
+    .sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  sf.innerHTML='<option value="">كل التخصصات</option>'+specGroups.map(g=>'<option value="'+esc(g.key)+'"'+(g.key===cur?" selected":"")+">"+esc(g.name)+"</option>").join("");
   const q=$("pdfSearch")?$("pdfSearch").value:"",sv=sf.value;
   const mine=DB.books.filter(b=>b.pdfUrl).map(b=>({title:b.title,author:b.author,field:b.field||"أخرى",spec:b.spec,source:b.source||"مكتبتي",url:b.pdfUrl,readUrl:b.pdfUrl}));
   const all=[...mine,...PDF_CATALOG.filter(c=>!mine.some(m=>m.url===c.url))];
-  pdfShown=all.filter(x=>(!pdfField||x.field===pdfField)&&(!sv||x.spec===sv)&&matches(q,[x.title,x.author,x.spec,x.field,x.source]));
+  pdfShown=all.filter(x=>(!pdfField||x.field===pdfField)&&(!sv||specGroupKey(x.spec)===sv)&&matches(q,[x.title,x.author,x.spec,x.field,x.source]));
   $("pdfList").innerHTML='<h3 class="grp">📚 كتب PDF في المكتبة والمصادر المفتوحة ('+pdfShown.length+')</h3>'+
     (pdfShown.length?pdfShown.map((x,i)=>pdfItemHtml(x,i,false)).join(""):'<div class="empty">لا توجد كتب مطابقة. جرّب البحث الذكي في الإنترنت.</div>');
   $("pdfOnlineList").innerHTML=pdfOnline.length?'<h3 class="grp">🧠 نتائج البحث الذكي في الإنترنت ('+pdfOnline.length+') — اضغط أي كتاب للقراءة أو التحميل</h3>'+pdfOnline.map((x,i)=>pdfItemHtml(x,i,true)).join(""):"";
@@ -4574,6 +4632,38 @@ async function installPendingUpdate(){
     catch(e){setUpdateProgress(0,"⚠ تعذر التحديث: "+e.message+" — بقيت على نسختك الحالية وبياناتك كما هي.");}
     return;}
   await downloadUiUpdate(pendingUpdate.version,pendingUpdate.notes);}
+/* مشاركة التطبيق بالشير: navigator.share حيث يوجد، وفي تطبيق
+   أندرويد (WebView بلا navigator.share) نافذة مشاركة النظام الأصلية،
+   وعند غيابهما يُنسخ الرابط ويُعرض. النص روابط رسمية ثابتة فقط. */
+function showShareFallback(copied){
+  ["shareFallbackLogin","shareFallbackSettings"].forEach(id=>{
+    const el=$(id);if(!el)return;el.style.display="block";
+    el.textContent=(copied?"✔ نُسخ رابط التطبيق — الصقه وأرسله: ":"رابط التطبيق — انسخه وأرسله: ")+APP_SHARE_URL;});
+  toast(copied?"✔ نُسخ رابط التطبيق — الصقه في أي محادثة":"رابط التطبيق: "+APP_SHARE_URL);}
+async function shareApp(){
+  const p=appSharePayload();
+  if(navigator.share){
+    try{await navigator.share(p);toast("✔ تمت مشاركة التطبيق");return;}
+    catch(e){if(e&&e.name==="AbortError")return;}}
+  if(window.AndroidBridge&&window.AndroidBridge.shareText){
+    try{if(window.AndroidBridge.shareText(p.title,p.text))return;}catch(e){}}
+  let copied=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){
+    await navigator.clipboard.writeText(p.text);copied=true;}}catch(e){}
+  if(!copied){try{
+    const ta=document.createElement("textarea");ta.value=p.text;
+    ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    copied=document.execCommand("copy");ta.remove();}catch(e){}}
+  showShareFallback(copied);}
+function installOnComputer(){
+  if(window.__installPrompt){__installPrompt.prompt();return;}
+  const c=$("installCard");
+  if(c)c.scrollIntoView({behavior:"smooth",block:"start"});
+  toast("في Edge أو Chrome: من قائمة المتصفح اختر «تثبيت التطبيق»");}
+function showIosInstall(){
+  const c=$("iosInstallCard");
+  if(c){c.style.display="block";c.scrollIntoView({behavior:"smooth",block:"start"});}}
 async function checkUpdate(){
   const msg=$("updateMsg");
   if(DEMO){msg.textContent="وضع تجريبي: عند فتح التطبيق يفحص تحديثات GitHub Pages تلقائياً ويظهر إشعار «هناك تحديث».";showUpdateBanner(LIB_UI_VERSION+1,"نسخة تجريبية");return;}
@@ -4764,7 +4854,7 @@ setInterval(()=>{if(!document.hidden)autoCheckUpdate();},5*60*1000);
 </script>
 <script>
 if(location.protocol==="https:"&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
-let __installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();__installPrompt=e;const b=document.getElementById("installBtn");if(b)b.style.display="block";});
+let __installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();__installPrompt=e;window.__installPrompt=e;const b=document.getElementById("installBtn");if(b)b.style.display="block";});
 (function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
 if(ios&&!standalone){["iosInstall","iosInstallCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="block";});}})();
