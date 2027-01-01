@@ -2564,7 +2564,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=49;
+const LIB_UI_VERSION=50;
 const COPYRIGHT_TEXT="© أمين المكتبات أحمد محمد ميرغني";
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 /* مشاركة التطبيق نفسه (نفس النسخة الأصلية): روابط رسمية ثابتة فقط،
@@ -2756,7 +2756,7 @@ function isCompleteUiHtml(html){
   const s=String(html||"");
   return s.length>5000&&parseUiVersion(s)>0&&/<\/html>\s*$/.test(s.trimEnd());}
 function shouldNotifyUpdate(current,latest,dismissed){return uiUpdateAvailable(current,latest)&&(+dismissed||0)<(+latest||0);}
-/* v2.48/UI49: حارس الكتابة — نسخة الكمبيوتر كانت تتحدث وتعيد تحميل
+/* v2.49/UI50: حارس الكتابة — نسخة الكمبيوتر كانت تتحدث وتعيد تحميل
    الصفحة قبل/أثناء كتابة كلمة السر لأن الفحص التلقائي عند الفتح
    والتركيز والعودة كان ينزّل الواجهة ويعيد التحميل فوراً.
    القاعدة: لا تطبيق تحديث ولا إعادة تحميل ما دامت شاشة الدخول
@@ -3548,7 +3548,7 @@ function fillNotifLogos(){try{const src=document.querySelector("#logoBox img");
 if(typeof window!=="undefined"){window.addEventListener("resize",layoutNotifications);
   window.addEventListener("orientationchange",()=>setTimeout(layoutNotifications,120));}
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";layoutNotifications();clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display="none";layoutNotifications();},3200);}
-/* ===== v2.48/UI49: حارس الكتابة ومسودة الدخول =====
+/* ===== v2.49/UI50: حارس الكتابة ومسودة الدخول =====
    فحص التحديث يبقى صامتاً أثناء الدخول/الكتابة: لا شريط ولا تنبيه
    ولا إعادة رسم خلفية ولا مزامنة تمس الحقول، والتحديث المعلّق
    يُطبَّق بعد تسجيل الدخول أو عند الخمول. مسودة الدخول تُحفظ في
