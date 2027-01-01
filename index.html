@@ -433,6 +433,26 @@ nav button:active{transform:scale(.96)}
     <div class="hint" id="dirMsg" style="margin-top:8px"></div>
     <div id="dirList" style="margin-top:10px"></div>
   </div>
+
+  <div class="card" id="libPageCard" style="display:none">
+    <div class="row"><button class="btn ghost sm" onclick="closeLibraryPage()">⬅ رجوع للدليل</button></div>
+    <h2 id="libPageTitle" style="margin-top:8px">📚 صفحة المكتبة</h2>
+    <div class="hint" id="libPageInfo"></div>
+    <div class="chips" id="libPageTabs" style="margin-top:8px"></div>
+    <input id="libPageSearch" type="search" placeholder="🔍 ابحث داخل هذه المكتبة فقط…" oninput="renderLibraryPage()" style="margin-top:8px">
+    <div id="libPageList" style="margin-top:10px"></div>
+    <div id="libMediaAdd" style="display:none">
+      <h3 class="grp">➕ إضافة وعاء لمكتبتك (بعد الاشتراك)</h3>
+      <p class="hint">الكتب وPDF والفيديوهات والصور والصوتيات وغيرها تظهر داخل صفحة مكتبتك فقط، لا في الواجهة الرئيسية. أرفع ملفاً صغيراً (حتى 1.5MB محلياً على الجهاز) أو ضع رابطاً https لأي حجم؛ بعد تشغيل SQL الدليل يُحفظ في تخزين الخادم حتى 50MB للملف.</p>
+      <label>نوع الوعاء</label><select id="mediaKind"><option value="pdf">📕 PDF</option><option value="video">🎬 فيديو</option><option value="image">🖼️ صورة</option><option value="audio">🎧 صوت</option><option value="other">📦 وعاء آخر</option></select>
+      <label>العنوان</label><input id="mediaTitle" placeholder="عنوان الكتاب / الفيديو / الصورة…">
+      <label>الوصف</label><input id="mediaDesc" placeholder="وصف قصير">
+      <label>رابط https (اختياري إن أرفقت ملفاً)</label><input id="mediaUrl" type="url" dir="ltr" placeholder="https://…">
+      <label>أو إرفاق ملف</label><input id="mediaFile" type="file" accept=".pdf,video/*,image/*,audio/*">
+      <div class="row" style="margin-top:10px"><button class="btn gold" onclick="addLibraryMedia()">➕ إضافة الوعاء لصفحة مكتبتي</button></div>
+      <div class="hint" id="mediaMsg" style="margin-top:8px"></div>
+    </div>
+  </div>
   <div class="card" id="regTypeCard">
     <h2>📝 تسجيل مكتبة جديدة — اختر النوع</h2>
     <div class="chips" role="tablist" aria-label="نوع التسجيل">
@@ -2360,7 +2380,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=38;
+const LIB_UI_VERSION=39;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 /* مشاركة التطبيق نفسه (نفس النسخة الأصلية): روابط رسمية ثابتة فقط،
    دون أي بيانات حساب أو جلسة أو بيانات مكتبة. */
@@ -2922,7 +2942,50 @@ function commercialSearch(books,q,sort){const s=norm(q||"");let out=(books||[]).
   return out;}
 function whatsappLink(phone,title,price){let n=String(phone||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="249"+n.slice(1);if(n.length<9)return"";
   return"https://wa.me/"+n+"?text="+encodeURIComponent("سلام، عايز أطلب كتاب «"+title+"» بسعر "+(+price||0).toLocaleString("ar-EG")+" جنيه. متوفر؟");}
-if(typeof module!=="undefined"&&module.exports){module.exports={readXlsxRows,OWNER_EMAIL,DIRECTORY_PLANS,DIRECTORY_TRIAL_DAYS,BANKAK_ACCOUNT,BANKAK_NAME,isProjectOwner,directoryPlan,subscriptionEnd,trialEnd,libraryAccessState,libraryCanWrite,approvePayment,directorySearch,ownerStats,commercialSearch,whatsappLink,BOOK_CONDITIONS,cleanBookCondition,cleanCommercialBook,commercialBookKey,validateCommercialImport,rowsToCommercialBooks,parseDatabaseBooks,roleHome,parsePriceSDG,parseCsvRows,rowsToBooks,DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,APP_SHARE_URL,APP_ANDROID_URL,appSharePayload,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,specGroupKey,groupSpecs,projectSpecGroups,specDisplayMap,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+
+/* أوعية المكتبة: كتب وPDF وفيديو وصور وصوتيات وغيرها — داخل صفحة كل مكتبة */
+const MEDIA_KINDS={pdf:{label:"📕 PDF",icon:"📕"},video:{label:"🎬 فيديوهات",icon:"🎬"},image:{label:"🖼️ صور",icon:"🖼️"},audio:{label:"🎧 صوتيات",icon:"🎧"},other:{label:"📦 أوعية أخرى",icon:"📦"}};
+const MEDIA_LOCAL_MAX_BYTES=1500000; /* حد الحفظ المحلي على الجهاز؛ الأكبر برابط، وبعد SQL في تخزين الخادم */
+const MEDIA_SERVER_MAX_BYTES=50*1024*1024;
+function libraryHasPaidPlan(lib,now){if(!lib||lib.status==="suspended")return false;
+  const t=now?new Date(now).getTime():Date.now();
+  return !!(lib.subscriptionUntil&&new Date(lib.subscriptionUntil).getTime()>t&&DIRECTORY_PLANS[lib.plan]);}
+function mediaKindFromFile(name,mime){const n=String(name||"").toLowerCase(),m=String(mime||"").toLowerCase();
+  if(m==="application/pdf"||/\.pdf$/.test(n))return"pdf";
+  if(m.startsWith("video/")||/\.(mp4|webm|mov|m4v)$/.test(n))return"video";
+  if(m.startsWith("image/")||/\.(png|jpe?g|gif|webp|svg)$/.test(n))return"image";
+  if(m.startsWith("audio/")||/\.(mp3|wav|ogg|m4a|aac)$/.test(n))return"audio";
+  return"other";}
+function cleanMediaItem(raw){raw=(raw&&typeof raw==="object")?raw:{};
+  const kind=MEDIA_KINDS[raw.kind]?raw.kind:mediaKindFromFile(raw.fileName,raw.mime);
+  const url=String(raw.url||"").trim();
+  return{kind,title:String(raw.title||"").trim(),desc:String(raw.desc||raw.description||"").trim(),
+    url:/^https:\/\//.test(url)?url:"",fileName:String(raw.fileName||"").trim(),
+    mime:String(raw.mime||"").trim(),size:+raw.size||0};}
+function validateMediaUpload(lib,raw,existing,now){
+  const item=cleanMediaItem(raw),errors=[];
+  if(!lib)errors.push("سجّل مكتبتك أولاً");
+  else if(lib.status==="suspended")errors.push("مكتبتك موقوفة من صاحب المشروع");
+  else if(!libraryHasPaidPlan(lib,now))errors.push("إضافة الأوعية بعد الاشتراك في أي باقة من الباقات الثلاث (شهري/نصف سنوي/سنوي) وتفعيل صاحب المشروع");
+  if(!item.title)errors.push("اكتب عنوان الوعاء");
+  if(!item.url&&!item.fileName)errors.push("أرفق ملفاً أو ضع رابطاً https");
+  if(raw&&raw.url&&!item.url)errors.push("الرابط لازم يبدأ https");
+  if(item.fileName&&item.size>MEDIA_LOCAL_MAX_BYTES&&!item.url)
+    errors.push("الملف أكبر من حد الحفظ المحلي (1.5MB تقريباً) — ضع رابطاً https له، وبعد تشغيل SQL يُرفع لتخزين الخادم حتى 50MB");
+  const duplicate=!!lib&&(existing||[]).some(x=>x.libraryId===lib.id&&x.kind===item.kind&&norm(x.title)===norm(item.title));
+  if(duplicate)errors.push("مكرر عند مكتبتك بنفس النوع والعنوان — لم يُضف");
+  return{item,errors,duplicate,ok:!errors.length};}
+function libraryMedia(items,libraryId,kind,includeSuspended){
+  return (items||[]).filter(x=>x.libraryId===libraryId&&(!kind||x.kind===kind)&&(includeSuspended||x.status!=="suspended"));}
+function libraryContents(lib,data){
+  data=data||{};const id=lib&&lib.id;
+  const books=(data.commercialBooks||[]).filter(b=>b.libraryId===id);
+  const media=libraryMedia(data.media,id);
+  const byKind={};Object.keys(MEDIA_KINDS).forEach(k=>byKind[k]=media.filter(x=>x.kind===k).length);
+  return{books:books.length,projects:(lib&&lib.projects)||0,media:media.length,byKind,
+    pdf:byKind.pdf,video:byKind.video,image:byKind.image,audio:byKind.audio,other:byKind.other};}
+
+if(typeof module!=="undefined"&&module.exports){module.exports={MEDIA_KINDS,MEDIA_LOCAL_MAX_BYTES,MEDIA_SERVER_MAX_BYTES,libraryHasPaidPlan,mediaKindFromFile,cleanMediaItem,validateMediaUpload,libraryMedia,libraryContents,readXlsxRows,OWNER_EMAIL,DIRECTORY_PLANS,DIRECTORY_TRIAL_DAYS,BANKAK_ACCOUNT,BANKAK_NAME,isProjectOwner,directoryPlan,subscriptionEnd,trialEnd,libraryAccessState,libraryCanWrite,approvePayment,directorySearch,ownerStats,commercialSearch,whatsappLink,BOOK_CONDITIONS,cleanBookCondition,cleanCommercialBook,commercialBookKey,validateCommercialImport,rowsToCommercialBooks,parseDatabaseBooks,roleHome,parsePriceSDG,parseCsvRows,rowsToBooks,DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,resolveDownloadedUiVersion,isCompleteUiHtml,shouldNotifyUpdate,UPDATE_BASE_URL,APP_SHARE_URL,APP_ANDROID_URL,appSharePayload,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,loginStats,fmtDateTime,SECURITY_KINDS,SECURITY_SEVERITY,classifySecurityAlert,securityAlertStats,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,pdfQueryLang,pdfExplicitLang,pdfItemLang,pdfLangLabel,PDF_LANG_LABELS,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,specGroupKey,groupSpecs,projectSpecGroups,specDisplayMap,SPEC_IDENTITIES,SPEC_FALLBACK,PRESET_SPECS,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
@@ -2977,7 +3040,7 @@ function countBy(arr,key){const m={};arr.forEach(x=>{const k=key(x)||"غير م�
 
 /* ===== واجهة الدليل (محلي حتى تشغيل SQL الدليل على الخادم) ===== */
 const DIR_KEY="libinv_directory_v1";
-function dirLoad(){try{const o=JSON.parse(localStorage.getItem(DIR_KEY)||"{}");return{libs:Array.isArray(o.libs)?o.libs:[],requests:Array.isArray(o.requests)?o.requests:[],commercialBooks:Array.isArray(o.commercialBooks)?o.commercialBooks:[],activity:Array.isArray(o.activity)?o.activity:[]};}catch(e){return{libs:[],requests:[],commercialBooks:[],activity:[]};}}
+function dirLoad(){try{const o=JSON.parse(localStorage.getItem(DIR_KEY)||"{}");return{libs:Array.isArray(o.libs)?o.libs:[],requests:Array.isArray(o.requests)?o.requests:[],commercialBooks:Array.isArray(o.commercialBooks)?o.commercialBooks:[],media:Array.isArray(o.media)?o.media:[],activity:Array.isArray(o.activity)?o.activity:[]};}catch(e){return{libs:[],requests:[],commercialBooks:[],media:[],activity:[]};}}
 function dirSave(d){try{localStorage.setItem(DIR_KEY,JSON.stringify(d));}catch(e){toast("⚠ تعذر حفظ بيانات الدليل محلياً");}}
 function manhalDirectoryEntry(){return{id:"manhal",type:"university",name:(DB.library&&DB.library.name)||"مكتبة أكاديمية المنهل",university:"أكاديمية المنهل",city:"الخرطوم بحري",about:"مكتبة مشاركة في الدليل مثل باقي الجامعات — جرد الكتب ومشاريع التخرج",location:"",email:ADMIN_EMAIL,uniLogo:(DB.library&&DB.library.logo)||"",libLogo:(DB.library&&DB.library.logo)||"",plan:"yearly",status:"active",subscriptionUntil:"2099-12-31T00:00:00.000Z",books:(DB.books||[]).length,projects:(DB.projects||[]).length,bookTitles:(DB.books||[]).slice(0,200).map(b=>b.title),projectTitles:(DB.projects||[]).slice(0,200).map(p=>p.title)};}
 function allDirectoryLibs(){const d=dirLoad();return[manhalDirectoryEntry()].concat(d.libs.filter(l=>l.id!=="manhal"));}
@@ -2993,13 +3056,13 @@ function renderDirectory(){
     +(l.uniLogo?'<img src="'+esc(l.uniLogo)+'" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff">':'<div class="logo" style="width:48px;height:48px;font-size:24px">🏛️</div>')
     +'<div><b>'+esc(l.name)+'</b><br><span class="hint">'+esc(l.university||"")+(l.city?" — "+esc(l.city):"")+'</span>'
     +(l.about?'<br><span class="hint">'+esc(l.about)+'</span>':"")
-    +'<br><span class="hint">📖 '+(l.books||0)+' كتاب • 🎓 '+(l.projects||0)+' مشروع • '+dirStateLabel(l)+'</span>'+contactButtons(l)+'</div></div></div>').join("");
+    +'<br><span class="hint">📖 '+(l.books||0)+' كتاب • 🎓 '+(l.projects||0)+' مشروع • 📕🎬🖼️🎧 '+libraryMedia(dirLoad().media,l.id).length+' وعاء • '+dirStateLabel(l)+'</span>'+contactButtons(l)+'<div class="row" style="margin-top:8px"><button class="btn sm" onclick="openLibraryPage(\''+esc(l.id)+'\')">📂 افتح صفحة المكتبة — كتبها ومشاريعها وأوعيتها</button></div></div></div></div>').join("");
   const mine=allDirectoryLibs().find(l=>PROFILE&&String(l.email||"").toLowerCase()===String(PROFILE.email||"").toLowerCase());
   const my=$("dirMyInfo");if(my)my.innerHTML=mine?("<b>"+(mine.type==="commercial"?"🏪 ":"🏛️ ")+esc(mine.name)+"</b>"+(mine.university?" — "+esc(mine.university):"")+" — "+dirStateLabel(mine)+(mine.type==="commercial"?"<br>عروضك: "+dirLoad().commercialBooks.filter(b=>b.libraryId===mine.id).length+" كتاباً بأسعارها بالجنيه السوداني":"")+(mine.subscriptionUntil?"<br>الاشتراك حتى: "+esc(String(mine.subscriptionUntil).slice(0,10)):"")+(mine.trialUntil?"<br>التجربة حتى: "+esc(String(mine.trialUntil).slice(0,10)):"")):"لم تُسجّل مكتبة بهذا الحساب بعد — املأ نموذج التسجيل فوق.";
   const oc=$("ownerCard");if(oc){const owner=isProjectOwner(PROFILE);oc.style.display=owner?"block":"none";
     if(owner){const d=dirLoad();const st=ownerStats(allDirectoryLibs(),d.requests);
       const allLibs=allDirectoryLibs();
-      $("ownerStats").innerHTML=[["مشتركون فعّالون",st.subscribers],["في التجربة",st.trial],["ينتهي قريباً",st.expiringSoon],["مدفوع معتمد (جنيه)",st.paidTotal.toLocaleString("ar-EG")],["طلبات انتظار",st.pending],["جامعية",allLibs.filter(l=>l.type!=="commercial").length],["تجارية",allLibs.filter(l=>l.type==="commercial").length],["كتب بأسعار",(d.commercialBooks||[]).length]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
+      $("ownerStats").innerHTML=[["مشتركون فعّالون",st.subscribers],["في التجربة",st.trial],["ينتهي قريباً",st.expiringSoon],["مدفوع معتمد (جنيه)",st.paidTotal.toLocaleString("ar-EG")],["طلبات انتظار",st.pending],["جامعية",allLibs.filter(l=>l.type!=="commercial").length],["تجارية",allLibs.filter(l=>l.type==="commercial").length],["كتب بأسعار",(d.commercialBooks||[]).length],["أوعية (PDF/فيديو/صور/صوت)",(d.media||[]).length]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
       $("ownerLibs").innerHTML=allLibs.map(l=>'<div class="userrow"><div><b>'+(l.type==="commercial"?"🏪 ":"🏛️ ")+esc(l.name)+'</b><br><span class="hint">'+esc(l.email||"")+(placeLine(l)?" • 📍 "+esc(placeLine(l)):"")+' • '+dirStateLabel(l)+(l.status==="suspended"?" • ⛔ موقوفة":"")+'</span></div>'
         +(l.id!=="manhal"?'<div class="row">'+(l.status==="suspended"?'<button class="btn sm" onclick="suspendLibrary(\''+esc(l.email)+'\',false)">✔ تفعيل</button>':'<button class="btn red sm" onclick="suspendLibrary(\''+esc(l.email)+'\',true)">⛔ إيقاف</button>')+'</div>':"")+'</div>').join("");
       $("ownerActivity").innerHTML=(d.activity||[]).length?d.activity.slice(0,30).map(a=>'<div class="userrow"><div>'+esc(a.text)+'<br><span class="hint">'+esc(String(a.at).slice(0,16).replace("T"," "))+'</span></div></div>').join(""):'<p class="hint">لا حركة مسجلة بعد على هذا الجهاز؛ الحركة الكاملة من كل الأجهزة بعد تشغيل SQL الدليل.</p>';
@@ -3165,6 +3228,91 @@ function reviewPayment(i,ok){
   if(ok){const idx=d.libs.findIndex(l=>String(l.email).toLowerCase()===String(r.email).toLowerCase());
     if(idx>=0)d.libs[idx]=approvePayment(d.libs[idx],r.plan);}
   dirSave(d);renderDirectory();toast(ok?"✔ قُبل الدفع وفُعّل الاشتراك":"تم رفض الطلب");}
+
+
+/* ===== صفحة كل مكتبة: كتبها ومشاريعها وPDF وأوعيتها منفصلة داخلها ===== */
+let curLibPageId="",curLibTab="books";
+function openLibraryPage(id){curLibPageId=id;curLibTab="books";go("directory");renderLibraryPage();
+  setTimeout(()=>{const el=$("libPageCard");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});},60);}
+function closeLibraryPage(){curLibPageId="";const c=$("libPageCard");if(c)c.style.display="none";scrollDirTo("dirListCard");}
+function setLibTab(t){curLibTab=t;renderLibraryPage();}
+function mediaPlayer(x){
+  const src=x.url||x.dataUrl||"";
+  if(!src)return '<span class="hint">ملف محفوظ على جهاز المكتبة — يظهر للجميع بعد تشغيل SQL الدليل وتخزين الخادم.</span>';
+  if(x.kind==="image")return '<img src="'+esc(src)+'" alt="'+esc(x.title)+'" style="max-width:100%;border-radius:12px;margin-top:6px">';
+  if(x.kind==="video")return '<video controls preload="metadata" src="'+esc(src)+'" style="width:100%;border-radius:12px;margin-top:6px"></video>';
+  if(x.kind==="audio")return '<audio controls preload="metadata" src="'+esc(src)+'" style="width:100%;margin-top:6px"></audio>';
+  return '<a class="btn sm" style="text-decoration:none;text-align:center;margin-top:6px" target="_blank" rel="noopener" href="'+esc(src)+'">'+(x.kind==="pdf"?"📕 فتح / قراءة PDF":"⬇ فتح الوعاء")+'</a>';}
+function renderLibraryPage(){
+  const card=$("libPageCard");if(!card||!curLibPageId)return;
+  const lib=allDirectoryLibs().find(l=>l.id===curLibPageId);if(!lib){card.style.display="none";return;}
+  card.style.display="block";
+  const d=dirLoad(),owner=isProjectOwner(PROFILE);
+  const mine=!!(PROFILE&&String(lib.email||"").toLowerCase()===String(PROFILE.email||"").toLowerCase());
+  const isManhal=lib.id==="manhal";
+  const books=isManhal?(DB.books||[]).map(b=>({title:b.title,author:b.author,extra:[b.spec,b.year].filter(Boolean).join(" • ")}))
+    :lib.type==="commercial"?d.commercialBooks.filter(b=>b.libraryId===lib.id).map(b=>({title:b.title,author:b.author,extra:(+b.price||0).toLocaleString("ar-EG")+" جنيه سوداني • "+(b.condition||"")}))
+    :(lib.bookTitles||[]).map(t=>({title:t,author:"",extra:""}));
+  const projects=isManhal?(DB.projects||[]).map(pr=>({title:pr.name||pr.title,author:pr.students||"",extra:[pr.spec,pr.year,pr.pdfName?"PDF: "+pr.pdfName:""].filter(Boolean).join(" • ")}))
+    :(lib.projectTitles||[]).map(t=>({title:t,author:"",extra:""}));
+  const media=libraryMedia(d.media,lib.id,null,owner||mine);
+  const counts={books:books.length,projects:projects.length};
+  Object.keys(MEDIA_KINDS).forEach(k=>counts[k]=media.filter(x=>x.kind===k&&x.status!=="suspended").length);
+  $("libPageTitle").textContent=(lib.type==="commercial"?"🏪 ":"🏛️ ")+lib.name+(lib.university?" — "+lib.university:"");
+  $("libPageInfo").innerHTML="صفحة هذه المكتبة داخل الدليل: كتبها ومشاريعها وPDF وأوعيتها منفصلة عن باقي المكتبات، ولا تظهر في الواجهة الرئيسية. "+esc(dirStateLabel(lib))+(placeLine(lib)?" • 📍 "+esc(placeLine(lib)):"")+contactButtons(lib);
+  const tabs=[["books","📖 كتبها"],["projects","🎓 مشاريعها"],["pdf","📕 PDF"],["video","🎬 فيديوهات"],["image","🖼️ صور"],["audio","🎧 صوتيات"],["other","📦 أوعية أخرى"]];
+  $("libPageTabs").innerHTML=tabs.map(t=>'<button type="button" class="chip'+(curLibTab===t[0]?" on":"")+'" onclick="setLibTab(\''+t[0]+'\')">'+t[1]+" ("+(counts[t[0]]||0)+")</button>").join("");
+  const q=norm(($("libPageSearch")||{}).value||"");
+  const hit=x=>!q||norm([x.title,x.author,x.desc,x.extra].join(" ")).includes(q);
+  let rows=[];
+  if(curLibTab==="books"||curLibTab==="projects"){
+    rows=(curLibTab==="books"?books:projects).filter(hit).slice(0,100).map(x=>
+      '<div class="userrow"><div><b>'+(curLibTab==="books"?"📖 ":"🎓 ")+esc(x.title)+'</b>'
+      +(x.author?'<br><span class="hint">'+esc(x.author)+'</span>':"")
+      +(x.extra?'<br><span class="hint">'+esc(x.extra)+'</span>':"")+'</div></div>');
+    if(!rows.length)rows=['<p class="hint">'+(curLibTab==="books"?"لا كتب ظاهرة لهذه المكتبة بعد.":"لا مشاريع ظاهرة لهذه المكتبة بعد.")+'</p>'];
+  }else{
+    rows=media.filter(x=>x.kind===curLibTab).filter(hit).map(x=>
+      '<div class="userrow"><div style="flex:1"><b>'+MEDIA_KINDS[x.kind].icon+" "+esc(x.title)+'</b>'
+      +(x.status==="suspended"?'<br><span class="hint">⛔ موقوف من صاحب المشروع — لا يظهر للزوار</span>':"")
+      +(x.desc?'<br><span class="hint">'+esc(x.desc)+'</span>':"")
+      +'<br>'+mediaPlayer(x)+'</div>'
+      +((owner||mine)?'<div class="row"><button class="btn '+(x.status==="suspended"?"":"red ")+'sm" onclick="suspendMedia(\''+esc(x.id)+'\','+(x.status!=="suspended")+')">'+(x.status==="suspended"?"✔ تفعيل":"⛔ إيقاف")+'</button></div>':"")
+      +'</div>');
+    if(!rows.length)rows=['<p class="hint">لا '+MEDIA_KINDS[curLibTab].label+' في صفحة هذه المكتبة بعد.</p>'];
+  }
+  $("libPageList").innerHTML=rows.join("");
+  const add=$("libMediaAdd");
+  if(add){add.style.display=mine?"block":"none";
+    if(mine&&!libraryHasPaidPlan(lib))$("mediaMsg").textContent="⚠ إضافة الأوعية بعد الاشتراك في أي باقة من الباقات الثلاث وتفعيل صاحب المشروع — التجربة وحدها لا تكفي للأوعية.";}
+}
+async function addLibraryMedia(){
+  const lib=allDirectoryLibs().find(l=>l.id===curLibPageId);
+  const f=($("mediaFile")||{}).files&&$("mediaFile").files[0];
+  const raw={kind:$("mediaKind").value,title:$("mediaTitle").value,desc:$("mediaDesc").value,
+    url:$("mediaUrl").value,fileName:f?f.name:"",mime:f?f.type:"",size:f?f.size:0};
+  if(f&&!$("mediaKind").value)raw.kind=mediaKindFromFile(f.name,f.type);
+  const d=dirLoad();
+  const v=validateMediaUpload(lib,raw,d.media);
+  if(!v.ok){$("mediaMsg").textContent="⛔ "+v.errors.join("؛ ");return;}
+  let dataUrl="";
+  if(f&&!v.item.url){dataUrl=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result||""));r.onerror=()=>res("");r.readAsDataURL(f);});
+    if(!dataUrl){$("mediaMsg").textContent="⛔ تعذر قراءة الملف — جرّب رابطاً https.";return;}}
+  d.media.unshift(Object.assign({id:"md-"+Date.now(),libraryId:lib.id,libraryName:lib.name,status:"active",
+    dataUrl,createdAt:new Date().toISOString()},v.item));
+  logActivity(d,"media","إضافة وعاء "+MEDIA_KINDS[v.item.kind].label+" في "+lib.name+": "+v.item.title);
+  dirSave(d);renderDirectory();renderLibraryPage();
+  $("mediaMsg").textContent="✔ أُضيف «"+v.item.title+"» داخل صفحة مكتبتك فقط.";
+  toast("✔ تمت إضافة الوعاء");}
+function suspendMedia(id,suspend){
+  const d=dirLoad();const x=(d.media||[]).find(m=>m.id===id);if(!x)return;
+  const lib=allDirectoryLibs().find(l=>l.id===x.libraryId);
+  const mine=!!(PROFILE&&lib&&String(lib.email||"").toLowerCase()===String(PROFILE.email||"").toLowerCase());
+  if(!isProjectOwner(PROFILE)&&!mine){toast("⛔ لصاحب المشروع أو صاحب المكتبة فقط");return;}
+  x.status=suspend?"suspended":"active";
+  logActivity(d,suspend?"media-suspend":"media-activate",(suspend?"إيقاف وعاء: ":"تفعيل وعاء: ")+x.title+" ("+(x.libraryName||"")+")");
+  dirSave(d);renderDirectory();renderLibraryPage();
+  toast(suspend?"⛔ أُوقف الوعاء دون حذف":"✔ فُعّل الوعاء");}
 
 function render(){bindSpecTabs();applyLibrary();renderAccount();try{renderDirectory();}catch(e){}
   const copies=DB.books.reduce((s,b)=>s+(+b.copies||0),0);
@@ -5384,6 +5532,13 @@ setInterval(()=>{if(!document.hidden)autoCheckUpdate();},5*60*1000);
       if(DEMO_MODE==="classify"){go("books");openClassify();}
       if(DEMO_MODE==="update"){go("settings");showUpdateBanner(LIB_UI_VERSION+1,"تحديث تجريبي");
         setUpdateProgress(65,"جارٍ تنزيل التحديث… 65% (48KB)");}}
+    if(DEMO_MODE==="library"){
+      const d=dirLoad();
+      if(!d.media.length)d.media.push(
+        {id:"demo-md1",libraryId:"manhal",libraryName:"مكتبة أكاديمية المنهل",kind:"pdf",title:"دليل المكتبة PDF",desc:"ملف تعريفي",url:"https://example.com/guide.pdf",fileName:"",mime:"application/pdf",size:0,status:"active",dataUrl:"",createdAt:new Date().toISOString()},
+        {id:"demo-md2",libraryId:"manhal",libraryName:"مكتبة أكاديمية المنهل",kind:"video",title:"جولة في المكتبة",desc:"فيديو تعريفي",url:"https://example.com/tour.mp4",fileName:"",mime:"video/mp4",size:0,status:"active",dataUrl:"",createdAt:new Date().toISOString()},
+        {id:"demo-md3",libraryId:"manhal",libraryName:"مكتبة أكاديمية المنهل",kind:"audio",title:"محاضرة صوتية",desc:"تسجيل محاضرة",url:"https://example.com/lecture.mp3",fileName:"",mime:"audio/mpeg",size:0,status:"active",dataUrl:"",createdAt:new Date().toISOString()});
+      dirSave(d);hideAuth();render();openLibraryPage("manhal");}
     if(DEMO_MODE==="university"||DEMO_MODE==="commercial"){
       const d=dirLoad();
       if(!d.libs.some(l=>l.id==="demo-com"))d.libs.push({id:"demo-com",type:"commercial",name:"مكتبة النور التجارية",university:"",city:"الخرطوم",district:"السوق العربي",address:"شارع الجمهورية",location:"شارع الجمهورية",mapUrl:"",phone:"0912345678",whatsapp:"0912345678",hours:"يومياً 9ص–9م",about:"كتب جامعية ومدرسية",email:"shop@example.com",uniLogo:"",libLogo:"",plan:"monthly",status:"trial",trialUntil:trialEnd(),subscriptionUntil:"",books:2,projects:0,createdAt:new Date().toISOString()});
