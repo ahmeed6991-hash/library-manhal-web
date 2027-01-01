@@ -15,9 +15,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
 header{background:linear-gradient(135deg,var(--teal2),var(--teal) 60%,#128a72);color:#fff;padding:18px 16px 20px;border-radius:0 0 26px 26px;box-shadow:0 6px 20px rgba(10,79,67,.25)}
-.hrow{display:flex;align-items:center;gap:12px}
-.logo{width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;flex:0 0 auto}
-.logo img{width:100%;height:100%;object-fit:cover}
+.hrow{display:flex;align-items:center;gap:12px;min-width:0}.hrow>div:last-child{min-width:0}
+.logo{width:68px;height:68px;border-radius:18px;background:rgba(255,255,255,.94);border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:35px;overflow:hidden;flex:0 0 auto;padding:4px}
+.logo img{width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:contrast(1.04) saturate(1.05)}
 header h1{font-size:21px;margin:0;line-height:1.3}
 header p{margin:3px 0 0;opacity:.88;font-size:13px}
 main{padding:14px 14px 4px;max-width:760px;margin:auto}
@@ -87,7 +87,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 #authScreen.on{display:block}
 .authCard{background:#fff;border-radius:24px;padding:22px 18px;max-width:440px;margin:24px auto;box-shadow:0 18px 44px rgba(0,0,0,.3)}
 .authCard h2{margin:6px 0 4px;font-size:20px;text-align:center}
-.authCard .logo{margin:auto;background:#e9f2ef;border-color:var(--line)}
+.authCard .logo{width:78px;height:78px;margin:auto;background:#fff;border-color:var(--line);font-size:40px}
 .progress{height:14px;background:#eee7d6;border-radius:99px;overflow:hidden;margin:10px 0}
 .progress .fl{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));width:0;transition:width .2s}
 .syncbar{font-size:12px;opacity:.92;margin-top:4px}
@@ -102,6 +102,11 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 .specHead h3{margin:0;font-size:16px}.specHead .specIc{width:38px;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.75)}
 .projCard{border-inline-start:7px solid var(--teal);overflow:hidden;padding-top:0}
 .projCover{width:calc(100% + 28px);height:190px;object-fit:cover;display:block;margin:0 -14px 12px;background:#eee7d6}
+.pdfItem{cursor:pointer}.pdfItem:active{transform:scale(.995)}
+.pdfHead{display:flex;gap:11px;align-items:flex-start}.pdfHead>div{min-width:0;flex:1}
+.pdfCover{width:62px;height:86px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#f7f3e8;flex:0 0 auto}
+.pdfScore{background:#e9f2ef;color:var(--teal2);border-radius:99px;padding:2px 9px;font-weight:900;font-size:11px}
+.pdfOptionsCover{width:110px;height:152px;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block;margin:8px auto;background:#f7f3e8}
 .projAbstract{background:#f7f5ee;border-radius:13px;padding:10px 12px;margin-top:9px;line-height:1.75;font-size:14px}
 .projAbstract b{display:block;margin-bottom:3px}
 .pdfBox{border:1.5px dashed #b9c9c2;background:#f7fbf9;border-radius:16px;padding:12px;margin-top:10px}
@@ -112,6 +117,34 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:
 .aiCover{width:100%;max-height:340px;object-fit:contain;background:#f7f3e8;border:1.5px solid var(--line);border-radius:16px;display:block}
 .aiMiss{border-color:#e0a800!important;background:#fffaf0}
 .passWrap{position:relative}.passWrap input{padding-inline-end:52px}.eyeBtn{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer;padding:6px}
+
+/* ===== جداول البيانات المعتمدة: مشاريع بالأعوام وكتب بديوي (v2.23) ===== */
+.specTab small{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:2px;line-height:1.45}
+.specTab.on small{color:#d8f3ec}
+.dataCard{background:#fff;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px;box-shadow:0 4px 16px rgba(30,50,45,.07)}
+.dataHead{padding:13px 14px;background:#e9f2ef;border-bottom:1.5px solid #cfe0da}
+.dataHead.book{background:#f7ecd8;border-color:#ead9b8}
+.dataHead h3{margin:0;font-size:17px;color:var(--teal2)}
+.dataHead.book h3{color:#7a4b12}
+.dataHead .hint{margin-top:3px}
+.tblwrap.dataTbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.dataTable{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:12.5px;line-height:1.55}
+table.dataTable th{background:var(--teal2);color:#fff;padding:9px 7px;text-align:right;font-size:12px;line-height:1.35;border-bottom:0}
+table.dataTable.bookTable th{background:#7a4b12}
+table.dataTable td{padding:10px 7px;border-top:1px solid #e7e0d0;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+table.dataTable tbody tr:nth-child(even) td{background:#fbf9f4}
+table.dataTable .num{font-weight:900;color:var(--teal2);font-size:15px;text-align:center;overflow-wrap:anywhere}
+table.dataTable.bookTable .num{color:#7a4b12}
+table.dataTable .center{text-align:center;white-space:nowrap}
+.cellTitle{font-weight:800}
+.cellMeta{color:var(--mut);font-size:11.5px;line-height:1.65;margin-top:4px}
+.deptTag{display:inline-block;background:#e9f2ef;color:var(--teal2);border-radius:99px;padding:2px 8px;font-weight:800;font-size:11px;line-height:1.5}
+.bookTable .deptTag{background:#f7ecd8;color:#7a4b12}
+.rowActions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.rowActions .btn{padding:6px 8px;font-size:12px;border-radius:10px}
+table.projTable th:nth-child(1){width:9%}table.projTable th:nth-child(2){width:24%}table.projTable th:nth-child(3){width:29%}table.projTable th:nth-child(4){width:17%}table.projTable th:nth-child(5){width:21%}
+table.bookTable th:nth-child(1){width:14%}table.bookTable th:nth-child(2){width:23%}table.bookTable th:nth-child(3){width:27%}table.bookTable th:nth-child(4){width:12%}table.bookTable th:nth-child(5){width:14%}table.bookTable th:nth-child(6){width:10%}
+@media (max-width:420px){table.dataTable{font-size:12px}table.dataTable th,table.dataTable td{padding:8px 5px}}
 
 /* ===== ضبط الشاشة على عرض التلفون: لا تجاوز أفقي ولا قصّ (v2.14) ===== */
 html,body{max-width:100%;overflow-x:hidden}
@@ -135,7 +168,7 @@ nav{max-width:100vw}nav button{min-width:0;overflow:hidden}
   main{padding:10px 10px 4px}
   header{padding:14px 12px 16px}
   header h1{font-size:18px}header p{font-size:12px}
-  .logo{width:48px;height:48px;font-size:25px;border-radius:14px}
+  .logo{width:56px;height:56px;font-size:29px;border-radius:15px;padding:3px}
   .card,.item{padding:12px}
   .projCover{width:calc(100% + 24px);margin:0 -12px 12px;height:165px}
   .stat{padding:11px}.stat b{font-size:23px}
@@ -205,18 +238,17 @@ nav{max-width:100vw}nav button{min-width:0;overflow:hidden}
     <input type="file" id="wordFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
   </div>
   <input id="bookSearch" type="search" placeholder="🔍 ابحث بعنوان الكتاب أو المؤلف أو رقم الكتاب…">
-  <div class="hint" style="margin-top:10px">تبويبات التخصصات — اختر تبويباً لعرض كتبه فقط، ولكل تخصص لون وأيقونة:</div><div class="tabBar"><div class="specTabs" id="bookSpecChips"></div></div>
-  <select id="bookDeweyFilter"><option value="">كل تصنيفات ديوي</option></select>
+  <div class="hint" style="margin-top:10px">تبويبات ديوي — اختر رقم التصنيف والقسم لعرض كتبه في جدول:</div><div class="tabBar"><div class="specTabs" id="bookDeweyChips"></div></div>
   <div id="bookList"></div>
 </section>
 
 <!-- كتب PDF -->
 <section class="view" id="v-pdf">
   <div class="card">
-    <h2>📕 كتب PDF مجانية قانونية</h2>
-    <p class="hint">ابحث في الإنترنت من مصادر مفتوحة الوصول والنطاق العام والمكتبات الرسمية (OpenStax وLibreTexts وInternet Archive ومنظمة الصحة العالمية)، واجلب رابط التحميل المباشر وحمّل الكتاب داخل التطبيق. لا توجد روابط مقرصنة، وبعض الكتب الحديثة المحمية بحقوق النشر لن تظهر لأنها ليست مجانية قانونياً.</p>
-    <div class="row"><input id="pdfSearch" type="search" placeholder="🔍 ابحث: anatomy, pharmacology, محاسبة…" style="flex:2">
-    <button class="btn gold" style="flex:1" onclick="searchPdfOnline()">🌐 بحث في الإنترنت</button></div>
+    <h2>🧠 بحث ذكاء اصطناعي عن كتب PDF</h2>
+    <p class="hint">اكتب طلبك بالعربي أو الإنجليزي، مثل «عايز كتاب تشريح للمبتدئين» أو «pharmacology textbook». يفهم التطبيق الموضوع ويترجم مصطلحاته ويبحث في الإنترنت بمصادر مفتوحة الوصول والنطاق العام والمكتبات الرسمية، ثم يرتّب النتائج حسب المطابقة. اضغط أي كتاب لتظهر خيارات <b>قراءة الآن</b> أو <b>تحميل PDF</b>. لا توجد روابط مقرصنة، وبعض الكتب الحديثة المحمية بحقوق النشر لن تظهر لأنها ليست مجانية قانونياً.</p>
+    <div class="row"><input id="pdfSearch" type="search" placeholder="🧠 عايز كتاب تشريح للمبتدئين / anatomy textbook…" style="flex:2">
+    <button class="btn gold" style="flex:1" onclick="searchPdfOnline()">🧠 بحث ذكي في الإنترنت</button></div>
     <div class="chips" id="pdfFieldChips"></div>
     <select id="pdfSpecFilter"><option value="">كل التخصصات</option></select>
     <div class="hint" id="pdfMsg"></div>
@@ -238,16 +270,15 @@ nav{max-width:100vw}nav button{min-width:0;overflow:hidden}
     <input type="file" id="projImportFile" accept=".docx,.json,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/json" hidden>
   </div>
   <input id="projSearch" type="search" placeholder="🔍 ابحث باسم المشروع أو الطلاب أو المشرف…">
-  <div class="hint" style="margin-top:10px">تبويبات التخصصات — اختر تبويباً لعرض مشاريعه فقط، ولكل تخصص لون وأيقونة:</div><div class="tabBar"><div class="specTabs" id="projSpecChips"></div></div>
+  <div class="hint" style="margin-top:10px">تبويبات الأعوام — اختر العام لعرض مشاريع كل الأقسام جواه في جدول واحد:</div><div class="tabBar"><div class="specTabs" id="projYearChips"></div></div>
   <div class="chips" id="projDegreeChips"></div>
-  <select id="projYearFilter"><option value="">كل الأعوام</option></select>
   <div id="projList"></div>
 </section>
 
 <!-- السجلات -->
 <section class="view" id="v-records">
   <div class="card">
-    <div class="hrow"><div class="logo" id="logoBox2" style="width:46px;height:46px;font-size:24px">📚</div>
+    <div class="hrow"><div class="logo" id="logoBox2" style="width:56px;height:56px;font-size:29px;background:#fff">📚</div>
     <div><h2 id="recTitle" style="margin:0">سجلات مكتبة أكاديمية المنهل</h2><div class="hint" id="recDate"></div></div></div>
     <div class="row" style="margin-top:12px">
       <button class="btn ghost" id="recBooksBtn" onclick="showRecord('books')">📖 سجل الكتب</button>
@@ -528,6 +559,22 @@ nav{max-width:100vw}nav button{min-width:0;overflow:hidden}
   </div>
 </div></div>
 
+<!-- خيارات كتاب PDF عند النقر -->
+<div class="sheet" id="pdfOptionsSheet"><div class="box">
+  <h2 id="pdfOptionsTitle">📕 كتاب PDF</h2>
+  <img id="pdfOptionsCover" class="pdfOptionsCover" alt="غلاف الكتاب" style="display:none">
+  <div class="hint" id="pdfOptionsMeta" style="text-align:center"></div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn" onclick="readPdfBook(pdfOptionKey)">📖 قراءة الآن</button>
+    <button class="btn gold" onclick="downloadPdf(pdfOptionKey)">⬇ تحميل PDF</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost" id="pdfOptionsAddBtn" onclick="addPdfToLibrary(pdfOptionKey)">➕ إضافة للمكتبة</button>
+    <button class="btn ghost" onclick="openPdfLink(pdfOptionKey)">🌐 فتح المصدر</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeSheet('pdfOptionsSheet')">إغلاق</button></div>
+</div></div>
+
 <!-- نموذج مشروع -->
 <div class="sheet" id="projSheet"><div class="box">
   <h2 id="projFormTitle">إضافة مشروع تخرج</h2>
@@ -656,28 +703,43 @@ function norm(s){return String(s||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").rep
 function matches(q,fields){q=norm(q);if(!q)return true;return fields.some(f=>norm(f).includes(q));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function formatNames(v){return String(v==null?"":v).split(/\r?\n|[،,؛;|]+|\s+[-–—]\s+/).map(x=>x.trim()).filter(Boolean).join(" - ");}
+const DEWEY_SECTION_NAMES={"004":"الحاسوب","070":"الإعلام","150":"علم النفس","297":"العلوم الإسلامية","300":"العلوم الاجتماعية","330":"الاقتصاد","340":"القانون","370":"التربية","410":"اللغة العربية","420":"اللغة الإنجليزية","510":"الرياضيات","530":"الفيزياء","540":"الكيمياء","570":"الأحياء","610":"الطب","615":"الصيدلة","620":"الهندسة","630":"الزراعة","657":"المحاسبة","658":"إدارة الأعمال","800":"الأدب","900":"التاريخ","910":"الجغرافيا"};
+function deweySectionKey(d){const raw=String(d==null?"":d).replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));const m=raw.match(/\d+(?:\.\d+)?/);if(!m)return "";const n=parseFloat(m[0]);if(isNaN(n)||n<0||n>=1000)return "";return String(Math.floor(n)).padStart(3,"0");}
+function deweySectionName(books,key){if(!key)return "بدون تصنيف ديوي";if(DEWEY_SECTION_NAMES[key])return DEWEY_SECTION_NAMES[key];
+  const counts={};(books||[]).filter(b=>deweySectionKey(b&&b.dewey)===key).forEach(b=>{const sp=String((b&&b.spec)||"").trim();
+    if(sp&&sp!=="أخرى"&&sp!=="بدون تخصص")counts[sp]=(counts[sp]||0)+1;});
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ar"))[0];
+  if(top)return top[0];const main=deweyClass(key);return main?main.name:"قسم ديوي";}
 function bookNoParts(v){const t=String(v==null?"":v).replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));const m=t.match(/\d+/g);return m?m.map(x=>parseInt(x,10)):[];}
-function compareBooks(a,b){const sp=String((a&&a.spec)||"بدون تخصص").localeCompare(String((b&&b.spec)||"بدون تخصص"),"ar");if(sp)return sp;
-  const pa=bookNoParts(a&&a.bookNo),pb=bookNoParts(b&&b.bookNo);
+function compareBookNumbers(a,b){const pa=bookNoParts(a&&a.bookNo),pb=bookNoParts(b&&b.bookNo);
   if(pa.length&&pb.length){for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]==null?-1:pa[i])-(pb[i]==null?-1:pb[i]);if(d)return d;}}
   else if(pa.length)return -1;else if(pb.length)return 1;
   return String((a&&a.title)||"").localeCompare(String((b&&b.title)||""),"ar")||String((a&&a.bookNo)||"").localeCompare(String((b&&b.bookNo)||""),"ar");}
+function compareBooks(a,b){const ka=deweySectionKey(a&&a.dewey),kb=deweySectionKey(b&&b.dewey);
+  if(ka&&kb&&ka!==kb)return parseInt(ka,10)-parseInt(kb,10);
+  if(ka&&!kb)return -1;if(!ka&&kb)return 1;
+  return compareBookNumbers(a,b);}
 function sortLibraryData(data){if(!data)return data;if(Array.isArray(data.books))data.books.sort(compareBooks);if(Array.isArray(data.projects))data.projects.sort(compareProjects);return data;}
-function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل الكتب"],["رقم الكتاب داخل القسم","العنوان","المؤلف","التخصص","تصنيف ديوي","القسم الرئيسي","ISBN","الناشر","سنة النشر","رقم الطبعة","النسخ","مكان الرف","الحالة","المجال","رابط PDF","المصدر","ملاحظات"]];
-  [...books].sort(compareBooks).forEach(b=>{const d=deweyClass(b.dewey);rows.push([b.bookNo,b.title,b.author,b.spec||"بدون تخصص",b.dewey,d?(d.code+" - "+d.name):"",b.isbn||"",b.publisher||"",b.year||"",b.edition||"",b.copies,b.shelf,b.status,b.field||"",b.pdfUrl||"",b.source||"",b.notes]);});
+function booksCSV(books,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل الكتب"],["رقم الكتاب","العنوان","المؤلف","الطبعة","القسم","النسخ","تصنيف ديوي","قسم ديوي","ISBN","الناشر","سنة النشر","مكان الرف","الحالة","المجال","رابط PDF","المصدر","ملاحظات"]];
+  [...books].sort(compareBooks).forEach(b=>{const key=deweySectionKey(b.dewey);
+    rows.push([b.bookNo,b.title,formatNames(b.author),b.edition||"",b.spec||"بدون تخصص",b.copies,b.dewey,
+      key?(key+" - "+deweySectionName(books,key)):"بدون تصنيف ديوي",b.isbn||"",b.publisher||"",b.year||"",b.shelf,b.status,b.field||"",b.pdfUrl||"",b.source||"",b.notes]);});
   return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
-function compareProjects(a,b){const ya=parseInt(a.year,10),yb=parseInt(b.year,10);
-  return String(a.spec||"").localeCompare(String(b.spec||""),"ar")||
-    ((isNaN(ya)?9999:ya)-(isNaN(yb)?9999:yb))||
-    String(a.degree||"غيره").localeCompare(String(b.degree||"غيره"),"ar")||
-    String(a.name||"").localeCompare(String(b.name||""),"ar");}
-function projectYearNumbers(projects){const counts={},out={};[...(projects||[])].sort(compareProjects).forEach(p=>{const k=String(p.spec||"بدون تخصص")+"|"+String(p.year||"بدون عام");counts[k]=(counts[k]||0)+1;out[p.id]=counts[k];});return out;}
+function compareProjects(a,b){const ya=parseInt(a&&a.year,10),yb=parseInt(b&&b.year,10);
+  return ((isNaN(ya)?9999:ya)-(isNaN(yb)?9999:yb))||
+    String((a&&a.spec)||"بدون تخصص").localeCompare(String((b&&b.spec)||"بدون تخصص"),"ar")||
+    String((a&&a.name)||"").localeCompare(String((b&&b.name)||""),"ar")||
+    String((a&&a.degree)||"غيره").localeCompare(String((b&&b.degree)||"غيره"),"ar")||
+    formatNames(a&&a.students).localeCompare(formatNames(b&&b.students),"ar");}
+function projectYearNumbers(projects){const counts={},out={};[...(projects||[])].sort(compareProjects).forEach(p=>{
+  const k=String(p.year||"بدون عام");counts[k]=(counts[k]||0)+1;out[p.id]=counts[k];});return out;}
 function sortedProjectYears(projects){return [...new Set((projects||[]).map(p=>String(p.year||"")).filter(Boolean))]
   .sort((a,b)=>(parseInt(a,10)||9999)-(parseInt(b,10)||9999)||a.localeCompare(b,"ar"));}
-function projectsCSV(projects,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل مشاريع التخرج"],["رقم المشروع داخل العام","اسم المشروع","إعداد الطلاب","المشرف","العام","التخصص","الدرجة","نبذة / مستخلص الدراسة","ملف PDF","صفحات النسخة الكاملة","صفحات اطلاع الزائر","ملاحظات"]];
+function projectsCSV(projects,lib){const rows=[[lib||"مكتبة أكاديمية المنهل"],["سجل مشاريع التخرج"],["الرقم","اسم المشروع","إعداد الطلاب","المشرف","القسم","العام","الدرجة","نبذة / مستخلص الدراسة","ملف PDF","صفحات النسخة الكاملة","صفحات اطلاع الزائر","ملاحظات"]];
   const yearNums=projectYearNumbers(projects);
   [...projects].sort(compareProjects)
-  .forEach(p=>rows.push([yearNums[p.id]||"",p.name,p.students,p.supervisor,p.year,p.spec,p.degree||"غيره",p.abstract||"",p.pdfName||"",p.pdfPages||"",p.pdfGuestPages||"",p.notes]));
+  .forEach(p=>rows.push([yearNums[p.id]||"",p.name,formatNames(p.students),p.supervisor,p.spec||"بدون تخصص",p.year,p.degree||"غيره",p.abstract||"",p.pdfName||"",p.pdfPages||"",p.pdfGuestPages||"",p.notes]));
   return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");}
 function makeBackup(data){return JSON.stringify({app:"library-inventory",version:1,exportedAt:new Date().toISOString(),library:data.library,books:data.books,projects:data.projects},null,2);}
 function parseBackup(text){const o=JSON.parse(text);if(!o||o.app!=="library-inventory"||!Array.isArray(o.books)||!Array.isArray(o.projects))throw new Error("ملف غير صالح");
@@ -824,6 +886,107 @@ function archiveSearchUrl(q){return "https://archive.org/advancedsearch.php?q="+
 function archivePdfFromMetadata(meta){const files=(meta&&meta.files)||[];const pdfs=files.filter(f=>/\.pdf$/i.test(f.name||"")&&!/(_text|_djvu|_jp2|_thumb)/i.test(f.name));
   pdfs.sort((a,b)=>(+a.size||1e18)-(+b.size||1e18));if(!pdfs.length)return "";
   const id=(meta.metadata&&meta.metadata.identifier)||"";return id?("https://archive.org/download/"+encodeURIComponent(id)+"/"+pdfs[0].name.split("/").map(encodeURIComponent).join("/")):"";}
+
+/* ===== بحث ذكاء اصطناعي عن كتب PDF: فهم الطلب وتوسيع المصطلحات والترتيب =====
+   التحليل على الجهاز: يفهم العربية/الإنجليزية ويترجم مصطلحات الموضوع،
+   والبحث نفسه في مصادر إنترنت مفتوحة الوصول/نطاق عام فقط. */
+const PDF_AI_TERMS=[
+ [/تشريح|anatomy/,"anatomy","طب","طبية وصحية"],
+ [/أدوية|ادوية|عقاقير|pharmacology/,"pharmacology","صيدلة","طبية وصحية"],
+ [/صيدلة|صيدلاني|pharmacy/,"pharmacy","صيدلة","طبية وصحية"],
+ [/تمريض|nursing/,"nursing","تمريض","طبية وصحية"],
+ [/مختبرات|مختبر|تحاليل|laboratory|hematology|دم/,"medical laboratory hematology","مختبرات طبية","طبية وصحية"],
+ [/طب|طبي|medicine|medical/,"medicine","طب","طبية وصحية"],
+ [/محاسبة|accounting/,"accounting","محاسبة","إدارة واقتصاد"],
+ [/اقتصاد|economics/,"economics","اقتصاد","إدارة واقتصاد"],
+ [/إدارة أعمال|ادارة اعمال|business administration|management/,"business administration management","إدارة أعمال","إدارة واقتصاد"],
+ [/تسويق|marketing/,"marketing","تسويق","إدارة واقتصاد"],
+ [/مصارف|بنوك|banking|finance|تمويل/,"banking finance","مصارف","إدارة واقتصاد"],
+ [/حاسوب|كمبيوتر|computer science/,"computer science","علوم حاسوب","هندسة وحاسوب"],
+ [/برمجة|programming|python|java|javascript/,"programming","تقنية معلومات","هندسة وحاسوب"],
+ [/شبكات|networks|networking/,"computer networks","شبكات","هندسة وحاسوب"],
+ [/قواعد بيانات|database/,"database systems","تقنية معلومات","هندسة وحاسوب"],
+ [/هندسة مدنية|civil engineering/,"civil engineering","هندسة مدنية","هندسة وحاسوب"],
+ [/هندسة كهربائية|electrical engineering/,"electrical engineering","هندسة كهربائية","هندسة وحاسوب"],
+ [/هندسة|engineering/,"engineering","هندسة","هندسة وحاسوب"],
+ [/قانون|law/,"law","قانون","إنسانيات واجتماعية"],
+ [/رياضيات|mathematics|calculus|algebra/,"mathematics calculus","رياضيات","جامعية علمية"],
+ [/فيزياء|physics/,"physics","فيزياء","جامعية علمية"],
+ [/كيمياء|chemistry/,"chemistry","كيمياء","جامعية علمية"],
+ [/أحياء|احياء|biology/,"biology","أحياء","جامعية علمية"],
+ [/تاريخ|history/,"history","تاريخ","إنسانيات واجتماعية"],
+ [/لغة إنجليزية|لغة انجليزية|english grammar|english language/,"english grammar","لغة إنجليزية","إنسانيات واجتماعية"],
+ [/قرآن|قران|تفسير|علوم إسلامية|علوم اسلامية|islamic/,"islamic studies quran","علوم إسلامية","إنسانيات واجتماعية"],
+ [/زراعة|agriculture/,"agriculture","زراعة","جامعية علمية"],
+ [/تربية|تعليم|education/,"education","تربية","إنسانيات واجتماعية"],
+];
+function expandPdfQuery(q){
+  const original=String(q||"").trim();
+  let clean=original.replace(/^(عايز|عاوز|أريد|اريد|ابحث|ابحث لي|بحث|جيب|هات|داير)\s+/i,"")
+    .replace(/\b(pdf|كتاب|كتب|book|books)\b/gi," ").replace(/\s+/g," ").trim();
+  if(!clean)clean=original;
+  const hay=norm(clean)+" "+clean.toLowerCase(),mapped=[],specs=[],fields=[];
+  PDF_AI_TERMS.forEach(([re,en,spec,field])=>{if(re.test(hay)){mapped.push(en);specs.push(spec);fields.push(field);}});
+  const latin=(clean.match(/[A-Za-z][A-Za-z0-9+.-]*/g)||[])
+    .filter(w=>!/^(pdf|book|books|textbook|the|and|for|of|in|to|a|an)$/i.test(w));
+  const beginner=/مبتدئ|مبتدئين|beginner|introduction|introductory|أساسيات|اساسيات|مدخل/i.test(clean);
+  const english=[...new Set([...mapped,...latin,...(beginner?["introduction beginner"]:[])].join(" ").split(/\s+/).filter(Boolean))].join(" ")||clean;
+  const terms=[...new Set((english+" "+clean).toLowerCase().split(/[^a-z0-9\u0600-\u06FF]+/)
+    .map(norm).filter(w=>w.length>2&&!/^(pdf|book|books|textbook|كتاب|كتب)$/.test(w)))];
+  const spec=specs[0]||inferSpecFromText(clean+" "+english)||"";
+  const field=fields[0]||"أخرى";
+  const queries=[...new Set([english,clean,english+" textbook"].map(x=>x.trim()).filter(Boolean))];
+  return{original,clean,english,terms,spec,field,queries,beginner};}
+function pdfAiScore(item,plan){
+  const title=norm(item&&item.title),author=norm(item&&item.author),
+    hay=title+" "+author+" "+norm(item&&item.spec)+" "+norm(item&&item.source);
+  let score=item&&item.url?35:15;const reasons=[];
+  const hits=(plan.terms||[]).filter(t=>t&&hay.includes(t));
+  if(hits.length){score+=Math.min(40,Math.round(hits.length/Math.max(1,plan.terms.length)*40));
+    reasons.push("مطابقة الموضوع");}
+  if(plan.spec&&norm(item&&item.spec)===norm(plan.spec)){score+=10;reasons.push("نفس التخصص");}
+  if(/openstax|libretexts|who|منظمة الصحة|internet archive|google books|openalex|open library/i.test(String(item&&item.source||""))){
+    score+=8;reasons.push("مصدر مفتوح موثوق");}
+  if(item&&item.cover){score+=3;reasons.push("له غلاف");}
+  if(item&&item.year){score+=2;reasons.push("سنة نشر معروفة");}
+  return{score:Math.min(99,score),reason:reasons.join(" — ")||"نتيجة قريبة من بحثك"};}
+function rankPdfResults(items,plan){
+  const seen=new Set(),out=[];
+  (items||[]).forEach(x=>{if(!x||!x.title||!x.url)return;
+    const key=norm(x.title)+"|"+norm(x.author),urlKey=String(x.url).split("?")[0].toLowerCase();
+    if(seen.has(key)||seen.has(urlKey))return;seen.add(key);seen.add(urlKey);
+    const r=pdfAiScore(x,plan);out.push(Object.assign({},x,{score:r.score,reason:r.reason}));});
+  return out.sort((a,b)=>b.score-a.score||String(a.title).localeCompare(String(b.title),"ar"));}
+function pdfSearchUrls(plan){
+  const q=encodeURIComponent(plan.english);
+  return{archive:archiveSearchUrl(plan.english),
+    google:"https://www.googleapis.com/books/v1/volumes?q="+q+"&filter=free-ebooks&printType=books&maxResults=20&orderBy=relevance",
+    openalex:"https://api.openalex.org/works?search="+q+"&filter="+encodeURIComponent("type:book,open_access.is_oa:true")+"&per-page=20",
+    openlibrary:"https://openlibrary.org/search.json?q="+q+"&has_fulltext=true&limit=12&fields=title,author_name,first_publish_year,ia,cover_i,language"};}
+function googleBooksPdfItems(data,plan){
+  return ((data&&data.items)||[]).map(it=>{const v=it.volumeInfo||{},a=it.accessInfo||{},
+      pdf=(a.pdf&&a.pdf.downloadLink)||"",read=a.webReaderLink||pdf;
+    if(!v.title||(!pdf&&!read)||!(a.publicDomain||a.viewability==="ALL_PAGES"))return null;
+    const fix=u=>String(u||"").replace(/^http:\/\//,"https://");
+    return{title:v.title,author:(v.authors||[]).join("، "),field:plan.field,spec:plan.spec,
+      source:"Google Books — مجاني/نطاق عام",url:fix(pdf||read),readUrl:fix(read),
+      cover:fix(v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)),
+      year:String(v.publishedDate||"").slice(0,4)};}).filter(Boolean);}
+function openAlexPdfItems(data,plan){
+  return ((data&&data.results)||[]).map(w=>{
+    const loc=w.best_oa_location||w.primary_location||{},url=loc.pdf_url||"";
+    if(!w.display_name||!url)return null;
+    return{title:w.display_name,
+      author:(w.authorships||[]).map(x=>x.author&&x.author.display_name).filter(Boolean).slice(0,4).join("، "),
+      field:plan.field,spec:plan.spec,source:"OpenAlex — وصول مفتوح",url,readUrl:url,
+      cover:"",year:w.publication_year?String(w.publication_year):""};}).filter(Boolean);}
+function openLibraryPdfItems(data,plan){
+  return ((data&&data.docs)||[]).map(d=>{const ia=Array.isArray(d.ia)?d.ia[0]:d.ia;
+    if(!d.title||!ia)return null;
+    return{title:d.title,author:(d.author_name||[]).join("، "),field:plan.field,spec:plan.spec,
+      source:"Open Library / Internet Archive — نص كامل",identifier:ia,url:"",readUrl:"",
+      cover:d.cover_i?("https://covers.openlibrary.org/b/id/"+d.cover_i+"-M.jpg"):"",
+      year:d.first_publish_year?String(d.first_publish_year):""};}).filter(Boolean);}
 function makePdfFromJpegs(pages){
   const enc=new TextEncoder();let out=[];let len=0;const offsets=[];
   const push=b=>{if(typeof b==="string")b=enc.encode(b);out.push(b);len+=b.length;};
@@ -1743,7 +1906,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=23;
+const LIB_UI_VERSION=24;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -2028,14 +2191,14 @@ function applyClassification(books,approvals){
     if(touched)changed.push(b.id);});
   return changed;}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,projectCover,bookCover,compareBooks,bookNoParts,sortLibraryData,compareProjects,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
+if(typeof module!=="undefined"&&module.exports){module.exports={DEWEY,deweyClass,norm,matches,booksCSV,projectsCSV,makeBackup,parseBackup,findDupBook,LIB_UI_VERSION,ADMIN_EMAIL,canPerform,enqueueOp,mergeServer,mergeServerSafe,bookToRow,rowToBook,projToRow,rowToProj,uiUpdateAvailable,parseUiVersion,shouldNotifyUpdate,UPDATE_BASE_URL,parseUpdateInfo,isbnValid,extractEdition,autoCropBounds,extractFromTexts,extractProjectFromTexts,suggestDewey,SPEC_DEWEY,RESET_REDIRECT,roleLabel,PDF_FIELDS,PDF_CATALOG,isPdfUrl,archiveSearchUrl,archivePdfFromMetadata,expandPdfQuery,pdfAiScore,rankPdfResults,pdfSearchUrls,googleBooksPdfItems,openAlexPdfItems,openLibraryPdfItems,makePdfFromJpegs,WORD_COLUMNS,parseDocxXml,extractBooksFromDocx,booksFromParagraphs,validateWordBooks,readDocxBooks,makeWordTemplate,makeZipStored,crc32,inferSpecFromText,inferSpecFromDewey,inferYearFromText,sessionRefreshDelay,isDefinitiveAuthError,specIdentity,projectCover,bookCover,compareBooks,compareBookNumbers,bookNoParts,sortLibraryData,compareProjects,formatNames,deweySectionKey,deweySectionName,DEWEY_SECTION_NAMES,projectYearNumbers,sortedProjectYears,guestPreviewPageIndices,safeImg,missingColumnFromError,stripMissingColumns,cleanPdfExtractedText,extractAbstractFromText,extractPdfText,makeGuestPreviewPdf,CLASSIFY_RULES,isUnclassifiedBook,bookNeedsSpec,classifyBook,classifyUnclassified,applyClassification,buildClassifyContext,PROJECT_IMPORT_COLUMNS,projectHeaderKey,cleanImportedProject,projectDedupText,projectImportKey,projectImportDuplicate,validateProjectImport,mergeProjectImport,projectHeadingContext,extractProjectsFromDocx,projectsFromParagraphs,readDocxProjects,parseProjectImportJson,makeProjectWordTemplate};}
 
 /* ===== التطبيق ===== */
 const DEMO=location.search.includes("demo");
 const DEMO_MODE=(location.search.match(/demo=([a-z]+)/)||[])[1]||(DEMO?"admin":"");
 const KEY=DEMO?"libinv_demo":"libinv_v1";
 let DB={library:{name:"مكتبة أكاديمية المنهل",logo:""},books:[],projects:[]};
-let curView="home",bookSpec="",projSpec="",projDegree="",pdfField="",pdfOnline=[],recKind="books",editBookId=null,editProjId=null,bookPhotos=[],projPhotos=[],camKind=null,camTarget="book";
+let curView="home",bookDeweyTab=null,projYearTab=null,projDegree="",pdfField="",pdfOnline=[],recKind="books",editBookId=null,editProjId=null,bookPhotos=[],projPhotos=[],camKind=null,camTarget="book";
 function save(){try{sortLibraryData(DB);const raw=JSON.stringify(DB);localStorage.setItem(KEY,raw);nativeStatePut(KEY,raw);}catch(e){toast("⚠ تعذر الحفظ — مساحة الهاتف ممتلئة؟");}}
 function normalizeDB(o){if(!o||typeof o!=="object")return null;
   return{library:(o.library&&typeof o.library==="object")?{name:o.library.name||"مكتبة أكاديمية المنهل",logo:o.library.logo||""}:{name:"مكتبة أكاديمية المنهل",logo:""},
@@ -2099,8 +2262,8 @@ function render(){bindSpecTabs();applyLibrary();renderAccount();
   $("specList").innerHTML=[...new Set([...PRESET_SPECS,...DB.books.map(b=>b.spec),...DB.projects.map(p=>p.spec)].filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join("");}
 function chips(el,specs,cur,fn){$(el).innerHTML='<button class="chip'+(cur===""?" on":"")+'" onclick="'+fn+'(\'\')">الكل</button>'+
   specs.map(s=>'<button class="chip'+(cur===s?" on":"")+'" onclick="'+fn+'(this.dataset.s)" data-s="'+esc(s)+'">'+esc(s)+"</button>").join("");}
-function setBookSpec(s){bookSpec=bookSpec===s?"":s;renderBooks();if(bookSpec){const el=$("bookList");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});}}
-function setProjSpec(s){projSpec=projSpec===s?"":s;renderProjects();if(projSpec){const el=$("projList");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});}}
+function setBookDeweyTab(s){bookDeweyTab=bookDeweyTab===s?null:s;renderBooks();if(bookDeweyTab!==null){const el=$("bookList");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});}}
+function setProjYearTab(s){projYearTab=projYearTab===s?null:s;renderProjects();if(projYearTab!==null){const el=$("projList");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});}}
 function setProjDegree(s){projDegree=s;renderProjects();}
 let specTabsBound=false;
 function bindSpecTabs(){if(specTabsBound)return;specTabsBound=true;
@@ -2108,20 +2271,21 @@ function bindSpecTabs(){if(specTabsBound)return;specTabsBound=true;
     const btn=ev.target&&ev.target.closest?ev.target.closest(".specTab[data-kind]"):null;
     if(!btn)return;
     ev.preventDefault();
-    if(btn.dataset.kind==="books")setBookSpec(btn.dataset.s||"");
-    else if(btn.dataset.kind==="projects")setProjSpec(btn.dataset.s||"");
+    if(btn.dataset.kind==="books")setBookDeweyTab(btn.dataset.s||"");
+    else if(btn.dataset.kind==="projects")setProjYearTab(btn.dataset.s||"");
   },true);}
-function renderBookSpecTabs(){
-  const specs=[...new Set(DB.books.map(b=>b.spec||"بدون تخصص"))].sort((a,b)=>a.localeCompare(b,"ar"));
-  $("bookSpecChips").innerHTML=specs.map(spec=>{
-    const id=specIdentity(spec),books=DB.books.filter(b=>(b.spec||"بدون تخصص")===spec)
-      .sort(compareBooks),cover=books.map(bookCover).find(Boolean);
-    return '<button type="button" class="specTab'+(bookSpec===spec?" on":"")+'" data-kind="books" aria-pressed="'+(bookSpec===spec)+'" data-s="'+esc(spec)+
-      '" style="border-color:'+id.color+(bookSpec===spec?";background:"+id.color:"")+
-      '">'+
-      (cover?'<img src="'+safeImg(cover)+'" alt="غلاف كتاب من تخصص '+esc(spec)+'">':
+function renderBookDeweyTabs(){
+  const keys=[...new Set(DB.books.map(b=>deweySectionKey(b.dewey)))]
+    .sort((a,b)=>(a===""?1:b===""?-1:parseInt(a,10)-parseInt(b,10)));
+  $("bookDeweyChips").innerHTML=keys.map(key=>{
+    const books=DB.books.filter(b=>deweySectionKey(b.dewey)===key).sort(compareBookNumbers),
+      name=deweySectionName(DB.books,key),id=specIdentity(name),cover=books.map(bookCover).find(Boolean),
+      on=bookDeweyTab===key;
+    return '<button type="button" class="specTab'+(on?" on":"")+'" data-kind="books" aria-pressed="'+on+'" data-s="'+esc(key)+
+      '" style="border-color:'+id.color+(on?";background:"+id.color:"")+'">'+
+      (cover?'<img src="'+safeImg(cover)+'" alt="غلاف كتاب من قسم '+esc(name)+'">':
         '<span class="specIc" style="color:'+id.color+'">'+id.icon+'</span>')+
-      '<span>'+esc(spec)+' ('+books.length+')</span></button>';}).join("");
+      '<span><b>'+esc(key||"—")+'</b><small>'+esc(name)+' ('+books.length+')</small></span></button>';}).join("");
 }
 function renderClassifyCard(){
   const card=$("classifyCard");if(!card)return;
@@ -2132,123 +2296,99 @@ function renderClassifyCard(){
     $("classifyBtn").textContent="🧠 صنّف الكتب غير المصنفة ("+n+")";}}
 function renderBooks(){
   renderClassifyCard();
-  renderBookSpecTabs();
-  const df=$("bookDeweyFilter");if(df.options.length<2)Object.keys(DEWEY).forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=DEWEY[c]+" ("+String(c).padStart(3,"0")+")";df.appendChild(o);});
-  const q=$("bookSearch").value,dv=df.value;
-  $("bookSearch").style.display=bookSpec?"":"none";df.style.display=bookSpec?"":"none";
-  if(!bookSpec){$("bookList").innerHTML=DB.books.length
-    ?'<div class="empty tabHint">📖 اختر تبويب تخصص من الأعلى لعرض كتبه هنا.</div>'
+  renderBookDeweyTabs();
+  const q=$("bookSearch").value;
+  $("bookSearch").style.display=bookDeweyTab!==null?"":"none";
+  if(bookDeweyTab===null){$("bookList").innerHTML=DB.books.length
+    ?'<div class="empty tabHint">📖 اختر تبويب ديوي من الأعلى لعرض كتب القسم في جدول هنا.</div>'
     :'<div class="empty">📖 لا توجد كتب بعد.<br>'+(canPerform(PROFILE,"add")?"اضغط + لإضافة كتاب.":"")+'</div>';return;}
-  const list=DB.books.filter(b=>((b.spec||"بدون تخصص")===bookSpec)&&(!dv||(deweyClass(b.dewey)||{}).code==dv)&&matches(q,[b.title,b.author,b.bookNo,b.dewey,b.spec,b.shelf]))
-    .sort(compareBooks);
-  const bySpec={};list.forEach(b=>{(bySpec[b.spec||"بدون تخصص"]=bySpec[b.spec||"بدون تخصص"]||[]).push(b);});
-  $("bookList").innerHTML=list.length?Object.keys(bySpec).sort((a,b)=>a.localeCompare(b,"ar")).map(sp=>{
-    const identity=specIdentity(sp),specBooks=bySpec[sp],cover=specBooks.map(bookCover).find(Boolean);
-    return '<div class="specHead" style="border-color:'+identity.color+';background:'+identity.color+'14">'+
-      (cover?'<img class="specThumb" src="'+safeImg(cover)+'" alt="غلاف كتاب من تخصص '+esc(sp)+'">':
-        '<span class="specIc" style="color:'+identity.color+'">'+identity.icon+'</span>')+
-      '<div><h3 style="color:'+identity.color+'">'+'تخصص '+esc(sp)+'</h3>'+
-      '<div class="hint">'+specBooks.length+' كتاب — مرتبة برقم الكتاب من الأول للآخر داخل القسم</div></div></div>'+
-    '<h3 class="grp">📖 كتب قسم '+esc(sp)+" ("+specBooks.length+") — الترتيب برقم الكتاب</h3>"+
-    specBooks.map(b=>{
-      const d=deweyClass(b.dewey),fx=suggestDewey(b),coverImg=bookCover(b),
-        otherPhotos=(b.photos||[]).filter(ph=>ph.img&&ph.img!==coverImg);
-      return '<div class="item projCard" style="border-inline-start-color:'+identity.color+'">'+
-        (coverImg?'<img class="projCover" src="'+safeImg(coverImg)+'" alt="صورة غلاف كتاب '+esc(b.title)+'">':"")+
-        '<h3>'+esc(b.bookNo||"—")+'. '+esc(b.title)+'</h3>'+
-        (otherPhotos.length?'<div class="thumbs">'+otherPhotos.map(ph=>'<img src="'+safeImg(ph.img)+'" alt="'+esc(ph.kind||"")+'">').join("")+'</div>':"")+
-        '<div class="meta">'+
-        (b.author?"المؤلف: "+esc(b.author)+"<br>":"")+
-        '<span class="tag" style="background:'+identity.color+'18;color:'+identity.color+'">'+esc(sp)+'</span>'+
-        (d?'<span class="tag gold">ديوي '+esc(b.dewey)+" — "+esc(d.name)+"</span>":"")+
-        '<span class="tag gold">رقم الكتاب داخل قسم '+esc(sp)+': '+esc(b.bookNo||"—")+'</span>'+
-        '<span class="tag">النسخ: '+(+b.copies||0)+'</span>'+
-        (b.shelf?'<span class="tag">'+esc(b.shelf)+"</span>":"")+'<span class="tag">'+esc(b.status||"متاح")+"</span>"+
-        (b.isbn?'<span class="tag" dir="ltr">ISBN '+esc(b.isbn)+"</span>":"")+
-        (b.publisher?'<span class="tag">'+esc(b.publisher)+"</span>":"")+
-        (b.year?'<span class="tag">سنة النشر: '+esc(b.year)+"</span>":"")+
-        (b.edition?'<span class="tag gold">الطبعة '+esc(b.edition)+"</span>":"")+
-        (b.notes?"<br>"+esc(b.notes):"")+'</div>'+
-        (fx?'<div class="fixbox">⚠ '+(fx.wrong?"يبدو أن تصنيف ديوي الحالي ("+esc(fx.current)+") غير مناسب":"لا يوجد تصنيف ديوي")+' — المقترح <b>'+fx.code+" — "+esc(fx.name)+"</b> ("+esc(fx.reason)+'). لن يتغير شيء دون موافقتك.<div class="row" style="margin-top:7px"><button class="btn gold sm" onclick="applyDeweyFix(\''+b.id+'\',\''+fx.code+'\')">✔ تطبيق التصحيح</button></div></div>':"")+
-        '<div class="row" style="margin-top:10px">'+
+  const key=bookDeweyTab,name=deweySectionName(DB.books,key),
+    sectionBooks=DB.books.filter(b=>deweySectionKey(b.dewey)===key),
+    list=sectionBooks.filter(b=>matches(q,[b.title,formatNames(b.author),b.bookNo,b.dewey,b.spec,b.edition,b.shelf]))
+      .sort(compareBookNumbers);
+  if(!list.length){$("bookList").innerHTML='<div class="empty">📖 لا توجد كتب مطابقة في قسم '+esc(key||"بدون تصنيف ديوي")+'.</div>';return;}
+  $("bookList").innerHTML='<div class="dataCard"><div class="dataHead book"><h3>'+esc(key?key+" — "+name:name)+'</h3>'+
+    '<div class="hint">'+list.length+' كتاب — الترتيب برقم الكتاب تصاعدياً من أصغر رقم داخل القسم، دون تغيير رقم الكتاب</div></div>'+
+    '<div class="tblwrap dataTbl"><table class="dataTable bookTable"><thead><tr><th>رقم الكتاب</th><th>العنوان</th><th>المؤلف</th><th>الطبعة</th><th>القسم</th><th>النسخ</th></tr></thead><tbody>'+
+    list.map(b=>{
+      const sp=b.spec||"بدون تخصص",identity=specIdentity(sp),fx=suggestDewey(b),
+        meta=[b.dewey?"ديوي "+b.dewey:"",b.shelf||"",b.status||"متاح",b.isbn?"ISBN "+b.isbn:"",
+          b.publisher||"",b.year?"سنة النشر: "+b.year:"",b.notes||""].filter(Boolean).join(" — ");
+      return '<tr><td class="num">'+esc(b.bookNo||"—")+'</td>'+
+        '<td><div class="cellTitle">'+esc(b.title)+'</div>'+
+        (meta?'<div class="cellMeta">'+esc(meta)+'</div>':"")+
+        (fx?'<div class="fixbox">⚠ '+(fx.wrong?"يبدو أن تصنيف ديوي الحالي ("+esc(fx.current)+") غير مناسب":"لا يوجد تصنيف ديوي")+
+          ' — المقترح <b>'+esc(fx.code)+" — "+esc(fx.name)+"</b> ("+esc(fx.reason)+'). لن يتغير شيء دون موافقتك.'+
+          '<div class="rowActions"><button class="btn gold sm" onclick="applyDeweyFix(\''+esc(b.id)+'\',\''+esc(fx.code)+'\')">✔ تطبيق التصحيح</button></div></div>':"")+
+        '<div class="rowActions">'+
         (canPerform(PROFILE,"edit")?'<button class="btn ghost sm" onclick="openBook(\''+esc(b.id)+'\')">✏ تعديل</button>':"")+
         (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delBook(\''+esc(b.id)+'\')">🗑 حذف</button>':"")+
-        '</div></div>';}).join("");}).join("")
-    :'<div class="empty">📖 لا توجد كتب مطابقة.<br>'+(canPerform(PROFILE,"add")?"اضغط + لإضافة كتاب.":"")+'</div>';}
-function renderProjectSpecTabs(){
-  const specs=[...new Set(DB.projects.map(p=>p.spec||"بدون تخصص"))].sort((a,b)=>a.localeCompare(b,"ar"));
-  let html=specs.map(spec=>{
-    const id=specIdentity(spec),projects=DB.projects.filter(p=>(p.spec||"بدون تخصص")===spec)
-      .sort(compareProjects),cover=projects.map(projectCover).find(Boolean);
-    return '<button type="button" class="specTab'+(projSpec===spec?" on":"")+'" data-kind="projects" aria-pressed="'+(projSpec===spec)+'" data-s="'+esc(spec)+
-      '" style="border-color:'+id.color+(projSpec===spec?";background:"+id.color:"")+
-      '">'+
-      (cover?'<img src="'+safeImg(cover)+'" alt="غلاف مشروع من تخصص '+esc(spec)+'">':
-        '<span class="specIc" style="color:'+id.color+'">'+id.icon+'</span>')+
-      '<span>'+esc(spec)+' ('+projects.length+')</span></button>';}).join("");
-  $("projSpecChips").innerHTML=html;
+        '</div></td>'+
+        '<td>'+esc(formatNames(b.author)||"—")+'</td>'+
+        '<td class="center">'+esc(b.edition||"—")+'</td>'+
+        '<td><span class="deptTag" style="background:'+identity.color+'18;color:'+identity.color+'">'+esc(sp)+'</span></td>'+
+        '<td class="center"><b>'+(+b.copies||0)+'</b></td></tr>';}).join("")+
+    '</tbody></table></div></div>';}
+function renderProjectYearTabs(){
+  const years=sortedProjectYears(DB.projects);
+  if(DB.projects.some(p=>!String(p.year||"")))years.push("");
+  $("projYearChips").innerHTML=years.map(year=>{
+    const count=DB.projects.filter(p=>String(p.year||"")===year).length,on=projYearTab===year;
+    return '<button type="button" class="specTab'+(on?" on":"")+'" data-kind="projects" aria-pressed="'+on+'" data-s="'+esc(year)+
+      '" style="border-color:var(--teal)'+(on?";background:var(--teal)":"")+'">'+
+      '<span class="specIc">📅</span><span><b>'+esc(year||"بدون عام")+'</b><small>'+count+' مشروع</small></span></button>';}).join("");
 }
 function renderProjects(){
-  renderProjectSpecTabs();
+  renderProjectYearTabs();
   chips("projDegreeChips",["بكالوريوس","دبلوم","غيره"].filter(d=>DB.projects.some(p=>(p.degree||"غيره")===d)),projDegree,"setProjDegree");
-  const yf=$("projYearFilter"),cur=yf.value;
-  yf.innerHTML='<option value="">كل الأعوام — من الأقدم للأحدث</option>'+
-    sortedProjectYears(DB.projects).map(y=>'<option'+(y===cur?" selected":"")+">"+esc(y)+"</option>").join("");
-  const q=$("projSearch").value,yv=yf.value;
-  $("projSearch").style.display=projSpec?"":"none";$("projDegreeChips").style.display=projSpec?"":"none";yf.style.display=projSpec?"":"none";
-  if(!projSpec){$("projList").innerHTML=DB.projects.length
-    ?'<div class="empty tabHint">🎓 اختر تبويب تخصص من الأعلى لعرض مشاريعه هنا.</div>'
+  const q=$("projSearch").value;
+  $("projSearch").style.display=projYearTab!==null?"":"none";
+  $("projDegreeChips").style.display=projYearTab!==null?"":"none";
+  if(projYearTab===null){$("projList").innerHTML=DB.projects.length
+    ?'<div class="empty tabHint">🎓 اختر تبويب عام من الأعلى لعرض مشاريع كل الأقسام في جدول هنا.</div>'
     :'<div class="empty">🎓 لا توجد مشاريع بعد.<br>'+(canPerform(PROFILE,"add")?"اضغط + لإضافة مشروع.":"")+'</div>';return;}
-  const list=DB.projects.filter(p=>((p.spec||"بدون تخصص")===projSpec)&&
-      (!projDegree||(p.degree||"غيره")===projDegree)&&(!yv||String(p.year)===yv)&&
-      matches(q,[p.name,p.students,p.supervisor,p.spec,p.year,p.degree||"غيره",p.abstract,p.pdfName]))
-    .sort(compareProjects);
-  const bySpecYear={};
-  list.forEach(p=>{const sp=p.spec||"بدون تخصص",y=p.year||"بدون عام";
-    ((bySpecYear[sp]=bySpecYear[sp]||{})[y]=bySpecYear[sp][y]||[]).push(p);});
-  $("projList").innerHTML=list.length?Object.keys(bySpecYear).sort((a,b)=>a.localeCompare(b,"ar")).map(sp=>{
-    const identity=specIdentity(sp),specProjects=Object.values(bySpecYear[sp]).flat(),
-      cover=specProjects.map(projectCover).find(Boolean);
-    return '<div class="specHead" style="border-color:'+identity.color+';background:'+identity.color+'14">'+
-      (cover?'<img class="specThumb" src="'+safeImg(cover)+'" alt="غلاف مشروع من تخصص '+esc(sp)+'">':
-        '<span class="specIc" style="color:'+identity.color+'">'+identity.icon+'</span>')+
-      '<div><h3 style="color:'+identity.color+'">'+'تخصص '+esc(sp)+'</h3>'+
-      '<div class="hint">'+specProjects.length+' مشروع — الأعوام من الأقدم للأحدث</div></div></div>'+
-    Object.keys(bySpecYear[sp]).sort((a,b)=>(parseInt(a,10)||9999)-(parseInt(b,10)||9999)).map(y=>
-      '<h3 class="grp">📅 مشاريع عام '+esc(y)+" ("+bySpecYear[sp][y].length+")</h3>"+
-      bySpecYear[sp][y].map((p,idx)=>{
-        const coverImg=projectCover(p),otherPhotos=(p.photos||[]).filter(ph=>ph.img&&ph.img!==coverImg);
-        const hasPdf=!!(p.pdfPath||p.pdfGuestPath||p.pdfName),staff=canPerform(PROFILE,"projectFull");
-        return '<div class="item projCard" style="border-inline-start-color:'+identity.color+'">'+
-          (coverImg?'<img class="projCover" src="'+safeImg(coverImg)+'" alt="صورة غلاف مشروع '+esc(p.name)+'">':"")+
-          '<h3>'+(idx+1)+'. '+esc(p.name)+'</h3>'+
-          (otherPhotos.length?'<div class="thumbs">'+otherPhotos.map(ph=>'<img src="'+safeImg(ph.img)+'" alt="'+esc(ph.kind||"")+'">').join("")+'</div>':"")+
-          '<div class="meta">'+
-          (p.students?"إعداد: "+esc(p.students)+"<br>":"")+
-          (p.supervisor?"المشرف: "+esc(p.supervisor)+"<br>":"")+
-          '<span class="tag" style="background:'+identity.color+'18;color:'+identity.color+'">'+esc(sp)+'</span>'+
-          '<span class="tag">'+esc(p.degree||"غيره")+'</span><span class="tag gold">عام '+esc(p.year||"—")+'</span><span class="tag gold">رقم المشروع داخل عام '+esc(y)+': '+(idx+1)+"</span>"+
-          (hasPdf?'<span class="tag">📕 PDF'+(p.pdfPages?" — "+p.pdfPages+" صفحة":"")+'</span>':"")+
-          (p.notes?"<br>"+esc(p.notes):"")+'</div>'+
-          (p.abstract?'<div class="projAbstract"><b>🧠 نبذة / مستخلص الدراسة</b>'+esc(p.abstract)+'</div>':"")+
-          '<div class="row" style="margin-top:10px">'+
-          (hasPdf?'<button class="btn sm" style="background:'+identity.color+'" onclick="openProjectPdf(\''+esc(p.id)+'\')">'+
-            (staff?"📄 عرض النسخة الكاملة":"👀 اطلاع الزائر — نسخة محدودة")+'</button>':"")+
-          (canPerform(PROFILE,"edit")?'<button class="btn ghost sm" onclick="openProject(\''+esc(p.id)+'\')">✏ تعديل</button>':"")+
-          (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delProject(\''+esc(p.id)+'\')">🗑 حذف</button>':"")+
-          '</div></div>';}).join("")).join("");}).join("")
-    :'<div class="empty">🎓 لا توجد مشاريع مطابقة.<br>'+(canPerform(PROFILE,"add")?"اضغط + لإضافة مشروع.":"")+'</div>';}
+  const year=projYearTab,yearNums=projectYearNumbers(DB.projects),
+    list=DB.projects.filter(p=>String(p.year||"")===year&&
+      (!projDegree||(p.degree||"غيره")===projDegree)&&
+      matches(q,[p.name,formatNames(p.students),p.supervisor,p.spec,p.year,p.degree||"غيره",p.abstract,p.pdfName]))
+      .sort(compareProjects);
+  if(!list.length){$("projList").innerHTML='<div class="empty">🎓 لا توجد مشاريع مطابقة في عام '+esc(year||"بدون عام")+'.</div>';return;}
+  $("projList").innerHTML='<div class="dataCard"><div class="dataHead"><h3>📅 مشاريع عام '+esc(year||"بدون عام")+'</h3>'+
+    '<div class="hint">'+list.length+' مشروع — كل الأقسام داخل العام، مرتبة بالقسم ثم اسم المشروع، والترقيم داخل العام يبدأ من جديد</div></div>'+
+    '<div class="tblwrap dataTbl"><table class="dataTable projTable"><thead><tr><th>الرقم</th><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>القسم</th></tr></thead><tbody>'+
+    list.map(p=>{
+      const sp=p.spec||"بدون تخصص",identity=specIdentity(sp),
+        hasPdf=!!(p.pdfPath||p.pdfGuestPath||p.pdfName),staff=canPerform(PROFILE,"projectFull"),
+        meta=[p.degree||"غيره",hasPdf?"📕 PDF"+(p.pdfPages?" — "+p.pdfPages+" صفحة":""):"",p.notes||""].filter(Boolean).join(" — ");
+      return '<tr><td class="num">'+(yearNums[p.id]||"")+'</td>'+
+        '<td><div class="cellTitle">'+esc(p.name)+'</div>'+
+        (meta?'<div class="cellMeta">'+esc(meta)+'</div>':"")+
+        (p.abstract?'<details class="projAbstract"><summary><b>🧠 نبذة / مستخلص الدراسة</b></summary>'+esc(p.abstract)+'</details>':"")+
+        '<div class="rowActions">'+
+        (hasPdf?'<button class="btn sm" style="background:'+identity.color+'" onclick="openProjectPdf(\''+esc(p.id)+'\')">'+
+          (staff?"📄 عرض النسخة الكاملة":"👀 اطلاع الزائر — نسخة محدودة")+'</button>':"")+
+        (canPerform(PROFILE,"edit")?'<button class="btn ghost sm" onclick="openProject(\''+esc(p.id)+'\')">✏ تعديل</button>':"")+
+        (canPerform(PROFILE,"delete")?'<button class="btn red sm" onclick="delProject(\''+esc(p.id)+'\')">🗑 حذف</button>':"")+
+        '</div></td>'+
+        '<td>'+esc(formatNames(p.students)||"—")+'</td>'+
+        '<td>'+esc(p.supervisor||"—")+'</td>'+
+        '<td><span class="deptTag" style="background:'+identity.color+'18;color:'+identity.color+'">'+esc(sp)+'</span></td></tr>';}).join("")+
+    '</tbody></table></div></div>';}
 function showRecord(k){recKind=k;renderRecord();}
 function renderRecord(){$("recDate").textContent="تاريخ السجل: "+new Date().toLocaleDateString("ar-EG");
   $("recBooksBtn").style.outline=recKind==="books"?"2px solid var(--teal)":"none";
   $("recProjBtn").style.outline=recKind==="projects"?"2px solid var(--teal)":"none";
-  if(recKind==="books"){$("recTable").innerHTML=DB.books.length?'<table><tr><th>الغلاف</th><th>رقم الكتاب داخل القسم</th><th>العنوان</th><th>المؤلف</th><th>التخصص</th><th>ديوي</th><th>النسخ</th><th>الرف</th><th>الحالة</th><th>PDF</th></tr>'+
-    [...DB.books].sort(compareBooks).map(b=>{const id=specIdentity(b.spec),cover=bookCover(b);
-      return "<tr><td>"+(cover?'<img class="specThumb" src="'+safeImg(cover)+'" alt="">':id.icon)+"</td><td>"+esc(b.bookNo)+"</td><td>"+esc(b.title)+"</td><td>"+esc(b.author)+'</td><td style="color:'+id.color+';font-weight:800">'+id.icon+" "+esc(b.spec||"بدون تخصص")+"</td><td>"+esc(b.dewey)+"</td><td>"+(+b.copies||0)+"</td><td>"+esc(b.shelf)+"</td><td>"+esc(b.status)+"</td><td>"+(b.pdfUrl?"📕":"")+"</td></tr>";}).join("")+"</table>"
+  if(recKind==="books"){$("recTable").innerHTML=DB.books.length?'<table><tr><th>رقم الكتاب</th><th>العنوان</th><th>المؤلف</th><th>الطبعة</th><th>القسم</th><th>النسخ</th><th>ديوي</th><th>الرف</th><th>الحالة</th><th>PDF</th></tr>'+
+    [...DB.books].sort(compareBooks).map(b=>{const id=specIdentity(b.spec);
+      return "<tr><td>"+esc(b.bookNo||"—")+"</td><td>"+esc(b.title)+"</td><td>"+esc(formatNames(b.author))+"</td><td>"+esc(b.edition||"—")+
+        '</td><td style="color:'+id.color+';font-weight:800">'+esc(b.spec||"بدون تخصص")+"</td><td>"+(+b.copies||0)+"</td><td>"+esc(b.dewey)+
+        "</td><td>"+esc(b.shelf)+"</td><td>"+esc(b.status)+"</td><td>"+(b.pdfUrl?"📕":"")+"</td></tr>";}).join("")+"</table>"
     :'<div class="empty">لا توجد كتب في السجل بعد.</div>';}
-  else{const yearNums=projectYearNumbers(DB.projects);$("recTable").innerHTML=DB.projects.length?'<table><tr><th>الغلاف</th><th>رقم المشروع داخل العام</th><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>العام</th><th>التخصص</th><th>الدرجة</th><th>نبذة الدراسة</th><th>PDF</th></tr>'+
-    [...DB.projects].sort(compareProjects).map(p=>{const id=specIdentity(p.spec),cover=projectCover(p);
-      return "<tr><td>"+(cover?'<img class="specThumb" src="'+safeImg(cover)+'" alt="">':id.icon)+"</td><td>"+(yearNums[p.id]||"")+"</td><td>"+esc(p.name)+"</td><td>"+esc(p.students)+"</td><td>"+esc(p.supervisor)+"</td><td>"+esc(p.year)+'</td><td style="color:'+id.color+';font-weight:800">'+id.icon+" "+esc(p.spec||"بدون تخصص")+"</td><td>"+esc(p.degree||"غيره")+"</td><td>"+esc(p.abstract||"")+"</td><td>"+(p.pdfName?"📕 "+esc(p.pdfName):"")+"</td></tr>";}).join("")+"</table>"
+  else{const yearNums=projectYearNumbers(DB.projects);$("recTable").innerHTML=DB.projects.length?'<table><tr><th>الرقم</th><th>اسم المشروع</th><th>إعداد الطلاب</th><th>المشرف</th><th>القسم</th><th>العام</th><th>الدرجة</th><th>نبذة الدراسة</th><th>PDF</th></tr>'+
+    [...DB.projects].sort(compareProjects).map(p=>{const id=specIdentity(p.spec);
+      return "<tr><td>"+(yearNums[p.id]||"")+"</td><td>"+esc(p.name)+"</td><td>"+esc(formatNames(p.students))+"</td><td>"+esc(p.supervisor)+
+        '</td><td style="color:'+id.color+';font-weight:800">'+esc(p.spec||"بدون تخصص")+"</td><td>"+esc(p.year)+"</td><td>"+esc(p.degree||"غيره")+
+        "</td><td>"+esc(p.abstract||"")+"</td><td>"+(p.pdfName?"📕 "+esc(p.pdfName):"")+"</td></tr>";}).join("")+"</table>"
     :'<div class="empty">لا توجد مشاريع في السجل بعد.</div>';}}
 function closeSheet(id){$(id).classList.remove("on");}
 function deweyHint(){const d=deweyClass($("bDewey").value);$("bDeweyHint").textContent=d?("القسم الرئيسي: "+d.code+" — "+d.name):($("bDewey").value?"رقم ديوي غير مكتمل (من 000 إلى 999)":"");}
@@ -2444,13 +2584,14 @@ function showProjectPdfPage(index){
   el.src=String(img).startsWith("data:")?img:"data:image/jpeg;base64,"+img;
   el.style.display="block";
   $("projPdfPageLabel").textContent="صفحة "+(cur.page+1)+" من "+cur.pages+
-    (cur.staff?" — نسخة كاملة":" — اطلاع زائر محدود");}
+    (cur.external?" — كتاب مجاني قانوني":cur.staff?" — نسخة كاملة":" — اطلاع زائر محدود");}
 function stepProjectPdfPage(delta){
   if(currentProjectPdf)showProjectPdfPage(currentProjectPdf.page+delta);}
 async function downloadCurrentProjectPdf(){
   const cur=currentProjectPdf;
-  if(!cur||!cur.staff||!canPerform(PROFILE,"projectFull")){
-    toast("⚠ تنزيل النسخة الكاملة للإدارة فقط");return;}
+  if(!cur||(!cur.external&&(!cur.staff||!canPerform(PROFILE,"projectFull")))||
+     (cur.external&&!canPerform(PROFILE,"download"))){
+    toast("⚠ لا صلاحية لتحميل هذا الملف");return;}
   saveBinaryFile(cur.name,new Uint8Array(await cur.blob.arrayBuffer()),"application/pdf");}
 function closeProjectPdf(){
   const sheet=$("projPdfSheet");if(sheet)sheet.classList.remove("on");
@@ -2573,15 +2714,24 @@ async function pushPendingProjectPdfs(){
 
 /* ===== كتب PDF: بحث إنترنت قانوني + تحميل داخل التطبيق ===== */
 function setPdfField(f){pdfField=f;renderPdf();}
+let pdfOptionKey="";
 function pdfItemHtml(x,idx,online){
-  const inLib=DB.books.some(b=>b.pdfUrl&&b.pdfUrl===x.url);
-  return '<div class="item"><h3>'+esc(x.title)+'</h3><div class="meta">'+
-   (x.author?esc(x.author)+"<br>":"")+'<span class="tag">'+esc(x.field||"أخرى")+'</span>'+
-   (x.spec?'<span class="tag">'+esc(x.spec)+'</span>':"")+'<span class="tag gold">'+esc(x.source||"مصدر مفتوح")+'</span>'+
-   (inLib?'<span class="tag">✔ في مكتبتك</span>':"")+'</div>'+
-   '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="downloadPdf(\''+(online?"on":"cat")+idx+'\')">⬇ تحميل داخل التطبيق</button>'+
-   '<button class="btn ghost sm" onclick="openPdfLink(\''+(online?"on":"cat")+idx+'\')">فتح الرابط</button>'+
-   (inLib||!canPerform(PROFILE,"add")?"":'<button class="btn gold sm" onclick="addPdfToLibrary(\''+(online?"on":"cat")+idx+'\')">➕ إضافة للمكتبة</button>')+
+  const key=(online?"on":"cat")+idx,inLib=DB.books.some(b=>b.pdfUrl&&b.pdfUrl===x.url);
+  return '<div class="item pdfItem" role="button" tabindex="0" onclick="openPdfOptions(\''+key+'\')">'+
+   '<div class="pdfHead">'+(x.cover?'<img class="pdfCover" src="'+safeImg(x.cover)+'" alt="غلاف '+esc(x.title)+'">':"")+
+   '<div><h3>'+esc(x.title)+'</h3><div class="meta">'+
+   (x.author?esc(formatNames(x.author))+"<br>":"")+
+   (x.score?'<span class="pdfScore">🧠 مطابقة '+x.score+'%</span> ':"")+
+   '<span class="tag">'+esc(x.field||"أخرى")+'</span>'+
+   (x.spec?'<span class="tag">'+esc(x.spec)+'</span>':"")+
+   (x.year?'<span class="tag">عام '+esc(x.year)+'</span>':"")+
+   '<span class="tag gold">'+esc(x.source||"مصدر مفتوح")+'</span>'+
+   (inLib?'<span class="tag">✔ في مكتبتك</span>':"")+
+   (x.reason?'<br>سبب الترتيب: '+esc(x.reason):"")+'</div></div></div>'+
+   '<div class="row" style="margin-top:8px">'+
+   '<button class="btn sm" onclick="event.stopPropagation();readPdfBook(\''+key+'\')">📖 قراءة الآن</button>'+
+   '<button class="btn gold sm" onclick="event.stopPropagation();downloadPdf(\''+key+'\')">⬇ تحميل PDF</button>'+
+   '<button class="btn ghost sm" onclick="event.stopPropagation();openPdfOptions(\''+key+'\')">خيارات</button>'+
    '</div></div>';}
 let pdfShown=[];
 function renderPdf(){
@@ -2590,28 +2740,68 @@ function renderPdf(){
   const specs=[...new Set([...PDF_CATALOG.map(x=>x.spec),...DB.books.filter(b=>b.pdfUrl).map(b=>b.spec)].filter(Boolean))].sort();
   sf.innerHTML='<option value="">كل التخصصات</option>'+specs.map(x=>'<option'+(x===cur?" selected":"")+">"+esc(x)+"</option>").join("");
   const q=$("pdfSearch")?$("pdfSearch").value:"",sv=sf.value;
-  const mine=DB.books.filter(b=>b.pdfUrl).map(b=>({title:b.title,author:b.author,field:b.field||"أخرى",spec:b.spec,source:b.source||"مكتبتي",url:b.pdfUrl}));
+  const mine=DB.books.filter(b=>b.pdfUrl).map(b=>({title:b.title,author:b.author,field:b.field||"أخرى",spec:b.spec,source:b.source||"مكتبتي",url:b.pdfUrl,readUrl:b.pdfUrl}));
   const all=[...mine,...PDF_CATALOG.filter(c=>!mine.some(m=>m.url===c.url))];
   pdfShown=all.filter(x=>(!pdfField||x.field===pdfField)&&(!sv||x.spec===sv)&&matches(q,[x.title,x.author,x.spec,x.field,x.source]));
   $("pdfList").innerHTML='<h3 class="grp">📚 كتب PDF في المكتبة والمصادر المفتوحة ('+pdfShown.length+')</h3>'+
-    (pdfShown.length?pdfShown.map((x,i)=>pdfItemHtml(x,i,false)).join(""):'<div class="empty">لا توجد كتب مطابقة. جرّب بحث الإنترنت.</div>');
-  $("pdfOnlineList").innerHTML=pdfOnline.length?'<h3 class="grp">🌐 نتائج بحث الإنترنت ('+pdfOnline.length+')</h3>'+pdfOnline.map((x,i)=>pdfItemHtml(x,i,true)).join(""):"";
+    (pdfShown.length?pdfShown.map((x,i)=>pdfItemHtml(x,i,false)).join(""):'<div class="empty">لا توجد كتب مطابقة. جرّب البحث الذكي في الإنترنت.</div>');
+  $("pdfOnlineList").innerHTML=pdfOnline.length?'<h3 class="grp">🧠 نتائج البحث الذكي في الإنترنت ('+pdfOnline.length+') — اضغط أي كتاب للقراءة أو التحميل</h3>'+pdfOnline.map((x,i)=>pdfItemHtml(x,i,true)).join(""):"";
 }
-function pdfByKey(k){return k.startsWith("on")?pdfOnline[+k.slice(2)]:pdfShown[+k.slice(3)];}
-function openPdfLink(k){const x=pdfByKey(k);if(x)window.open(x.url,"_blank","noopener,noreferrer");}
+function pdfByKey(k){return k&&k.startsWith("on")?pdfOnline[+k.slice(2)]:pdfShown[+String(k||"").slice(3)];}
+function openPdfOptions(k){const x=pdfByKey(k);if(!x)return;pdfOptionKey=k;
+  $("pdfOptionsTitle").textContent="📕 "+x.title;
+  const cover=$("pdfOptionsCover");
+  cover.style.display=x.cover?"block":"none";if(x.cover)cover.src=safeImg(x.cover);
+  $("pdfOptionsMeta").innerHTML=(x.author?esc(formatNames(x.author))+"<br>":"")+
+    (x.score?"🧠 مطابقة "+x.score+"% — "+esc(x.reason||"")+"<br>":"")+
+    esc(x.source||"مصدر مفتوح")+(x.year?" — عام "+esc(x.year):"")+
+    "<br>اختر قراءة الكتاب الآن داخل التطبيق أو تحميله PDF على جهازك.";
+  const inLib=DB.books.some(b=>b.pdfUrl&&b.pdfUrl===x.url);
+  $("pdfOptionsAddBtn").style.display=(!inLib&&canPerform(PROFILE,"add"))?"block":"none";
+  $("pdfOptionsSheet").classList.add("on");}
+function openPdfLink(k){const x=pdfByKey(k);if(x)window.open(x.readUrl||x.url,"_blank","noopener,noreferrer");}
+async function fetchPdfBlob(x){
+  const r=await fetchWithTimeout(x.url,{cache:"no-store",mode:"cors"},90000);
+  if(!r.ok)throw new Error("المصدر رد بـ "+r.status);
+  const blob=await r.blob(),head=new Uint8Array(await blob.slice(0,4).arrayBuffer());
+  if(String.fromCharCode.apply(null,head)!=="%PDF")throw new Error("الرابط لا يعيد ملف PDF مباشراً");
+  return blob;}
+async function readPdfBook(k){const x=pdfByKey(k);if(!x)return;
+  closeSheet("pdfOptionsSheet");
+  closeProjectPdf();
+  $("projPdfTitle").textContent="📕 "+x.title;
+  $("projPdfMeta").textContent=(x.author?formatNames(x.author)+" — ":"")+(x.source||"مصدر مفتوح")+(x.year?" — عام "+x.year:"");
+  $("projPdfAbstract").style.display="none";
+  $("projPdfAccess").textContent="📖 قراءة داخل التطبيق من مصدر مجاني قانوني. يمكنك أيضاً تحميل الكتاب من الزر أسفل العارض.";
+  $("projPdfDownloadBtn").textContent="⬇ تحميل PDF";
+  $("projPdfDownloadBtn").style.display=canPerform(PROFILE,"download")?"block":"none";
+  $("projPdfSheet").classList.add("on");
+  $("projPdfFrame").style.display="none";$("projPdfPageImg").style.display="none";
+  $("projPdfPageControls").style.display="none";
+  try{
+    const blob=await fetchPdfBlob(x);
+    currentProjectPdf={blob,name:x.title.replace(/[^\w\u0600-\u06FF -]+/g,"").trim().slice(0,60)+".pdf",
+      staff:true,external:true,page:0,pages:0,url:""};
+    await renderCurrentProjectPdf();
+  }catch(e){
+    $("projPdfAccess").textContent="⚠ تعذرت القراءة داخل التطبيق من هذا المصدر ("+e.message+") — نفتح رابط القراءة الرسمي.";
+    setTimeout(()=>window.open(x.readUrl||x.url,"_blank","noopener,noreferrer"),700);}}
 async function downloadPdf(k){const x=pdfByKey(k);if(!x)return;
-  toast("⬇ جارٍ تحميل «"+x.title+"» داخل التطبيق…");
-  try{const r=await fetch(x.url);if(!r.ok)throw new Error(r.status);
-    const blob=await r.blob();const name=x.title.replace(/[^\w\u0600-\u06FF -]+/g,"").trim().slice(0,60)+".pdf";
+  closeSheet("pdfOptionsSheet");
+  toast("⬇ جارٍ تحميل «"+x.title+"» PDF…");
+  try{const blob=await fetchPdfBlob(x);
+    const name=x.title.replace(/[^\w\u0600-\u06FF -]+/g,"").trim().slice(0,60)+".pdf";
     if(navigator.share&&navigator.canShare){const f=new File([blob],name,{type:"application/pdf"});
       if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:x.title});toast("✔ تمت مشاركة/حفظ الكتاب");return;}}
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast("✔ تم تحميل الكتاب PDF");
-  }catch(e){toast("⚠ تعذر التحميل المباشر من المصدر، نفتح الرابط الرسمي");window.open(x.url,"_blank","noopener,noreferrer");}}
+  }catch(e){toast("⚠ تعذر التحميل المباشر من المصدر، نفتح رابط المصدر الرسمي");
+    window.open(x.url,"_blank","noopener,noreferrer");}}
 function addPdfToLibrary(k){if(!canPerform(PROFILE,"add")){toast("⚠ الزائر للتصفح والتحميل فقط");return;}const x=pdfByKey(k);if(!x)return;
+  closeSheet("pdfOptionsSheet");
   if(DB.books.some(b=>b.pdfUrl===x.url)){toast("الكتاب موجود في مكتبتك أصلاً");return;}
   const b={id:uid(),title:x.title,author:x.author||"",spec:x.spec||"",dewey:(SPEC_DEWEY[x.spec]||""),bookNo:"PDF-"+Date.now().toString().slice(-6),
-    isbn:"",publisher:x.source||"",year:"",photos:[],copies:0,shelf:"PDF",status:"إلكتروني",field:x.field||"أخرى",pdfUrl:x.url,source:x.source||"",notes:"كتاب إلكتروني من مصدر مجاني قانوني"};
+    isbn:"",publisher:x.source||"",year:x.year||"",photos:x.cover?[{kind:"cover",img:x.cover}]:[],copies:0,shelf:"PDF",status:"إلكتروني",field:x.field||"أخرى",pdfUrl:x.url,source:x.source||"",notes:"كتاب إلكتروني من مصدر مجاني قانوني"};
   DB.books.push(b);save();queueUpsert("library_books",bookToRow(b));render();syncSoon();toast("✔ أُضيف إلى سجل الكتب وسيتزامن");}
 function openPdfBook(){if(!canPerform(PROFILE,"add")){toast("⚠ الزائر للتصفح والتحميل فقط");return;}$("pdfField").innerHTML=PDF_FIELDS.map(f=>"<option>"+f+"</option>").join("");
   ["pdfTitle","pdfAuthor","pdfSpec","pdfUrl","pdfSource"].forEach(id=>$(id).value="");
@@ -2619,26 +2809,53 @@ function openPdfBook(){if(!canPerform(PROFILE,"add")){toast("⚠ الزائر ل
 function savePdfBook(){const title=$("pdfTitle").value.trim(),url=$("pdfUrl").value.trim();
   if(!title){toast("⚠ اكتب عنوان الكتاب");return;}
   if(!isPdfUrl(url)){toast("⚠ الصق رابط تحميل مباشر صحيح يبدأ بـ https");return;}
-  pdfOnline=[];pdfShown=[{title,author:$("pdfAuthor").value.trim(),field:$("pdfField").value,spec:$("pdfSpec").value.trim(),source:$("pdfSource").value.trim()||"رابط مضاف يدوياً",url}];
+  pdfOnline=[];pdfShown=[{title,author:$("pdfAuthor").value.trim(),field:$("pdfField").value,spec:$("pdfSpec").value.trim(),source:$("pdfSource").value.trim()||"رابط مضاف يدوياً",url,readUrl:url}];
   addPdfToLibrary("cat0");closeSheet("pdfSheet");go("pdf");}
+async function fetchJsonTimeout(url,ms){
+  const r=await fetchWithTimeout(url,{cache:"no-store",mode:"cors"},ms||20000);
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+async function resolveArchivePdf(identifier){
+  const meta=await fetchJsonTimeout("https://archive.org/metadata/"+encodeURIComponent(identifier),20000);
+  return archivePdfFromMetadata(meta);}
 async function searchPdfOnline(){const q=$("pdfSearch").value.trim();
-  if(!q){toast("⚠ اكتب كلمة البحث أولاً، مثال: anatomy");return;}
-  $("pdfMsg").textContent="🌐 جارٍ البحث في المصادر القانونية المفتوحة…";pdfOnline=[];renderPdf();
-  try{
-    const r=await fetch(archiveSearchUrl(q));if(!r.ok)throw new Error(r.status);
-    const docs=((await r.json()).response||{}).docs||[];
-    const found=[];
-    for(const d of docs.slice(0,8)){
-      try{const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(d.identifier));
-        const url=archivePdfFromMetadata(await mr.json());
-        if(url)found.push({title:d.title||d.identifier,author:Array.isArray(d.creator)?d.creator.join("، "):(d.creator||""),
-          field:pdfField||"أخرى",spec:$("pdfSpecFilter").value||"",source:"Internet Archive — مفتوح/نطاق عام",url});
-      }catch(e){}
-    }
-    pdfOnline=found;
-    $("pdfMsg").textContent=found.length?("✔ وُجد "+found.length+" كتاباً برابط PDF مباشر من مصادر قانونية مفتوحة.")
-      :"لم يُوجد كتاب PDF مجاني قانوني بهذا البحث. جرّب كلمة إنجليزية أو عنواناً آخر؛ الكتب المحمية لا تظهر هنا.";
-  }catch(e){$("pdfMsg").textContent="⚠ تعذر البحث — تحقق من الاتصال بالإنترنت وحاول مرة أخرى.";}
+  if(!q){toast("⚠ اكتب طلبك أولاً، مثال: عايز كتاب تشريح للمبتدئين");return;}
+  const plan=expandPdfQuery(q),urls=pdfSearchUrls(plan);
+  if(pdfField)plan.field=pdfField;
+  const specFilter=$("pdfSpecFilter").value;if(specFilter)plan.spec=specFilter;
+  $("pdfMsg").textContent="🧠 فهمت طلبك: "+(plan.spec?"تخصص "+plan.spec+" — ":"")+
+    "أبحث الآن عن «"+plan.english+"» في مصادر الإنترنت المفتوحة وأرتّب النتائج…";
+  pdfOnline=[];renderPdf();
+  const catalog=PDF_CATALOG.filter(x=>matches(plan.clean,[x.title,x.author,x.spec,x.field])||
+      plan.terms.some(t=>norm(x.title+" "+x.spec).includes(t)))
+    .map(x=>Object.assign({},x,{readUrl:x.url}));
+  const jobs=[
+    fetchJsonTimeout(urls.archive).then(async data=>{
+      const docs=((data&&data.response)||{}).docs||[];
+      const found=await Promise.all(docs.slice(0,8).map(async d=>{
+        try{const url=await resolveArchivePdf(d.identifier);if(!url)return null;
+          return{title:d.title||d.identifier,
+            author:Array.isArray(d.creator)?d.creator.join("، "):(d.creator||""),
+            field:plan.field,spec:plan.spec,source:"Internet Archive — مفتوح/نطاق عام",
+            url,readUrl:url,cover:"https://archive.org/services/img/"+encodeURIComponent(d.identifier),
+            year:String(d.date||"").slice(0,4)};}catch(e){return null;}}));
+      return found.filter(Boolean);}),
+    fetchJsonTimeout(urls.google).then(data=>googleBooksPdfItems(data,plan)),
+    fetchJsonTimeout(urls.openalex).then(data=>openAlexPdfItems(data,plan)),
+    fetchJsonTimeout(urls.openlibrary).then(async data=>{
+      const items=openLibraryPdfItems(data,plan).slice(0,6);
+      const found=await Promise.all(items.map(async x=>{
+        try{const url=await resolveArchivePdf(x.identifier);if(!url)return null;
+          return Object.assign({},x,{url,readUrl:url});}catch(e){return null;}}));
+      return found.filter(Boolean);}),
+  ];
+  const settled=await Promise.allSettled(jobs);
+  const found=settled.flatMap(r=>r.status==="fulfilled"?r.value:[]);
+  pdfOnline=rankPdfResults([...catalog,...found],plan).slice(0,24);
+  const failed=settled.filter(r=>r.status==="rejected").length;
+  $("pdfMsg").textContent=pdfOnline.length?
+    ("✔ وجدت "+pdfOnline.length+" كتاب PDF من مصادر قانونية مفتوحة، مرتبة بالذكاء حسب المطابقة. اضغط أي كتاب لخيارات القراءة أو التحميل."+
+      (failed?" (تعذر الوصول لبعض المصادر، والنتائج من الباقي)":"")):
+    "لم أجد كتاب PDF مجانياً قانونياً بهذا الطلب. جرّب عنواناً أو مصطلحاً آخر؛ الكتب المحمية بحقوق النشر لا تظهر هنا.";
   renderPdf();}
 /* تصدير السجل/الفهرس ملف PDF حقيقي مرسوم على الجهاز */
 async function exportRecordPdf(){
@@ -2831,12 +3048,11 @@ $("importFile").addEventListener("change",e=>{const f=e.target.files[0];e.target
 function saveSettings(){if(!canPerform(PROFILE,"settings")){toast("⚠ بيانات المكتبة للأدمن فقط");return;}DB.library.name=$("setLibName").value.trim()||"مكتبة أكاديمية المنهل";save();render();pushSettings();toast("✔ تم حفظ بيانات المكتبة");}
 function removeLogo(){if(!canPerform(PROFILE,"settings")){toast("⚠ الشعار للأدمن فقط");return;}if(confirm("إزالة شعار المكتبة؟")){DB.library.logo="";save();render();pushSettings();toast("تمت إزالة الشعار");}}
 $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,320/Math.max(img.width,img.height));
+  const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,512/Math.max(img.width,img.height));
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     if(!canPerform(PROFILE,"settings")){toast("⚠ الشعار للأدمن فقط");return;}DB.library.logo=c.toDataURL("image/png");save();render();pushSettings();toast("✔ تم حفظ الشعار");URL.revokeObjectURL(img.src);};
   img.src=URL.createObjectURL(f);});
 $("bookSearch").addEventListener("input",renderBooks);$("pdfSearch").addEventListener("input",renderPdf);$("pdfSpecFilter").addEventListener("change",renderPdf);$("pdfSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchPdfOnline();});$("projSearch").addEventListener("input",renderProjects);
-$("bookDeweyFilter").addEventListener("change",renderBooks);$("projYearFilter").addEventListener("change",renderProjects);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet("bookSheet");closeSheet("projSheet");closeProjectPdf();closeCamera();}});
 window.__libBack=function(){const open=[...document.querySelectorAll(".sheet.on")];if(open.length){closeCamera();open.forEach(s=>s.classList.remove("on"));return true;}
   if(curView!=="home"){go("home");return true;}return false;};
@@ -3652,7 +3868,7 @@ async function setUserAccess(id,role,status){
    وإشعار «هناك تحديث» مع زر ينزّل index.html بنسبة مئوية دون APK.
    البيانات والحسابات والمزامنة تبقى كما هي في Supabase؛ GitHub
    Pages للتحديث فقط ولا يحمل أي بيانات مكتبة. */
-let pendingUpdate=null,updateBusy=false,updateChecked=false;
+let pendingUpdate=null,updateBusy=false,updateChecked=false,updateCheckBusy=false,lastUpdateNotified=0;
 function currentUiVersion(){
   /* رقم الواجهة الشغالة فعلاً هو الحقيقة: ملف version.txt قد يقول رقماً
      أحدث بينما إعادة الفتح خدمت الواجهة القديمة من الكاش، فكان التطبيق
@@ -3687,13 +3903,16 @@ async function fetchUpdateInfo(){
     catch(e){lastErr=e;if(attempt===0)await new Promise(res=>setTimeout(res,1500));}}
   throw lastErr||new Error("تعذر الوصول لخادم التحديث");}
 async function autoCheckUpdate(){
-  if(DEMO||updateBusy)return;
-  try{const info=await fetchUpdateInfo();updateChecked=true;if(!info)return;
+  if(DEMO||updateBusy||updateCheckBusy)return;
+  updateCheckBusy=true;
+  try{const info=await fetchUpdateInfo();updateChecked=true;autoCheckUpdate.retried=false;if(!info)return;
     let dismissed=0;try{dismissed=+sessionStorage.getItem("libinv_update_dismissed")||0;}catch(e){}
     if(shouldNotifyUpdate(currentUiVersion(),info.version,dismissed)){
-      showUpdateBanner(info.version,info.notes);toast("🔔 هناك تحديث جديد للتطبيق");}}
+      showUpdateBanner(info.version,info.notes);
+      if(lastUpdateNotified!==info.version){lastUpdateNotified=info.version;toast("🔔 هناك تحديث جديد للتطبيق");}}}
   catch(e){/* صامت: دون نت أو خادم غير جاهز — إعادة محاولة بعد قليل وعند عودة الاتصال */
-    if(!autoCheckUpdate.retried){autoCheckUpdate.retried=true;setTimeout(autoCheckUpdate,8000);}}}
+    if(!autoCheckUpdate.retried){autoCheckUpdate.retried=true;setTimeout(autoCheckUpdate,8000);}}
+  finally{updateCheckBusy=false;}}
 async function installPendingUpdate(){
   if(!pendingUpdate){await checkUpdate();return;}
   await downloadUiUpdate(pendingUpdate.version,pendingUpdate.notes);}
@@ -3738,8 +3957,13 @@ async function downloadUiUpdate(latest,notes){
   finally{updateBusy=false;}}
 function resetUi(){if(window.AndroidBridge&&AndroidBridge.clearUiUpdate){toast(AndroidBridge.clearUiUpdate());setTimeout(()=>AndroidBridge.reloadUi&&AndroidBridge.reloadUi(),700);}
   else{localStorage.removeItem("libinv_ui_override");try{sessionStorage.removeItem("libinv_ui_booted");}catch(e){}toast("✔ عودة للواجهة الأصلية");setTimeout(()=>location.reload(),700);}}
-window.addEventListener("online",()=>{autoCheckUpdate.retried=false;setTimeout(autoCheckUpdate,600);});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoCheckUpdate,600);});
+/* إشعار التحديث لكل متصل بالإنترنت في كل النسخ: عند الفتح وعودة النت
+   والعودة للتطبيق، وفحص دوري كل 5 دقائق أثناء بقاء التطبيق مفتوحاً */
+window.addEventListener("online",()=>{autoCheckUpdate.retried=false;setTimeout(autoCheckUpdate,300);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoCheckUpdate,300);});
+window.addEventListener("focus",()=>setTimeout(autoCheckUpdate,300));
+window.addEventListener("pageshow",()=>setTimeout(autoCheckUpdate,300));
+setInterval(()=>{if(!document.hidden)autoCheckUpdate();},5*60*1000);
 /* إقلاع */
 (function boot(){
   try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));
@@ -3749,6 +3973,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout
        &&sessionStorage.getItem("libinv_ui_booted")!==String(o.version)){
       sessionStorage.setItem("libinv_ui_booted",String(o.version));document.open();document.write(o.html);document.close();return;}}catch(e){}
   bindSpecTabs();load();render();prefillEmail();
+  setTimeout(autoCheckUpdate,900);
   if(!DEMO&&handleRecoveryHash())return;
   if(DEMO){
     if(DEMO_MODE==="login"){PROFILE=null;showAuth("form");}
@@ -3778,7 +4003,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout
     if(PROFILE&&PROFILE.status==="approved"){hideAuth();render();}
     refreshProfile(false);}
   else showAuth("form");
-  setTimeout(autoCheckUpdate,900);
 })();
 
 </script>
