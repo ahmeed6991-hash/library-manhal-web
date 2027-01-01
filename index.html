@@ -359,11 +359,11 @@ body{min-height:100vh}
   </div>
   <div class="card">
     <h2>⬆ تحديث التطبيق</h2>
-    <p class="hint" id="updateInfo">التطبيق مربوط دائماً بتحديثات GitHub Pages المجانية: عند فتحه (وعند عودة الإنترنت) يفحص تلقائياً، وإذا وُجد تحديث يظهر إشعار «هناك تحديث» مع زر تحديث ينزّل الواجهة الجديدة داخل التطبيق بنسبة مئوية دون تحميل APK مرة أخرى. الزر هنا للفحص اليدوي أيضاً. التغييرات الأصلية في أندرويد (مثل إذن جديد) تحتاج ملف APK جديداً.</p>
+    <p class="hint" id="updateInfo">التطبيق مربوط دائماً بتحديثات GitHub Pages المجانية: عند فتحه (وعند عودة الإنترنت) يفحص تلقائياً، وإذا وُجد تحديث يظهر إشعار «هناك تحديث». في أندرويد اضغط «تحميل واستبدال النسخة» فيُنزَّل APK الجديد ويُتحقق من بصمته وتوقيعه ثم يُثبَّت فوق القديم تلقائياً دون حذف التطبيق أو فقد البيانات والجلسة؛ قد يطلب أندرويد تأكيد «تثبيت» أو إذناً مرة واحدة. لا تحذف النسخة القديمة يدوياً. في الكمبيوتر والمتصفح تُحدَّث الواجهة داخل التطبيق.</p>
     <div class="progress" id="updateProgress" style="display:none"><div class="fl" id="updateBar"></div></div>
     <div class="hint" id="updateMsg"></div>
     <div class="row" style="margin-top:10px">
-      <button class="btn" onclick="checkUpdate()">🔄 فحص التحديث وتثبيته</button>
+      <button class="btn" onclick="checkUpdate()">⬇ فحص وتحميل التحديث</button>
       <button class="btn ghost" onclick="resetUi()">العودة للواجهة الأصلية</button>
     </div>
   </div>
@@ -2004,13 +2004,21 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=28;
+const LIB_UI_VERSION=30;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
   const version=+(data.ui_version!=null?data.ui_version:data.version)||0;
   if(!Number.isInteger(version)||version<=0)return null;
-  return{version,notes:String(data.notes||"").slice(0,300)};}
+  const apkUrl=String(data.apk_url||"");
+  const apkSha256=String(data.apk_sha256||"").toLowerCase();
+  const apkVersionCode=+data.apk_version_code||0;
+  return{version,notes:String(data.notes||"").slice(0,300),
+    apkUrl:apkUrl===UPDATE_BASE_URL+"library-inventory.apk"?apkUrl:"",
+    apkSha256:/^[0-9a-f]{64}$/.test(apkSha256)?apkSha256:"",
+    apkVersionCode:Number.isInteger(apkVersionCode)&&apkVersionCode>0?apkVersionCode:0,
+    apkVersionName:String(data.apk_version_name||"").slice(0,30),
+    apkSize:+data.apk_size||0};}
 const RESET_REDIRECT="https://ahmeed6991-hash.github.io/library-manhal-web/";
 const ADMIN_EMAIL="almnhlmktbtakadymyt@gmail.com";
 function canPerform(profile,action){
@@ -4056,12 +4064,25 @@ function setUpdateProgress(pct,text){
   [["updateProgress","updateBar","updateMsg"],["updateBannerProgress","updateBannerBar","updateBannerMsg"]].forEach(([w,b,m])=>{
     const wrap=$(w),bar=$(b),msg=$(m);if(!wrap||!bar||!msg)return;
     wrap.style.display="block";bar.style.width=Math.max(0,Math.min(100,pct))+"%";if(text)msg.textContent=text;});}
-function showUpdateBanner(latest,notes){
-  pendingUpdate={version:+latest,notes:notes||""};
+function isAndroidApp(){return !!(window.AndroidBridge&&AndroidBridge.saveUiUpdate);}
+function nativeAppVersionCode(){
+  try{return window.AndroidBridge&&AndroidBridge.appVersionCode?+AndroidBridge.appVersionCode()||0:0;}
+  catch(e){return 0;}}
+function apkReplacementAvailable(info){
+  return !!(info&&isAndroidApp()&&info.apkUrl&&info.apkSha256&&info.apkVersionCode
+    &&info.apkVersionCode>nativeAppVersionCode());}
+function showUpdateBanner(latest,notes,info){
+  pendingUpdate=Object.assign({},info||{},{version:+latest,notes:notes||""});
   const b=$("updateBanner");if(!b)return;
-  $("updateBannerMsg").textContent="توجد نسخة جديدة من التطبيق (واجهة v"+latest+")"+(notes?" — "+notes:"")+". اضغط «تحديث الآن» لتنزيلها داخل التطبيق دون تحميل APK.";
+  const replace=apkReplacementAvailable(pendingUpdate);
+  $("updateBannerMsg").textContent="توجد نسخة جديدة من التطبيق"
+    +(pendingUpdate.apkVersionName?" ("+pendingUpdate.apkVersionName+")":" (واجهة v"+latest+")")
+    +(notes?" — "+notes:"")
+    +(replace?". اضغط «تحميل واستبدال النسخة»؛ سيُثبَّت الجديد فوق القديم دون حذف البيانات والجلسة."
+      :". اضغط «تحديث الآن» لتنزيلها داخل التطبيق.");
   $("updateBannerProgress").style.display="none";$("updateBannerBar").style.width="0";
-  const btn=$("updateNowBtn");if(btn){btn.disabled=false;btn.textContent="⬆ تحديث الآن";}
+  const btn=$("updateNowBtn");if(btn){btn.disabled=false;
+    btn.textContent=replace?"⬇ تحميل واستبدال النسخة":"⬆ تحديث الآن";}
   b.classList.add("on");}
 function dismissUpdate(){
   if(pendingUpdate){try{sessionStorage.setItem("libinv_update_dismissed",String(pendingUpdate.version));}catch(e){}}
@@ -4085,54 +4106,102 @@ async function autoCheckUpdate(){
   updateCheckBusy=true;
   try{const info=await fetchUpdateInfo();updateChecked=true;autoCheckUpdate.retried=false;if(!info)return;
     let dismissed=0;try{dismissed=+sessionStorage.getItem("libinv_update_dismissed")||0;}catch(e){}
-    if(shouldNotifyUpdate(currentUiVersion(),info.version,dismissed)){
-      showUpdateBanner(info.version,info.notes);
+    if(shouldNotifyUpdate(currentUiVersion(),info.version,dismissed)
+        ||apkReplacementAvailable(info)){
+      showUpdateBanner(info.version,info.notes,info);
       if(lastUpdateNotified!==info.version){lastUpdateNotified=info.version;toast("🔔 هناك تحديث جديد للتطبيق");}}}
   catch(e){/* صامت: دون نت أو خادم غير جاهز — إعادة محاولة بعد قليل وعند عودة الاتصال */
     if(!autoCheckUpdate.retried){autoCheckUpdate.retried=true;setTimeout(autoCheckUpdate,8000);}}
   finally{updateCheckBusy=false;}}
+window.__libApkUpdateProgress=function(pct,text,done,error){
+  setUpdateProgress(pct,text);
+  const btn=$("updateNowBtn");
+  if(done){updateBusy=false;
+    if(btn){btn.disabled=false;
+      btn.textContent=error?"⬇ إعادة تحميل واستبدال النسخة":"⬇ تحميل واستبدال النسخة";}}
+  else if(btn){btn.disabled=true;btn.textContent="جارٍ التحميل والاستبدال…";}};
+async function startApkReplacement(info){
+  if(updateBusy)return;
+  if(!info||!info.apkUrl)throw new Error("رابط نسخة أندرويد غير منشور بعد");
+  const btn=$("updateNowBtn");
+  if(window.AndroidBridge&&AndroidBridge.downloadAndInstallApk){
+    updateBusy=true;
+    if(btn){btn.disabled=true;btn.textContent="جارٍ التحميل والاستبدال…";}
+    setUpdateProgress(2,"جارٍ تحميل النسخة الجديدة لاستبدال القديمة دون حذف البيانات…");
+    const res=AndroidBridge.downloadAndInstallApk(info.apkUrl,info.apkSha256,info.apkVersionCode);
+    if(res)setUpdateProgress(2,res);
+    return;
+  }
+  /* نسخة أندرويد قديمة لا تملك المثبّت الداخلي بعد: نفتح APK الرسمي
+     نفسه للتحميل، ثم يثبّته المستخدم فوق القديم مرة واحدة. لا حذف. */
+  setUpdateProgress(100,"بدأ تحميل النسخة الجديدة. افتح ملف APK بعد اكتماله واضغط «تثبيت» فوق النسخة الحالية — لا تحذف التطبيق، وبياناتك وجلساتك تبقى كما هي.");
+  if(btn){btn.disabled=false;btn.textContent="⬇ تحميل واستبدال النسخة";}
+  window.open(info.apkUrl+"?v="+info.apkVersionCode+"&t="+Date.now(),"_blank");}
 async function installPendingUpdate(){
   if(!pendingUpdate){await checkUpdate();return;}
-  /* الإشعار قد يكون من فحص سابق: حدّث الرقم المعلن قبل التنزيل */
+  /* الإشعار قد يكون من فحص سابق: حدّث معلومات التحديث قبل التحميل */
   try{const info=await fetchUpdateInfo();
-    if(info&&info.version>pendingUpdate.version)pendingUpdate={version:info.version,notes:info.notes};}catch(e){}
+    if(info&&(info.version>=pendingUpdate.version||apkReplacementAvailable(info)))
+      pendingUpdate=info;}catch(e){}
+  if(apkReplacementAvailable(pendingUpdate)){
+    try{await startApkReplacement(pendingUpdate);}
+    catch(e){setUpdateProgress(0,"⚠ تعذر التحديث: "+e.message+" — بقيت على نسختك الحالية وبياناتك كما هي.");}
+    return;}
   await downloadUiUpdate(pendingUpdate.version,pendingUpdate.notes);}
 async function checkUpdate(){
   const msg=$("updateMsg");
   if(DEMO){msg.textContent="وضع تجريبي: عند فتح التطبيق يفحص تحديثات GitHub Pages تلقائياً ويظهر إشعار «هناك تحديث».";showUpdateBanner(LIB_UI_VERSION+1,"نسخة تجريبية");return;}
   msg.textContent="جارٍ فحص التحديث…";setUpdateProgress(5,"جارٍ فحص التحديث…");
   try{const info=await fetchUpdateInfo();
-    if(!info||!uiUpdateAvailable(currentUiVersion(),info.version)){setUpdateProgress(100,"✔ أنت على أحدث نسخة واجهة (v"+currentUiVersion()+").");return;}
-    showUpdateBanner(info.version,info.notes);
+    if(apkReplacementAvailable(info)){
+      showUpdateBanner(info.version,info.notes,info);
+      await startApkReplacement(info);return;}
+    if(!info||!uiUpdateAvailable(currentUiVersion(),info.version)){
+      /* النشر المرحلي قد يجعل index.html أحدث من update.json المعلن
+         فتقول النسخ القديمة «تعذر» أو «أحدث نسخة» وهي ليست كذلك.
+         الفحص اليدوي يجرّب ملف الواجهة نفسه مرة واحدة. */
+      await downloadUiUpdate(currentUiVersion(),"",true);return;}
+    showUpdateBanner(info.version,info.notes,info);
     await downloadUiUpdate(info.version,info.notes);}
-  catch(e){setUpdateProgress(0,"⚠ تعذر فحص التحديث: "+e.message+" — بقيت على نسختك الحالية دون تغيير.");}}
-async function downloadUiUpdate(latest,notes){
+  catch(e){setUpdateProgress(0,"⚠ تعذر فحص التحديث: "+e.message+" — بقيت على نسختك الحالية وبياناتك كما هي.");}}
+async function downloadUiUpdate(latest,notes,probe){
   if(updateBusy)return;updateBusy=true;
   const btn=$("updateNowBtn");if(btn){btn.disabled=true;btn.textContent="جارٍ التنزيل…";}
   try{
-    setUpdateProgress(5,"هناك تحديث v"+latest+(notes?" — "+notes:"")+" — جارٍ التنزيل داخل التطبيق…");
+    setUpdateProgress(5,probe?"جارٍ فحص ملف الواجهة نفسه…":"هناك تحديث v"+latest+(notes?" — "+notes:"")+" — جارٍ التنزيل داخل التطبيق…");
     /* قد يخدم كاش GitHub Pages ملفاً أقدم من المعلن لدقائق بعد النشر:
        نعيد المحاولة تلقائياً بدل إيقاف التحديث، ونثبّت أي ملف كامل
        أحدث من الحالي برقمه الفعلي حتى لو اختلف عن المعلن. */
-    let html="",actual=0,lastSeen=0;
-    for(let attempt=0;attempt<4&&!actual;attempt++){
+    let html="",actual=0,lastSeen=0,lastErr=null;
+    for(let attempt=0;attempt<(probe?1:4)&&!actual;attempt++){
       if(attempt>0){setUpdateProgress(5,"وصلت نسخة أقدم من خادم التحديث (المعلن v"+latest+" والمنزّل v"+lastSeen+") — إعادة محاولة "+attempt+" من 3 بعد ثوانٍ…");
         await new Promise(res=>setTimeout(res,attempt*5000));}
       const url=UPDATE_BASE_URL+"index.html?v="+latest+"&t="+Date.now()+"&r="+attempt;
+      let candidate="";
+      try{
       const r=await fetchWithTimeout(url,{cache:"no-store",mode:"cors"},60000);
       if(!r.ok)throw new Error("ملف التحديث غير منشور بعد ("+r.status+")");
-      const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
-      const reader=r.body.getReader();
-      for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
-        const pct=total?Math.round(received/total*100):50;
-        setUpdateProgress(pct,"جارٍ تنزيل التحديث… "+(total?pct+"%":"")+" ("+Math.round(received/1024)+"KB"+(total?" من "+Math.round(total/1024)+"KB":"")+")");}
-      const candidate=await new Blob(chunks).text();
+      if(r.body&&r.body.getReader){
+        const total=+r.headers.get("Content-Length")||0;let received=0;const chunks=[];
+        const reader=r.body.getReader();
+        for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;
+          const pct=total?Math.round(received/total*100):50;
+          setUpdateProgress(pct,"جارٍ تنزيل التحديث… "+(total?pct+"%":"")+" ("+Math.round(received/1024)+"KB"+(total?" من "+Math.round(total/1024)+"KB":"")+")");}
+        candidate=await new Blob(chunks).text();
+      }else{
+        /* WebView قديم بلا ReadableStream: كان يرمي خطأ فيظهر «تعذر التحديث» */
+        setUpdateProgress(50,"جارٍ تنزيل التحديث…");
+        candidate=await r.text();}
+      }catch(e){lastErr=e;continue;}
       lastSeen=parseUiVersion(candidate);
       if(isCompleteUiHtml(candidate)){
         const resolved=resolveDownloadedUiVersion(currentUiVersion(),latest,lastSeen);
         if(resolved){html=candidate;actual=resolved;}}}
-    if(!actual)throw new Error("وصل ملف واجهة v"+lastSeen+" بينما المعلن v"+latest+" والحالي v"+currentUiVersion()
-      +" — غالباً لم يكتمل انتشار النشر على خادم التحديث بعد، أعد المحاولة بعد دقائق");
+    if(!actual&&probe){
+      if(lastErr)throw lastErr;
+      setUpdateProgress(100,"✔ أنت على أحدث نسخة واجهة (v"+currentUiVersion()+").");return false;}
+    if(!actual)throw new Error(lastSeen?("وصل ملف واجهة v"+lastSeen+" بينما المعلن v"+latest+" والحالي v"+currentUiVersion()
+      +" — غالباً لم يكتمل انتشار النشر على خادم التحديث بعد، أعد المحاولة بعد دقائق"):(lastErr?lastErr.message:"تعذر الوصول لخادم التحديث"));
     latest=actual;
     setUpdateProgress(100,"✔ اكتمل تنزيل التحديث v"+latest+" — سيُعاد فتح التطبيق بالواجهة الجديدة.");
     try{sessionStorage.removeItem("libinv_update_dismissed");}catch(e){}
