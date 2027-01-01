@@ -1,9 +1,9 @@
 {
- "ui_version": 45,
- "notes": "دليل مكتبات الجامعات السودانية — حقوق النشر © أمين المكتبات أحمد محمد ميرغني في الترويسة وأسفل الصفحة والإعدادات وصفحة الدخول، مع تخفيف التطبيق على أندرويد",
+ "ui_version": 46,
+ "notes": "دليل مكتبات الجامعات السودانية — الشعار يظهر كاملاً، حفظ سجلات المكتبة Word أو PDF مع اختيار مكان الحفظ في التلفون، إذن الإشعارات والتحميل وحفظ الكتب والأوعية، وإضافة كتب PDF ملفاً أو رابطاً",
  "apk_url": "https://ahmeed6991-hash.github.io/library-manhal-web/library-inventory.apk",
- "apk_sha256": "8d47ae1d0ef41e0210b114c4d2f361788f6e084c16f6fb9d2c0ca261bf3d06b4",
- "apk_version_code": 46,
- "apk_version_name": "2.44",
- "apk_size": 488390
+ "apk_sha256": "8dadbca722e80bffc45d44d93d05e17c37620f7abd65f12efd1f072d94d27f04",
+ "apk_version_code": 47,
+ "apk_version_name": "2.45",
+ "apk_size": 467910
 }
