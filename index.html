@@ -180,6 +180,51 @@ nav{max-width:100vw}nav button{min-width:0;overflow:hidden}
   .sheet .box{padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
   .fab{bottom:88px;width:52px;height:52px}
 }
+
+/* ===== كمبيوتر ومتصفح: ماوس وأشرطة تمرير ظاهرة عند الحاجة (v2.24) ===== */
+html{overflow-y:auto;scrollbar-gutter:stable}
+body{min-height:100vh}
+.mouseScroll{cursor:grab}
+.mouseScroll.mouseDragging{cursor:grabbing;user-select:none}
+.mouseScroll.mouseDragging *{pointer-events:none!important}
+@media (hover:hover) and (pointer:fine){
+  .chips,.specTabs{scrollbar-width:thin;scrollbar-color:#8db8ac #eee7d6}
+  .chips::-webkit-scrollbar,.specTabs::-webkit-scrollbar{height:8px}
+  .chips::-webkit-scrollbar-thumb,.specTabs::-webkit-scrollbar-thumb{background:#8db8ac;border-radius:99px}
+  .chips::-webkit-scrollbar-track,.specTabs::-webkit-scrollbar-track{background:#eee7d6;border-radius:99px}
+  .tblwrap,.sheet .box,#authScreen,textarea{scrollbar-width:thin;scrollbar-color:#7fa99d #eee7d6}
+  .tblwrap::-webkit-scrollbar,.sheet .box::-webkit-scrollbar,#authScreen::-webkit-scrollbar,textarea::-webkit-scrollbar{width:11px;height:11px}
+  .tblwrap::-webkit-scrollbar-thumb,.sheet .box::-webkit-scrollbar-thumb,#authScreen::-webkit-scrollbar-thumb,textarea::-webkit-scrollbar-thumb{background:#7fa99d;border:2px solid #f4f1e8;border-radius:99px}
+  .tblwrap::-webkit-scrollbar-track,.sheet .box::-webkit-scrollbar-track,#authScreen::-webkit-scrollbar-track,textarea::-webkit-scrollbar-track{background:#eee7d6}
+  html{scrollbar-width:auto;scrollbar-color:#7fa99d #e9e2d2}
+  ::-webkit-scrollbar{width:13px;height:13px}
+  ::-webkit-scrollbar-thumb{background:#7fa99d;border:3px solid #f4f1e8;border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--teal)}
+  ::-webkit-scrollbar-track{background:#e9e2d2}
+  button,.chip,.specTab,nav button,.pdfItem{transition:background-color .15s,color .15s,box-shadow .15s,transform .15s}
+  .btn:hover,.chip:hover,.specTab:hover{box-shadow:0 5px 16px rgba(10,79,67,.18)}
+  .chip:hover,.specTab:hover{border-color:var(--teal)}
+  nav button:hover{background:#e9f2ef;color:var(--teal2)}
+  table.dataTable tbody tr:hover td{background:#eef7f3}
+  button:focus-visible,.chip:focus-visible,.specTab:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(199,154,59,.75);outline-offset:2px}
+  .tblwrap{overflow:auto;overscroll-behavior:contain}
+  .tblwrap.dataTbl{max-height:min(68vh,760px)}
+  .tblwrap.dataTbl thead th{position:sticky;top:0;z-index:2}
+  .sheet .box{overflow:auto;overscroll-behavior:contain}
+  #authScreen{overflow:auto;overscroll-behavior:contain}
+}
+@media (min-width:900px){
+  main{max-width:1180px;padding:18px 22px 8px}
+  header{padding-inline:max(22px,calc((100vw - 1180px)/2 + 22px))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  table.dataTable{min-width:920px;font-size:14px}
+  table.dataTable th{font-size:13px}
+  .sheet{align-items:center;justify-content:center;padding:24px}
+  .sheet .box{width:min(780px,calc(100vw - 48px));max-width:780px;max-height:calc(100vh - 48px);border-radius:24px}
+  nav{right:50%;left:auto;transform:translateX(50%);width:min(760px,100vw);border-inline:1px solid var(--line);border-radius:20px 20px 0 0}
+  #updateBanner{max-width:760px}
+}
+@media print{html{overflow:visible}.tblwrap{overflow:visible;max-height:none!important}}
 </style>
 </head>
 <body>
@@ -1906,7 +1951,7 @@ async function makeGuestPreviewPdf(bytes,title){
   preview.setProducer("Manhal Academy Library - limited visitor preview");
   return{bytes:await preview.save(),pages:total,guestPages:indices.length,indices};}
 
-const LIB_UI_VERSION=24;
+const LIB_UI_VERSION=25;
 const UPDATE_BASE_URL="https://ahmeed6991-hash.github.io/library-manhal-web/";
 function parseUpdateInfo(data){
   if(!data||typeof data!=="object")return null;
@@ -3547,6 +3592,8 @@ function nativeStateRemove(k){try{if(window.AndroidBridge&&AndroidBridge.removeS
       if(cnt(v)>cnt(cur))localStorage.setItem(k,v);}
     if(k==="libinv_outbox"){const cnt=x=>{try{return JSON.parse(x).length;}catch(e){return -1;}};
       if(cnt(v)>cnt(cur))localStorage.setItem(k,v);}
+    if(k==="libinv_session"){const exp=x=>{try{const o=JSON.parse(x);return o&&o.refresh_token?(+o.expires_at||0):-1;}catch(e){return -1;}};
+      if(exp(v)>exp(cur))localStorage.setItem(k,v);}
   }catch(e){}});
 }catch(e){}})();
 const EMBEDDED_CONFIG=(typeof window!=="undefined"&&window.LIB_CONFIG)||{url:"",key:""};
@@ -3587,7 +3634,7 @@ async function api(path,opts,retried){opts=opts||{};
   if(!r.ok){
     const msg=(data&&(data.msg||data.message||data.error_description||data.hint))||("خطأ "+r.status);
     if(r.status===401&&!retried&&SESSION&&SESSION.refresh_token&&!path.startsWith("/auth/v1/token")){
-      if(await refreshSessionNow())return api(path,opts,true);}
+      if(await refreshSessionNow(true))return api(path,opts,true);}
     const err=new Error(msg);err.status=r.status;
     err.code=(data&&data.code)||"";err.details=(data&&data.details)||"";
     throw err;}
@@ -3644,22 +3691,46 @@ async function doLogin(){rememberEmail();const email=$("authEmail").value.trim()
   try{const d=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
     setSession(d);await refreshProfile(true);}
   catch(e){$("authMsg").textContent="تعذر الدخول: "+e.message;}}
+function persistSession(){
+  if(!SESSION)return false;
+  const raw=JSON.stringify(SESSION);let saved=false;
+  try{localStorage.setItem("libinv_session",raw);saved=true;}catch(e){}
+  try{nativeStatePut("libinv_session",raw);saved=true;}catch(e){}
+  if(SESSION.user&&SESSION.user.email){
+    try{localStorage.setItem("libinv_email",SESSION.user.email);}catch(e){}
+    try{nativeStatePut("libinv_email",SESSION.user.email);}catch(e){}}
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  return saved;}
+function adoptStoredSession(){
+  try{const stored=JSON.parse(localStorage.getItem("libinv_session"));
+    if(stored&&stored.refresh_token&&(!SESSION||(+stored.expires_at||0)>=(+SESSION.expires_at||0))){
+      SESSION=stored;scheduleSessionRefresh();return true;}}catch(e){}
+  return false;}
+window.addEventListener("storage",e=>{
+  if(e.key==="libinv_session"){
+    if(!e.newValue){SESSION=null;clearTimeout(sessionTimer);return;}
+    adoptStoredSession();}
+  if(e.key==="libinv_profile"&&e.newValue){
+    try{PROFILE=JSON.parse(e.newValue);renderAccount();}catch(err){}}});
 function setSession(d){
-  SESSION={access_token:d.access_token,refresh_token:d.refresh_token||(SESSION&&SESSION.refresh_token),
+SESSION={access_token:d.access_token,refresh_token:d.refresh_token||(SESSION&&SESSION.refresh_token),
     expires_at:d.expires_at?d.expires_at*1000:Date.now()+(d.expires_in||3600)*1000,
     user:d.user||(SESSION&&SESSION.user)};
-  localStorage.setItem("libinv_session",JSON.stringify(SESSION));nativeStatePut("libinv_session",JSON.stringify(SESSION));
-  if(SESSION.user&&SESSION.user.email){localStorage.setItem("libinv_email",SESSION.user.email);nativeStatePut("libinv_email",SESSION.user.email);}
+  persistSession();
   scheduleSessionRefresh();}
 let sessionTimer=null,refreshingSession=null;
 function scheduleSessionRefresh(){
   clearTimeout(sessionTimer);
   if(!SESSION||!SESSION.refresh_token)return;
   sessionTimer=setTimeout(()=>{refreshSessionNow();},sessionRefreshDelay(SESSION.expires_at));}
-async function refreshSessionNow(){
+async function refreshSessionNow(force){
+  adoptStoredSession();
   if(!SESSION||!SESSION.refresh_token)return false;
   if(refreshingSession)return refreshingSession;
-  refreshingSession=(async()=>{
+  const runRefresh=async()=>{
+    adoptStoredSession();
+    if(!SESSION||!SESSION.refresh_token)return false;
+    if(!force&&Date.now()<SESSION.expires_at-60000)return true;
     try{
       const d=await api("/auth/v1/token?grant_type=refresh_token",
         {method:"POST",body:JSON.stringify({refresh_token:SESSION.refresh_token})},true);
@@ -3676,6 +3747,12 @@ async function refreshSessionNow(){
       clearTimeout(sessionTimer);
       sessionTimer=setTimeout(()=>{refreshSessionNow();},60000);
       return false;}
+  };
+  refreshingSession=(async()=>{
+    try{
+      if(navigator.locks&&navigator.locks.request)
+        return await navigator.locks.request("libinv-session-refresh",runRefresh);
+      return await runRefresh();}
     finally{refreshingSession=null;}
   })();
   return refreshingSession;}
@@ -3693,7 +3770,8 @@ async function refreshProfile(announce){
       if(announce)toast("📴 الجلسة محفوظة — تعذر التجديد الآن وستُجدّد تلقائياً عند عودة الاتصال");return;}
     if(!SESSION){showAuth(CONFIG.url?"form":"setup");return;}
     if(PROFILE){hideAuth();render();return;}
-    showAuth(CONFIG.url?"form":"setup");return;}
+    $("pendingMsg").textContent="✔ جلسة الدخول محفوظة في هذا الجهاز. تعذر فحص الحساب الآن بسبب الاتصال، وسيُفحص تلقائياً عند عودة الإنترنت دون إعادة كتابة كلمة السر.";
+    showAuth("pending");return;}
   try{const rows=await api("/rest/v1/library_profiles?select=*&id=eq."+SESSION.user.id);
     if(!rows.length){$("pendingMsg").textContent="حسابك أُنشئ ولم يظهر ملفه بعد. انتظر قليلاً ثم اضغط فحص الموافقة.";showAuth("pending");return;}
     PROFILE=rows[0];localStorage.setItem("libinv_profile",JSON.stringify(PROFILE));nativeStatePut("libinv_profile",JSON.stringify(PROFILE));
@@ -3701,6 +3779,7 @@ async function refreshProfile(announce){
     else{$("pendingMsg").textContent=PROFILE.status==="suspended"?"حسابك موقوف من الأدمن. تواصل مع الأدمن لإعادة تفعيله.":"حسابك في الانتظار ولا يمكنك استخدام التطبيق إلا بعد موافقة الأدمن. اطلب منه الموافقة من قسم «إدارة المستخدمين»، ثم اضغط فحص الموافقة.";
       showAuth("pending");if(announce)toast(PROFILE.status==="suspended"?"الحساب موقوف":"⏳ ما زال الحساب في الانتظار");}}
   catch(e){if(PROFILE&&PROFILE.status==="approved"){hideAuth();render();toast("📴 تعذر الاتصال — تعمل بالبيانات المحفوظة");}
+    else if(SESSION){$("pendingMsg").textContent="✔ جلسة الدخول محفوظة في هذا الجهاز. تعذر فحص الحساب الآن: "+e.message+" — اضغط فحص الموافقة عند عودة الاتصال دون إعادة كتابة كلمة السر.";showAuth("pending");}
     else{$("authMsg").textContent="تعذر فحص الحساب: "+e.message;showAuth("form");}}}
 async function logout(){
   const pending=OUTBOX.length;
@@ -3964,6 +4043,64 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout
 window.addEventListener("focus",()=>setTimeout(autoCheckUpdate,300));
 window.addEventListener("pageshow",()=>setTimeout(autoCheckUpdate,300));
 setInterval(()=>{if(!document.hidden)autoCheckUpdate();},5*60*1000);
+
+/* ===== استخدام الماوس في الكمبيوتر والمتصفح (v2.24) =====
+   عجلة الماوس للأعلى والأسفل، وShift+العجلة أو العجلة فوق شريط/جدول
+   أفقي للجوانب، وسحب بالماوس للتبويبات والجداول عند الحاجة.
+   أشرطة التمرير نفسها ظاهرة بالCSS كلما زاد المحتوى عن المساحة. */
+(function setupMouseScroll(){
+  if(typeof document==="undefined")return;
+  const selector=".chips,.specTabs,.tblwrap";
+  const canX=el=>el&&el.scrollWidth>el.clientWidth+2;
+  const canY=el=>el&&el.scrollHeight>el.clientHeight+2;
+  document.addEventListener("wheel",e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    const el=e.target&&e.target.closest?e.target.closest(selector):null;
+    if(!el)return;
+    const unit=e.deltaMode===1?16:(e.deltaMode===2?el.clientHeight:1);
+    const dx=(e.deltaX||0)*unit,dy=(e.deltaY||0)*unit;
+    if(canX(el)&&(e.shiftKey||Math.abs(dx)>Math.abs(dy)||el.classList.contains("chips")||el.classList.contains("specTabs"))){
+      const before=el.scrollLeft,amount=e.shiftKey?(dy||dx):(dx||dy);
+      el.scrollLeft+=amount;
+      if(el.scrollLeft===before)el.scrollLeft-=amount; /* اتجاه RTL في بعض المتصفحات */
+      if(el.scrollLeft!==before)e.preventDefault();
+      return;}
+    if(canY(el)&&dy){
+      const before=el.scrollTop;el.scrollTop+=dy;
+      if(el.scrollTop!==before)e.preventDefault();}
+  },{passive:false});
+  let drag=null,suppressClickUntil=0;
+  document.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="mouse"||e.button!==0)return;
+    const el=e.target&&e.target.closest?e.target.closest(selector):null;
+    if(!el||(!canX(el)&&!canY(el)))return;
+    if(e.target.closest("input,select,textarea,a,label,[contenteditable='true']"))return;
+    drag={el,x:e.clientX,y:e.clientY,left:el.scrollLeft,top:el.scrollTop,moved:false,id:e.pointerId};
+  },true);
+  document.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+    drag.moved=true;drag.el.classList.add("mouseScroll","mouseDragging");
+    drag.el.scrollLeft=drag.left-dx;
+    if(dx&&drag.el.scrollLeft===drag.left)drag.el.scrollLeft=drag.left+dx;
+    drag.el.scrollTop=drag.top-dy;
+    e.preventDefault();
+  },true);
+  const endDrag=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    if(drag.moved)suppressClickUntil=Date.now()+250;
+    drag.el.classList.remove("mouseDragging");drag=null;};
+  document.addEventListener("pointerup",endDrag,true);
+  document.addEventListener("pointercancel",endDrag,true);
+  document.addEventListener("click",e=>{
+    if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}
+  },true);
+  const mark=()=>document.querySelectorAll(selector).forEach(el=>el.classList.add("mouseScroll"));
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mark);
+  else mark();
+  new MutationObserver(mark).observe(document.documentElement,{childList:true,subtree:true});
+})();
 /* إقلاع */
 (function boot(){
   try{const o=JSON.parse(localStorage.getItem("libinv_ui_override"));
